@@ -1,0 +1,83 @@
+# Crafting patterns
+
+Orders that work, and why. Fit them to the item in hand; each step still goes through the three questions in SKILL.md.
+
+## Contents
+Which pattern · From a white base · Around one great modifier · Polishing · Second chances with bones · Fixing resistances · By slot · Stopping · Mistakes
+
+## Which pattern
+
+| You have | Use |
+|---|---|
+| A good base, no modifiers | From a white base |
+| A found rare with one or two top rolls | Around one great modifier |
+| Four or five good modifiers and some junk | Polishing |
+| One open slot and nothing desecrated | Second chances with bones |
+| Good item, wrong resistances | Fixing resistances |
+
+## From a white base
+
+1. Transmute, then augment, until one modifier is worth keeping. Greater or Perfect versions when the wanted tier is high. This is the cheapest place to be picky.
+2. Greater Essence for the wanted modifier that is hardest to roll, or a Regal if none fits.
+3. Exalt with a side omen. Fill the side whose *misses hurt least* first.
+4. Leave one slot open for a bone near the end.
+
+## Around one great modifier
+
+1. Decide what would be impossible to buy or roll again. That modifier is the item.
+2. If at least four modifiers are eligible and you own a Fracturing Orb, weigh the 1 in 4 now, before spending anything else.
+3. Work on the **other side** first: side omens cannot touch it.
+4. Perfect Essence while that side is still junk.
+5. Polish.
+
+## Polishing: Whittling
+
+1. List every modifier's level. Whittling + Chaos takes the lowest.
+2. If the lowest is junk, go. If it is a keeper, check whether an Erasure omen moves the target to the other side.
+3. Re-read the list after every orb; a new roll can become the next lowest.
+4. Stop when the lowest is worth keeping. That is the natural end of the craft, even with one weak line left.
+
+A Greater Chaos raises the floor of the replacement, which also makes the *new* line less likely to be the next one removed.
+
+## Second chances with bones
+
+The desecrated slot is the only one you can retry without risking the rest:
+
+1. Bone with a side omen, and a lord's omen if its pool has what you want.
+2. Abyssal Echoes on, then reveal.
+3. Missed? Light + Annulment removes only that modifier. Repeat while bones and omens last.
+
+Do it last, with one slot open, or the bone removes something.
+
+## Fixing resistances
+
+- One resistance, wrong type: a Flux.
+- Several, one wrong: a Flux picks at random, so count the odds first.
+- Over cap elsewhere: change the *over-capped* item, not the good one.
+
+## By slot
+
+- **Weapon**: base type and damage prefixes decide everything; crit, speed and levels are suffixes. Compare finished weapons in the lab, not by damage per second alone, since added damage and speed scale skills differently.
+- **Caster weapon**: + levels are now prefixes and compete with spell damage.
+- **Body, helmet, gloves, boots**: life or energy shield, one defence line, resistances. Movement speed on boots is not optional. Gloves can roll crit chance but not crit damage in 1.0.
+- **Amulet**: + levels, Spirit and attributes. List what the old one supplies before replacing it.
+- **Rings**: resistances and flat damage; with a third ring slot or stronger rings, worth much more.
+- **Belt**: life, resistances, charm slots.
+- **Jewels**: two prefixes and two suffixes; check with the lab, since small percentages vary a lot by build.
+
+`pob.py mods " " --slot gloves --limit 300` lists everything a slot can roll.
+
+## Stopping
+
+Stop when the next step's worst outcome costs more than its best adds. A mixed result may still beat what is worn: test before calling it a failure.
+
+## Mistakes
+
+| Mistake | What catches it |
+|---|---|
+| A second bone on a desecrated item | Flags in step 1 |
+| Whittling before knowing the levels | The level column |
+| Calling a modifier safe because it is valuable | "What can it remove?" |
+| Exalting before choosing a side | Omens listed before the orb |
+| Crafting on a base whose item level cannot roll the goal | `pob.py mods` first |
+| Finishing an item that cannot be worn | `poe2-gear-fit` while planning |

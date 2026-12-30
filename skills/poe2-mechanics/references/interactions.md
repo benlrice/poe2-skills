@@ -1,0 +1,116 @@
+# Interactions
+
+Patch 1.0. From game text unless marked *inferred*.
+
+## Contents
+Stacks or not · Timing words · Triggers and energy · Charges, Rage and rivals · Keystones that rewrite rules · Uniques that grant skills · Minions, companions, allies · Weapon sets · Supports · Passives · Finding combinations
+
+## Stacks or not
+
+| Same thing twice | Result |
+|---|---|
+| Exposure | strongest only; a second source is worth 0 |
+| Shock, chill | strongest only, unless text says two of yours can apply (Strike Twice, Heavy Snows) |
+| Ignite, bleeding | strongest deals damage |
+| Poison | one, plus each "+1 of your Poisons"; Necrotic Poison is unlimited |
+| Curses | one per target; Whispers of Doom and Incessant Cacophony add one each |
+| Marks | one per enemy |
+| Guard | bigger one kept, duration partly refreshed |
+| Archon buffs | one at a time, then a 20 s recovery that starts when it ends. Dominion removes the recovery for 66% less effect |
+| Banners | one per type; different types together |
+| Slows | multiply, floor at 25% speed |
+| Withered 10, Critical Weakness 10, Impale 20, Volatility 200 | up to the number |
+| Leech | one instance per resource at a time, so bigger hits beat more hits |
+| Two triggers on one skill | the skill is **disabled** |
+
+## Timing words
+
+- **Recently**: the last 4 seconds.
+- **Consumed**: used up by the skill that names it. "Skills that have consumed a Frenzy Charge" gates on *that use*, not on having charges.
+- **On use** is not "on trigger": triggering a skill does not count as using it.
+- **On hit** needs a hit. Damage over time, and hits that were evaded, do not qualify.
+- **While / against** is checked at the moment of the hit.
+- **Surrounded**: 5 enemies within 3 m. **Presence**: 4 m around you, grown by Presence area, not skill area.
+- **Low life** 35%.
+
+## Triggers and energy
+
+- Meta gems ("Cast on ...") build energy from the event and trigger when full. Skills they trigger cannot generate energy themselves, so loops do not feed themselves.
+- Energy cost follows the triggered spell's cast time, and changes to *total* use time count double.
+- Channelled skills cannot be triggered.
+- Cast on Elemental Ailment gets 10 energy per enemy power for a freeze, 1 for an ignite or shock. Freezes are the engine; bosses freeze rarely.
+
+## Charges, Rage and rivals
+
+- Charges do nothing by themselves. A generator needs a spender, and a spender needs a generator that works on a lone boss, not only on kills.
+- Resonance swaps which charge you gain: Power for Frenzy, Frenzy for Endurance, Endurance for Power.
+- **Rage and Darkness push each other out**, and Valour blocks both. Do not plan a build on two of them.
+- Berserk raises Rage's effect and drains life whenever Rage is not decaying. Its cost shows up in recovery, not in the damage figure.
+
+## Keystones that rewrite rules
+
+| Keystone | What it breaks or enables |
+|---|---|
+| Giant's Blood | Two-handers in one hand, so two of them or one with a shield. Triples martial weapon attribute requirements, halves Strength's life. Treefingers grants it and waives the main hand's Strength requirement |
+| Iron Reflexes | All evasion becomes armour. Evasion gear and evasion auras now feed armour; evade chance is gone |
+| Avatar of Fire | 75% of damage becomes fire and the rest is *lost* unless already fire. Convert the remaining 25% first, or start from fire |
+| Blood Magic | No mana. Anything reading maximum mana reads 0; reserving life lowers your pool |
+| Mind Over Matter + Eldritch Battery | Energy shield and mana become one pool in front of life. Pays twice the mana cost |
+| Chaos Inoculation | 1 life. Life-based effects (Holyflame Link, stun threshold in game) collapse; energy shield is everything |
+| Withering Disintegration | Withered boosts chaos *hits*; all damage over time is off |
+| Resolute Technique | No crits, so crit supports, crit-triggered metas and "on crit" uniques are dead |
+| Elemental Equilibrium | Infusion remnants you create change element: fire to lightning, lightning to cold, cold to fire |
+| Whispers of Doom | Second curse, doubled activation delay. Aura curses (Blasphemy) hide the delay |
+| Lord of the Wilds | A sceptre with a talisman, half Spirit |
+| Arcane Archery | Wand with a bow at half its bonuses |
+| Embrace the Night | No Spirit at all, so no persistent buffs |
+| Zealot's Oath | Excess regeneration fills energy shield; no recharge |
+| Pain Attunement | Needs low life; incoming crits hurt more |
+
+## Uniques that grant skills
+
+Around 200 lines on uniques do. List them with `lookup "Grants Skill" --kind unique --limit 250`. Rules that decide whether one fits:
+
+- The skill's level follows the item's own range and *not* your gems, unless a "+ levels" line covers its tag.
+- It can take supports in its own panel group, and many cost Spirit.
+- Take the item off, or swap to a set without it, and the skill is gone.
+- Two copies of the same aura do not add up.
+- Look for the pair, not the item: The Fallen Formation (Enduring Legacy) carries banners without planting them; The Flame of Hope supplies Blazing Vortex, which copies projectiles from *any* bow or crossbow skill shot into it; Svalinn supplies Cast on Block; Chernobog's Pillar turns block chance into fire damage.
+
+## Minions, companions, allies
+
+- Your damage modifiers do not reach minions. Reaching them takes "Minions", "Companions" or "Allies in your Presence" (Warlord Leader).
+- Some effects copy *your weapon* to allies: The Mórrigan's Balance (60% to companions), Watch How I Do It (25%), The Fallen Formation (10–15%). For those, your weapon's base damage is the minions' upgrade.
+- One companion by default. Trusted Kinship allows two different types; Sylvan's Effigy any number of different types. A pack counts as one.
+- The Knight's Squire has its own gear and gems: see `squire.md` in `poe2-meta`.
+
+## Weapon sets
+
+- Each set has its own Spirit, attributes from weapons, and set-specific passives. An aura can be on in one and off in the other.
+- Combo is lost on a swap, and Elemental Surges stay with their weapon. Ground effects and debuffs you already placed appear to stay *(inferred; test it)*.
+- Buffs saying "Must be active in both Weapon Sets" (Eternal Rage, Convalescence) must be paid for twice.
+- Common split: one set applies exposure, marks and charges; the other lands the hit.
+
+## Supports
+
+- One copy of a support per character, unless its text allows more.
+- "More damage" supports often charge it back in speed, area or cost. Compare them as a whole in the lab.
+- A support must match the skill's tags; a mismatch shows greyed out.
+- Supports count by *colour* for some passives and keystones, so a swap can silently switch off a defence.
+- Lineage supports are unique drops and often change the rule, not the number.
+
+## Passives
+
+- Small passives cost the same as notables. Titan's Hulking Form raises small ones by 50%.
+- Radius jewels read the notables in range, allocated ones only when the text says so.
+- An anoint gives any notable with a recipe, so use it for the one that is far away, not one you pass.
+- Zarokh's Gift is an anoint for a jewel socket: compare it with your best spare jewel.
+- Weapon-set passive points only work in their set.
+
+## Finding combinations
+
+1. Write what the skill *needs* (a charge, Parried, freeze, Glory, a corpse, a remnant).
+2. `lookup` that word across `support`, `passive` and `unique`: every generator and every spender.
+3. Check each pair with the five gates in SKILL.md.
+4. See whether anyone plays it: `poe2-meta`.
+5. Price it with each piece switched off: `poe2-build-lab`.

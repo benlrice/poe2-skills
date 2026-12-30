@@ -1,0 +1,13 @@
+{
+  "name": "poe2-skills",
+  "owner": {
+    "name": "benlrice"
+  },
+  "plugins": [
+    {
+      "name": "poe2",
+      "source": "./",
+      "description": "Path of Exile 2 toolkit: rules, builds, crafting, drops"
+    }
+  ]
+}

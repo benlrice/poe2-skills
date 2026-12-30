@@ -1,0 +1,39 @@
+---
+name: poe2-meta
+description: What the Path of Exile 2 ladder plays and why it works. Use when choosing or comparing an ascendancy, skill or archetype, asking what others pair with a skill or unique, or for Knight and Squire builds.
+---
+
+# Meta
+
+The ladder shows **what** people combine; game text shows **why**. Give both. Popularity alone also measures price, streamers and habit.
+
+## 1. Take the snapshot
+
+[archetypes.md](references/archetypes.md) holds every ascendancy's most-used pieces with the reason they fit, from one dated snapshot. For a Knight or anything with a Squire, read [squire.md](references/squire.md) as well.
+
+If the snapshot is over two weeks old, or the question is about something it lacks, read the live page in a browser:
+
+- `https://poe.ninja/poe2/builds/<league>?class=<Ascendancy+Name>`. The usage lists are on the left: items, main skills, spirit skills, passives and keystones, all skills, anoints, weapon configuration, squire.
+- Leagues have separate pages. Solo self-found and hardcore ladders answer different questions from trade; use the one the player is in.
+- The page takes a few seconds to fill. An empty list means it has not loaded.
+
+Done when you have the sample size, league and date, and the usage of each piece in question.
+
+## 2. Explain the pairing
+
+For each pair above about 30%, look up both texts (`poe2-mechanics`) and name the link: one makes what the other spends, one removes the other's drawback, or one scales what the other bases itself on. If no link shows, say it is common and that you could not find why.
+
+Done when every recommended piece has a link or is marked unexplained.
+
+## 3. Read the numbers honestly
+
+- Percentages are of characters *in that filter*. High levels are over-represented.
+- "Main skill" lists by the site's damage estimate, so auras, curses and movement skills appear there.
+- Usage among 445 characters is weaker evidence than among 57,000.
+- Things under 5% are not bad, only rare. For a solo self-found player a cheap 5% choice can beat a popular unique they cannot farm.
+
+## 4. Turn it into advice
+
+Compare options by what the player has and can get, then take the winner to `poe2-build-lab`. Describe archetypes, not individuals: leave player names and copied builds out of the answer.
+
+Done when the answer says what to play, what makes it work, what it needs first and what it costs.

@@ -1,0 +1,26 @@
+# Path of Building blind spots
+
+Observed on PoB2 0.28.1, patch 1.0. `UNREAD` in the tool's output marks a line PoB shows but does not calculate. The rest below give no warning.
+
+| PoB does this | So |
+|---|---|
+| Ignores "Inflict Elemental Exposure on Hit while you have X socketed" | Replace the line with `Inflict Elemental Exposure on Hit, lowering total Elemental Resistances by N%` |
+| Ignores "Skills that have consumed a Frenzy Charge Gain 15% of Damage as Extra ..." | The notable reads 0% and is real damage. Keep it; estimate separately |
+| Trusts the Trinity affinity you type in | Changing weapon or gloves can starve an element. Check with `hits` and `affinity` |
+| Treats charms and "when Stunned" effects as always on | Quote effective health with and without. A single stone charm can move it by a quarter |
+| Uses the Rage number you type in | A maximum Rage change shows nothing until you change `multiplierRage` too |
+| Has no Squire: no gear, skills or damage | A support Knight's number is only the Knight. Use `squire.md` in `poe2-meta` |
+| Lets cold damage build Heavy Stun | The game's text says it cannot. Ignore that part |
+| Uses Path of Exile 1 bosses for boss armour and its named boss skills | Rough only. Resistance, penetration and level are the useful parts of the preset |
+| Miscounts Spirit reserved | Total Spirit is right. Read reservations in game (`poe2-gear-fit`) |
+| Reports single-target damage | A radius support reads 0%. Report the radius in metres next to it |
+| Reports one part of a multi-part skill (`MAIN.statSet`) | Measure every part that hits the target and add them when a change affects parts differently. An area support read +30.5% on a spear skill's explosion but +21% overall, because the thrown spear's own hit is not area damage |
+| Ignores what a sceptre's aura magnitude does for some auras | A sceptre reading 0% damage may still matter |
+| Averages effective health over damage types | Keystones that trade evasion for armour can read a few percent wrong for a given threat. Look at armour and resistances before advising a keystone change |
+
+## Mechanics worth checking by hand
+
+- **Exposure** does not stack: only the strongest applies. A second source is worth 0%.
+- **Support gem colour counts** can be a defence (Crystallised Immunities) or a threshold (Gem Enthusiast needs 10 of a colour). Recount after every gem swap.
+- **Trinity**: 6% more elemental damage per 30 affinity. A hit gives its highest element 13 at gem level 20 (14 at higher levels) and takes 3 from the others, so each element must lead about one hit in five to climb. Pass your gem's number as `affinity --gain`.
+- **Added damage to attacks** on gloves and rings is scaled by the skill's own effectiveness and by the weapon it is used with. Run it.

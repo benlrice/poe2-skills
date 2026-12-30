@@ -1,0 +1,53 @@
+---
+name: poe2-build-lab
+description: Measures Path of Exile 2 builds with the real Path of Building 2 engine and searches its game data, without opening the app. Use when a PoE2 answer needs a number for an item, gem, passive or anoint swap, an affix's level or slot, or exact game text.
+---
+
+# Build lab
+
+Every PoE2 number you give is a **measurement**: this character, one named scenario, one change against a baseline. `scripts/pob.py` takes them. Run it with `--help` for the commands.
+
+## 1. Load the character
+
+- Run `pob.py setup` once per PoB update. It copies the user's own install; the original stays untouched.
+- Get the build: from the player's saved profile (`poe2-profile`) if there is one, otherwise `pob.py fetch --url` with their poe.ninja character page, or `--code` with an export they paste into a file. Fetching sends the account and character name to poe.ninja, so use it when they gave you the link or both names for this.
+- **Minions and Squires**: check the summary includes what deals the damage. A Knight's Squire is missing entirely (`poe2-meta`).
+- poe.ninja exports lag the game. Ask what changed since, or read the user's screenshot, and put each change in a state file.
+
+Done when `pob.py summary` shows the right main skill and gear, and its damage and life match a source you did not compute (poe.ninja's page or the character sheet).
+
+## 2. Set the scenario
+
+An export's own config usually has the buffs off, which reorders results: one penetration notable read +20.8% without exposure and +8.5% with it. Write a state file (`-s`) that sets:
+
+- `CONFIG`: the boss, and every buff, charge and debuff the player really keeps up in a fight
+- `MAIN`: the skill, and which part of it is the headline number
+- `APPLY`: changes made since the export
+
+Start from [state.lua](templates/state.lua). For the list of config names and the Lua helpers, read [scripting.md](references/scripting.md).
+
+Done when each CONFIG line has a source on the character (a gem, item or passive) and every `UNREAD` line in the summary is replaced with an equivalent or listed as a gap. [blind-spots.md](references/blind-spots.md) says how to handle each known gap.
+
+## 3. Measure
+
+| Question | Command |
+|---|---|
+| Is this item better? | `item SLOT a.txt b.txt` |
+| Where do my next points go? | `nodes --points 3` |
+| What can I refund? | `refunds` |
+| Which affixes exist, at what level, on what? | `mods TEXT --slot gloves` |
+| What exactly does this say? | `lookup NAME`, narrowed with `--kind` |
+| Will Trinity stay full? | `hits`, then `affinity` |
+| Several changes at once, gems, anoints | `run script.lua` |
+
+Item files are PoB item text: rarity, name, base, quality, sockets, `Implicits: N`, then one line per modifier. Test the item with the anoint, quality and rune it will really have, and give the comparison both ways if they differ from the worn one.
+
+Combine changes in one run when they will be worn together. Gains multiply and overlap, so summed percentages are wrong.
+
+Done when a baseline line and a line for every option came from the same run and scenario.
+
+## 4. Report
+
+State the damage change and the effective-health change together, then whatever PoB leaves out: area and clear speed, mana cost against regeneration, attributes, Spirit. Name the scenario once. Say "Path of Building estimates" until the user measures it in game.
+
+Done when a reader could tell what was assumed active and what was not modelled.
