@@ -7,7 +7,7 @@ on:
     - cron: "23 9 * * *"
   push:
     branches: [main]
-    paths: ["skills/**", "tests/**", ".github/workflows/pob.yml"]
+    paths: ["skills/**", "tests/**", ".claude-plugin/**", "CHANGELOG.md", ".github/workflows/pob.yml"]
   pull_request:
   workflow_dispatch:
 permissions: {}
@@ -31,8 +31,10 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.13"
-      - name: Fetch the current engine
-        run: python skills/poe2-build-lab/scripts/pob.py setup
+      - name: Fetch the current engine and the pinned Squire preview
+        env:
+          POE2_LAB_GITHUB_TOKEN: ${{ github.token }}
+        run: python skills/poe2-build-lab/scripts/pob.py setup --preview squire
       - name: LuaJIT, which Windows does not need
         if: runner.os != 'Windows'
         run: python skills/poe2-build-lab/scripts/pob.py luajit
@@ -82,6 +84,29 @@ jobs:
           for d in .agents .cursor .copilot .gemini .config/opencode .claude; do
             [ "$(ls -d ~/$d/skills/poe2-* | wc -l)" = 10 ] || { echo "$d is incomplete"; exit 1; }
           done
+      - name: The version has release notes
+        run: grep -qxF "## $(jq -r .version .claude-plugin/plugin.json)" CHANGELOG.md
+  # A new version in plugin.json becomes a tag and a release once everything above passes.
+  release:
+    needs: [check, portable]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Release the version if it is new
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(jq -r .version .claude-plugin/plugin.json)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "$version is not semver"; exit 1; }
+          if gh release view "v$version" > /dev/null 2>&1; then echo "v$version is already out"; exit 0; fi
+          awk -v h="## $version" '$0 == h {on = 1; next} /^## / {on = 0} on' CHANGELOG.md > notes.md
+          grep -q '[^[:space:]]' notes.md
+          gh release create "v$version" --target "$GITHUB_SHA" --title "v$version" --notes-file notes.md
   # Kept apart so the job that runs Path of Building's code holds no write access.
   issue:
     needs: check

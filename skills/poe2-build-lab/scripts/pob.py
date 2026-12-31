@@ -1,6 +1,7 @@
 """Headless Path of Building 2: evaluate gear and passives without opening the app.
 
   pob.py setup                              fetch or update the engine, in a private work folder
+  pob.py setup --preview squire             also fetch the optional Squire preview (see below)
   pob.py luajit                             macOS and Linux: build the LuaJIT the engine runs on
   pob.py fetch --code code.txt -o build.xml   open an export code (PoB, or poe.ninja's 'Copy PoB code' button)
   pob.py summary  -b build.xml [-s state.lua]
@@ -21,6 +22,11 @@
   pob.py lookup TEXT [--kind K] [--full]    any gem, support, unique, base, rune, essence, emotion,
                                             affinity, charm, passive, keyword, area or quest
   pob.py mods TEXT [--slot gloves] [--file ModItem.lua]
+  pob.py squire   -b build.xml [-s state.lua] --preview squire   a Knight's Squire: his stats, skills and gear
+
+`--preview squire` runs a command on a second engine that can calculate a Knight's Squire. That code is an open
+pull request which Path of Building has not reviewed, so it is opt-in, pinned to one commit, kept apart from the
+normal engine, and named at the top of every result.
 
 Needs Python 3.9+ and no packages. On 64-bit Windows it runs PoB's own lua51.dll. On macOS and Linux
 it needs a recent LuaJIT: `brew install luajit`, or `pob.py luajit`. An installed PoB is read, never written.
@@ -33,6 +39,10 @@ ENGINE = os.path.join(WORK, "pob")
 LUAJIT = "b82d612fe6d4d9901e63cb9fb9d7ddd201b03180"  # the LuaJIT v2.1 commit `luajit` builds; on Windows PoB brings its own
 INSTALLED = os.path.join(os.environ.get("APPDATA", ""), "Path of Building Community (PoE2)")
 
+
+# Unmerged Path of Building work this tool can run on request. Read the whole diff before moving a pin.
+PREVIEWS = {"squire": ("3009", "3bbbd44ada3f2b6961de205ada1ed659e2a57979")}
+PREVIEW = None
 
 REMOTE = "https://raw.githubusercontent.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/{branch}/"
 PICTURES = (".png", ".jpg", ".tga", ".tgf", ".dds", ".zst", ".webp", ".exe") + (() if os.name == "nt" else (".dll",))  # never needed without a window
@@ -55,10 +65,10 @@ def intact(path, sha1):
     return sha1 in (hashlib.sha1(data).hexdigest(), hashlib.sha1(data.replace(b"\n", b"\r\n")).hexdigest())
 
 
-def download(url):
+def download(url, headers={}):
     for left in (2, 1, 0):
         try:
-            return urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "poe2-build-lab"}), timeout=60).read()
+            return urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "poe2-build-lab", **headers}), timeout=60).read()
         except OSError:
             if not left:
                 raise
@@ -160,6 +170,65 @@ def setup(a):
     print(f"Engine ready: PoB2 {v} at {ENGINE} ({n} files updated from GitHub)")
 
 
+def use_preview(name):
+    """Point every command at the preview's own engine."""
+    global ENGINE, PREVIEW
+    PREVIEW, ENGINE = name, os.path.join(WORK, "pob-" + name)
+
+
+def setup_preview(name):
+    """A copy of the normal engine with the source files of one pinned pull-request commit, each checked against its git hash."""
+    import hashlib, json
+    from concurrent.futures import ThreadPoolExecutor
+    pr, commit = PREVIEWS[name]
+    normal, target, mark = ENGINE, os.path.join(WORK, "pob-" + name), "PREVIEW"
+    marker = os.path.join(target, mark)
+    if os.path.exists(marker) and open(marker).read() == commit:
+        return print(f"Preview is ready: {name}, pull request {pr} at {commit[:7]}")
+    if os.path.exists(target) and not os.path.exists(marker):
+        sys.exit(f"{target} exists but is not a preview engine; move it.")
+    same = lambda data, sha: hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest() == sha
+    new = tempfile.mkdtemp(prefix="pob-new-", dir=WORK)
+    try:
+        token = os.environ.get("POE2_LAB_GITHUB_TOKEN")  # optional: anonymous calls are limited per address, which shared CI machines hit
+        tree = json.loads(download(f"https://api.github.com/repos/PathOfBuildingCommunity/PathOfBuilding-PoE2/git/trees/{commit}?recursive=1", {"Authorization": "Bearer " + token} if token else {}))
+        if tree.get("truncated"):
+            raise OSError("GitHub sent an incomplete file list")
+        want = {f["path"][4:]: f["sha"] for f in tree["tree"] if f["type"] == "blob" and f["path"].startswith("src/")
+                and not f["path"].startswith("src/Export/") and not f["path"].lower().endswith(PICTURES)}
+        shutil.copytree(normal, new, dirs_exist_ok=True)
+
+        def get(f):
+            out = os.path.normpath(os.path.join(new, f))
+            if not out.startswith(new + os.sep):
+                raise OSError(f"unexpected path {f}")
+            if os.path.exists(out):
+                data = open(out, "rb").read()
+                if same(data, want[f]) or same(data.replace(b"\r\n", b"\n"), want[f]):
+                    return 0
+            data = download(REMOTE.format(branch=commit) + "src/" + urllib.parse.quote(f))
+            if not same(data, want[f]):
+                raise OSError(f"{f} does not match its hash")
+            os.makedirs(os.path.dirname(out), exist_ok=True)
+            open(out, "wb").write(data)
+            return 1
+        with ThreadPoolExecutor(16) as pool:
+            n = sum(pool.map(get, want))
+        for f, (_, part) in manifest(open(os.path.join(new, "manifest.xml"), encoding="utf8").read())[1].items():
+            p = os.path.normpath(os.path.join(new, f))
+            if part in ("program", "tree") and f not in want and p.startswith(new + os.sep) and os.path.exists(p):
+                os.remove(p)  # released after the pinned commit
+        open(os.path.join(new, mark), "w").write(commit)
+        shutil.rmtree(target, ignore_errors=True)
+        os.rename(new, target)
+    except OSError as e:
+        sys.exit(f"The preview was not installed: {e}. The normal engine is unaffected.")
+    finally:
+        shutil.rmtree(new, ignore_errors=True)
+    print(f"Preview ready: {name}, pull request {pr} at {commit[:7]} ({n} files differ from the normal engine).\n"
+          "Path of Building has not reviewed this code. It is used only by commands given --preview " + name + ".")
+
+
 def fetch(a):
     code = open(a.code, encoding="utf8").read()
     code = code.strip()
@@ -234,18 +303,23 @@ def lua(script, a, args):
                  "(needs make and a C compiler), or `brew install luajit`, or set POE2_LUAJIT to one. "
                  "These work without it: setup, fetch, export, mods, affinity.")
     if not os.path.exists(os.path.join(ENGINE, "Launch.lua")):
-        sys.exit("No engine yet. Run: pob.py setup")
+        sys.exit(f"No engine yet. Run: pob.py setup{' --preview ' + PREVIEW if PREVIEW else ''}")
+    if PREVIEW and open(os.path.join(ENGINE, "PREVIEW")).read() != PREVIEWS[PREVIEW][1]:
+        sys.exit(f"The {PREVIEW} preview has moved to a newer commit. Run: pob.py setup --preview {PREVIEW}")
     if a.state and not os.path.exists(a.state):
         sys.exit(f"State file not found: {a.state}")
-    env = dict(os.environ, POE2_LAB_CHILD="1")
+    env = dict(os.environ, POE2_LAB_CHILD="1", POE2_LAB_PREVIEW=PREVIEW or "")
     cmd = [sys.executable, os.path.abspath(__file__), "_child", os.path.abspath(script), os.path.abspath(a.build), os.path.abspath(a.state) if a.state else ""]
     r = subprocess.run(cmd + [str(x) for x in args], env=env, timeout=600)
     sys.exit(r.returncode)
 
 
 def child(script, build, state, *args):
+    if os.environ.get("POE2_LAB_PREVIEW"):
+        use_preview(os.environ["POE2_LAB_PREVIEW"])
+        print("PREVIEW {}: unreviewed code from Path of Building pull request {}, commit {:.7}. Not a Path of Building result.".format(PREVIEW, *PREVIEWS[PREVIEW]), flush=True)
     out = tempfile.mktemp(suffix=".txt", prefix="poe2lab_")
-    user = os.path.join(WORK, "user")
+    user = os.path.join(WORK, "user" + ("-" + PREVIEW if PREVIEW else ""))
     os.makedirs(user, exist_ok=True)
     os.chdir(ENGINE)
     q = lambda s: "[==[" + (s.replace("\\", "/") if os.name == "nt" else s) + "]==]"
@@ -332,7 +406,7 @@ def main():
     c = s.add_parser("lookup"); c.add_argument("text"); c.add_argument("--full", action="store_true"); c.add_argument("--limit", type=int, default=15)
     c.add_argument("--kind", default="any", choices="any gem support unique base rune essence emotion affinity charm passive keyword area quest".split())
     c = s.add_parser("affinity"); c.add_argument("ranges", nargs="+"); c.add_argument("--gain", type=float, default=14)
-    b("summary"); b("refunds"); b("hits"); b("read"); b("armour")
+    b("summary"); b("refunds"); b("hits"); b("read"); b("armour"); b("squire")
     c = b("links"); c.add_argument("--group", default=""); c.add_argument("--skill", default=""); c.add_argument("--hit", action="store_true")
     c = b("nodes"); c.add_argument("--points", type=int, default=3); c.add_argument("--top", type=int, default=12)
     c = s.add_parser("find"); c.add_argument("-b", "--build", default=os.path.join(HERE, "lua", "blank.xml")); c.add_argument("-s", "--state"); c.add_argument("text")
@@ -340,8 +414,19 @@ def main():
     c = b("run"); c.add_argument("script"); c.add_argument("args", nargs="*")
     c = b("export"); c.add_argument("-o", "--out")
     c = s.add_parser("new"); c.add_argument("plan"); c.add_argument("-o", "--out", default="build.xml"); c.add_argument("--level", default="")
+    for name, c in s.choices.items():
+        if name not in ("luajit", "fetch", "affinity", "export"):
+            c.add_argument("--preview", choices=PREVIEWS, help="use the optional engine that can calculate this; its code is not reviewed by Path of Building")
     a = p.parse_args()
-    if a.cmd in ("setup", "luajit", "fetch", "mods", "affinity", "export"):
+    if a.cmd == "setup":
+        setup(a)
+        return a.preview and setup_preview(a.preview)
+    if a.cmd == "squire" and not a.preview:
+        sys.exit("Path of Building does not calculate the Squire yet. An optional preview does, using code it has not reviewed. If the player "
+                 "agrees, run `pob.py setup --preview squire`, then this command again with `--preview squire`.")
+    if getattr(a, "preview", None):
+        use_preview(a.preview)
+    if a.cmd in ("luajit", "fetch", "mods", "affinity", "export"):
         return globals()[a.cmd](a)
     if a.cmd == "run":
         return lua(a.script, a, a.args)

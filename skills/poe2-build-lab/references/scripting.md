@@ -20,6 +20,7 @@ P("committed", Line(Out()))
 - `Settle()` before every `Out()`. PoB silently resets the chosen skill part on some edits.
 - `calc` with `addNodes` needs every node on the path, not just the last one: `Node(x).path`.
 - `Node("name")` picks the allocated or nearest match. Small passives share names, so use ids from `pob.py find`.
+- `Damage(o)` is the damage in an output table: yours, or your minion's when you only summon.
 - Compare within one run. After a committed change, call `Calc()` again for a new baseline.
 
 ## Gems

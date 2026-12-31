@@ -1,6 +1,6 @@
 -- What each piece is worth: damage of every skill, then the loss when one item, passive or gem is removed.
 local HIT = ARGS[3] == "hit"   -- judge one hit, for skills whose rate PoB cannot know
-local function dmg(o) if HIT then return o.AverageDamage or 0 end return o.CombinedDPS and o.CombinedDPS > 0 and o.CombinedDPS or o.TotalDPS or 0 end
+local function dmg(o) if HIT then return Damage(o, "AverageDamage") end return math.max(Damage(o, "CombinedDPS"), Damage(o)) end
 local keep = B.mainSocketGroup
 -- a bare skill from an item is usually the weapon's default attack: listed, but never chosen as the main skill
 local function real(i) local g = B.skillsTab.socketGroupList[i] return not g.source or #g.gemList > 1 end
@@ -17,10 +17,11 @@ P("\n== LINKS for " .. e.activeEffect.grantedEffect.name .. ", group " .. B.main
 local rows = {}
 local function add(kind, name, o, bad) if o then rows[#rows + 1] = { (dmg(o) / math.max(1, dmg(base)) - 1) * 100, ((o.TotalEHP or 0) / math.max(1, base.TotalEHP or 1) - 1) * 100, kind, name, bad } end end
 for name, s in pairs(B.itemsTab.slots) do local it = Worn(name) local j = name:match("^Jewel (%d+)$")
-	if it and not (j and not B.spec.allocNodes[tonumber(j)]) then local ok, o = pcall(calc, { repSlotName = name }) add("item", name .. ": " .. it.name, ok and o) end end
+	if it and not (j and not B.spec.allocNodes[tonumber(j)]) then local ok, o = pcall(calc, { repSlotName = name }) add("item", name .. ": " .. it.name .. (Grants(it) ~= "" and " (its granted skill is a separate row)" or ""), ok and o) end end
 for _, n in pairs(B.spec.allocNodes) do if n.type == "Notable" or n.type == "Keystone" then local ok, o = pcall(calc, { removeNodes = { [n] = true } }) add(n.ascendancyName and "ascendancy" or n.type:lower(), n.dn, ok and o, Unread(n)) end end
 for i, g in ipairs(B.skillsTab.socketGroupList) do if g.enabled then for _, x in ipairs(g.gemList) do local support = x.gemData and x.gemData.grantedEffect and x.gemData.grantedEffect.support
-	if x.enabled and (i ~= B.mainSocketGroup or support) and (not support or i == B.mainSocketGroup) then x.enabled = false Settle() local o = B.calcsTab.mainOutput local now = B.calcsTab.mainEnv.player.mainSkill add(support and "support" or "skill", x.nameSpec, now and now.activeEffect.grantedEffect.name == e.activeEffect.grantedEffect.name and o) x.enabled = true end end end end
+	if x.enabled and (i ~= B.mainSocketGroup or support) and (not support or i == B.mainSocketGroup) then x.enabled = false if g.source and not support then g.enabled = false end Settle() local o -- PoB switches a granted gem back on, but not its group
+		o = B.calcsTab.mainOutput local now = B.calcsTab.mainEnv.player.mainSkill add(support and "support" or "skill", x.nameSpec, now and now.activeEffect.grantedEffect.name == e.activeEffect.grantedEffect.name and o) x.enabled, g.enabled = true, true end end end end
 Settle()
 table.sort(rows, function(a, b) return a[1] < b[1] end)
 local small = {} for _, r in ipairs(rows) do if math.abs(r[1]) >= 0.5 or math.abs(r[2]) >= 1 then P(string.format("%+.1f%%\t%+.1f%%", r[1], r[2]), r[3], r[4], r[5] and "partly UNREAD" or "") else small[#small + 1] = r[4] .. (r[5] and "*" or "") end end

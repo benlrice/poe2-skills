@@ -31,10 +31,10 @@ end
 function Skill(t) local g = { label = t.label or "", enabled = true, gemList = {}, set1 = t.set ~= 2, set2 = t.set ~= 1, mainActiveSkill = 1, mainActiveSkillCalcs = 1 }
 	for i, name in ipairs(t) do g.gemList[i] = gem(name, i == 1 and t.level or nil, i == 1 and t.quality or 0) end
 	table.insert(B.skillsTab.socketGroupList, g) B.skillsTab:ProcessSocketGroup(g) Refresh() return #B.skillsTab.socketGroupList end
-function Group(name) for i, g in ipairs(B.skillsTab.socketGroupList) do if g.gemList[1] and g.gemList[1].nameSpec == name then return i end end error("no group " .. name) end
+function Group(name) if name == "Summon Squire" and SquireGroup() then return (SquireGroup()) end for i, g in ipairs(B.skillsTab.socketGroupList) do if g.gemList[1] and g.gemList[1].nameSpec == name then return i end end error("no group " .. name) end
 function Main(name, skill) local i = Group(name) B.mainSocketGroup = i B.skillsTab.socketGroupList[i].mainActiveSkill = skill or 1 Refresh() end
 -- METRIC = "AverageDamage" makes Grow and BestSupports judge one hit: use it when PoB cannot know the rate (triggered skills, long cooldowns)
-local function dmg(o) if METRIC then return o[METRIC] or 0 end return o.CombinedDPS and o.CombinedDPS > 0 and o.CombinedDPS or o.TotalDPS or 0 end
+local function dmg(o) if METRIC then return Damage(o, METRIC) end return math.max(Damage(o, "CombinedDPS"), Damage(o)) end
 local function worth(o, b, w) return w * math.log(math.max(1, dmg(o)) / math.max(1, dmg(b))) + (1 - w) * math.log(math.max(1, o.TotalEHP or 1) / math.max(1, b.TotalEHP or 1)) end
 -- Try every support in one group and keep the best until it holds `total` supports. Judges PoB damage only.
 function BestSupports(name, total, opt) opt = opt or {} local g, avoid, old = B.skillsTab.socketGroupList[Group(name)], {}, B.mainSocketGroup for _, k in ipairs(opt.avoid or {}) do avoid[k] = true end
@@ -55,7 +55,7 @@ function Grow(points, weight, opt) opt = opt or {} local max, left = opt.max or 
 		-- gains change slowly, so most turns only re-measure the front runners and anything new
 		if turn % 5 ~= 1 then local old, new = {}, {} for _, n in ipairs(list) do if guess[n.id] then old[#old + 1] = n else new[#new + 1] = n end end table.sort(old, function(x, y) return guess[x.id] / #x.path > guess[y.id] / #y.path end) for i = 1, math.min(25, #old) do new[#new + 1] = old[i] end list = new end
 		for _, n in ipairs(list) do local s = {} for _, q in ipairs(n.path) do s[q] = true end local ok, o = pcall(calc, { addNodes = s })
-			if ok and o.TotalDPS then local v = worth(o, base, weight) guess[n.id] = v if v / #n.path > score then best, score = n, v / #n.path end end end
+			if ok and o.TotalEHP then local v = worth(o, base, weight) guess[n.id] = v if v / #n.path > score then best, score = n, v / #n.path end end end
 		if not best and turn % 5 ~= 1 then turn = 0 elseif not best then P("grow", "nothing within " .. max .. " points helps; " .. left .. " left") break
 		else local c = #best.path B.spec:AllocNode(best) Refresh() left = left - c took(best) if best.type ~= "Normal" or opt.verbose then P("grow", c .. " pt", string.format("%.2f%% per point", score * 100), Desc(best)) end end
 	end B.spec.allocMode = 0 end

@@ -1,6 +1,6 @@
 """Does this skillset still agree with the current Path of Building 2?
 
-  python tests/check_engine.py            compare with baseline.json (needs `pob.py setup` first)
+  python tests/check_engine.py            compare with baseline.json (needs `pob.py setup --preview squire` first)
   python tests/check_engine.py --update   accept the current numbers after reviewing them
 
 Writes report.md next to where it is run. Exit code 1 means something needs a look.
@@ -26,7 +26,7 @@ FACTS = [
 ]
 # Path of Building gaps blind-spots.md warns about. If one disappears, the warning is out of date.
 GAPS = [("Impale chance is fixed at 0", os.path.join("Modules", "CalcOffence.lua"), r"output\.ImpaleChance\s*=\s*0\b"),
-        ("the Squire is not calculated", os.path.join("Data", "SkillStatMap.lua"), r"(?s)\A(?!.*tankiness)"),
+        ("the Squire is not calculated (if so, retire --preview squire and its notes)", os.path.join("Data", "SkillStatMap.lua"), r"(?s)\A(?!.*tankiness)"),
         ("boss armour comes from Path of Exile 1", os.path.join("Data", "Bosses.lua"), r"Venarius")]
 
 problems, notes, now = [], [], {}
@@ -78,6 +78,22 @@ def find():
         problems.append("Endless Blizzard moved or was renamed: check the passive names in the notes")
 
 
+def squire(tmp):
+    """The opt-in preview against hand calculations, and the warning when it is not asked for."""
+    xml, here = os.path.join(tmp, "knight.xml"), lambda f: os.path.join(HERE, f)
+    pob("new", here("knight.lua"), "-o", xml, "--preview", "squire")
+    out = pob("run", here("squire.lua"), "-b", xml, "--preview", "squire")
+    if out.count("OK\t") != 13 or "WRONG" in out:
+        problems.append("The Squire preview disagrees with the hand calculation: " + " / ".join(x for x in out.splitlines() if x.startswith("WRONG")) + f" ({out.count('OK')} of 13 right)")
+    if not re.search(r"(?m)^PREVIEW squire: unreviewed.*\n(?s:.*)^WORTH\t", pob("squire", "-b", xml, "--preview", "squire")):
+        problems.append("`pob.py squire` lost its preview label or its table")
+    plain, state = os.path.join(tmp, "plain.txt"), os.path.join(tmp, "linked.lua")
+    open(plain, "w").write("Rarity: RARE\nPlain\nLavish Crown\n+50 to maximum Life")
+    open(state, "w").write("CONFIG = { linkedToMinion = true }")
+    if not re.search(r"dps -\d", pob("item", "Helmet", plain, "-b", xml, "-s", state, "--preview", "squire")):
+        problems.append("`pob.py item` keeps the skill a swapped-out item granted")
+
+
 def fact(what, where, cmd, want):
     if not re.search(want, pob(*cmd)):
         problems.append(f"No longer found: {what} ({where})")
@@ -85,7 +101,7 @@ def fact(what, where, cmd, want):
 
 with tempfile.TemporaryDirectory() as tmp, ThreadPoolExecutor(4) as pool:   # each task is its own process
     jobs = [pool.submit(level, tmp, n) for n in ("90", "65", "45")]
-    jobs += [pool.submit(gems, tmp), pool.submit(find)] + [pool.submit(fact, *f) for f in FACTS]
+    jobs += [pool.submit(gems, tmp), pool.submit(find), pool.submit(squire, tmp)] + [pool.submit(fact, *f) for f in FACTS]
     [j.result() for j in jobs]
     last = os.path.join(tmp, "90.xml")
     if os.path.exists(last):

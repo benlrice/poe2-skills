@@ -1,6 +1,7 @@
 # PoE2 skills
 
 [![Path of Building check](https://github.com/benlrice/poe2-skills/actions/workflows/pob.yml/badge.svg)](https://github.com/benlrice/poe2-skills/actions/workflows/pob.yml)
+[![Latest release](https://img.shields.io/github/v/release/benlrice/poe2-skills)](https://github.com/benlrice/poe2-skills/releases/latest)
 
 Skills for Path of Exile 2, patch 1.0, for Claude Code, Codex, Cursor, Copilot, Gemini CLI, OpenCode and other coding agents. Ask about rules, damage, builds, crafting or drops, and get answers from game text and real calculations instead of memory.
 
@@ -21,24 +22,36 @@ Your agent picks the right one by itself. You can also call one by name.
 
 ## Install
 
-**Claude Code**
+Pick **one** way per agent, or it will see everything twice. Install all ten skills together, because they call on each other.
+
+### Claude Code
 
 ```
 /plugin marketplace add benlrice/poe2-skills
 /plugin install poe2@poe2-skills
 ```
 
-**Any other agent**, with [GitHub CLI](https://cli.github.com) 2.90 or newer, signed in:
+### Any other agent
+
+With [GitHub CLI](https://cli.github.com) 2.90 or newer, signed in:
 
 ```
 gh skill install benlrice/poe2-skills --all --scope user --agent codex
 ```
 
-Swap `codex` for `cursor`, `github-copilot`, `gemini-cli`, `antigravity-cli`, `opencode` or another name from `gh skill install --help`. Leave out `--scope user` to install into the current project only. `gh skill update --all` updates every skill you installed this way, not just these.
+- **Other agents**: swap `codex` for `cursor`, `github-copilot`, `gemini-cli`, `antigravity-cli`, `opencode` or another name from `gh skill install --help`.
+- **One project only**: leave out `--scope user`.
+- **Update**: `gh skill update --all`. It updates every skill you installed this way, not just these.
 
-**By hand**: copy the folders inside `skills/` to `.agents/skills/` in your project. Codex, Cursor, Copilot, Gemini CLI and OpenCode all read it. Claude Code reads `.claude/skills/`.
+### By hand
 
-Install all ten together, because they call on each other. Pick one method per agent, or it will see everything twice.
+1. Download the [latest release](https://github.com/benlrice/poe2-skills/releases/latest) (Source code, zip) and unpack it.
+2. Copy the ten folders **inside** `skills/` into your project:
+
+| Your agent | Copy them to |
+|---|---|
+| Codex, Cursor, Copilot, Gemini CLI, OpenCode | `.agents/skills/` |
+| Claude Code | `.claude/skills/` |
 
 ## What it needs
 
@@ -68,7 +81,15 @@ Run it again any time. It checks every file against Path of Building's live vers
 python3 skills/poe2-build-lab/scripts/pob.py luajit
 ```
 
-**Agents that sandbox commands** may ask you to allow downloads from `raw.githubusercontent.com` (and `codeload.github.com` to build LuaJIT) and writing to `%LOCALAPPDATA%\poe2-build-lab` (`~/.local/share/poe2-build-lab` elsewhere). Set `POE2_LAB_DIR` to use another folder.
+**Knights: an optional preview.** Path of Building does not calculate the Squire yet. A contributor's [pull request](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/pull/3009) does, and you can switch it on:
+
+```
+python skills/poe2-build-lab/scripts/pob.py setup --preview squire
+```
+
+Path of Building **has not reviewed or merged that code**. We read its changes in full and pinned that exact version. It lives in its own folder, runs only when asked for, and labels every result. Leave it off and nothing changes.
+
+**Agents that sandbox commands** may ask you to allow downloads from `raw.githubusercontent.com` (also `codeload.github.com` to build LuaJIT, and `api.github.com` for the Squire preview) and writing to `%LOCALAPPDATA%\poe2-build-lab` (`~/.local/share/poe2-build-lab` elsewhere). Set `POE2_LAB_DIR` to use another folder.
 
 **Tested so far**: triggering and full answers in Claude Code. The calculations give the same results on Windows, Linux and macOS. For the other agents, the install and file format are tested, but not a conversation. Reports are welcome in [issues](https://github.com/benlrice/poe2-skills/issues).
 
@@ -76,12 +97,14 @@ python3 skills/poe2-build-lab/scripts/pob.py luajit
 
 - **Formulas** come from Path of Building's code. The main ones were recomputed by hand and matched its results on three unlike characters.
 - **Claims are labelled**: game text, guide, single source, sampled, or inferred.
-- **Not modelled**: a Knight's Squire, some conditional effects, and real boss armour. `blind-spots.md` lists the known gaps.
+- **Not modelled**: a Knight's Squire (unless you turn on the preview), some conditional effects, and real boss armour. `blind-spots.md` lists the known gaps.
 - **New builds** are checked for legality: points, attributes, resistances, item levels and which modifiers can roll. Nobody has played them. [An example guide](skills/poe2-build-maker/examples/comet-stormweaver/guide.md) shows what to expect.
 - **Drop rates**: none are published for bosses. The skills say so instead of guessing.
 - **Ladder figures** are read live from the poe.ninja page you open. None are stored, and nothing here calls poe.ninja: its [rules](https://poe.ninja/docs/api) close build and character data to other tools.
 
 A daily check runs the tools against the newest Path of Building and opens an issue when a number, a rule or a known gap changes.
+
+Versions follow [semver](https://semver.org), and each [release](https://github.com/benlrice/poe2-skills/releases) is published only after the checks pass on Windows, Linux and macOS. [CHANGELOG.md](CHANGELOG.md) lists what changed.
 
 Patches will date all of this. `patch-1.0.md` says what it was written against.
 

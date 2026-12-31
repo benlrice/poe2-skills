@@ -1,0 +1,45 @@
+# Changelog
+
+Versions follow [semver](https://semver.org). GitHub releases start at 1.6.0.
+
+## 1.6.0
+
+- **Optional Squire preview.** `pob.py setup --preview squire` adds a second engine that calculates a Knight's Squire: his attributes, gear, skills and what each piece is worth. It runs code from an open pull request that Path of Building has not reviewed, so it is off unless you ask for it, pinned to one version, and labelled in every result.
+- **Fixed: minion builds.** `item`, `nodes`, `refunds`, `links`, `armour`, `summary` and new builds now count your minion's damage. Before, they read it as zero.
+- **Fixed: items that grant a skill.** `item` kept the old item's granted aura or link when you swapped it away. It now swaps for real, and `links` prices the granted skill in its own row.
+- Known gap added: Path of Building has the effects of Iron Will and Iron Grip swapped.
+- Clearer install steps, and releases through GitHub.
+
+## 1.5.0
+
+- Ladder information is read live from the poe.ninja page you open. Stored percentages are gone.
+- Removed `fetch --url`, which used a poe.ninja address closed to other tools.
+- New `armour` command: how much boss armour matters to a build.
+
+## 1.4.0
+
+- The calculator runs on macOS and Linux, with `pob.py luajit` to build what it needs.
+
+## 1.3.0
+
+- Support for Codex, Cursor, Copilot, Gemini CLI, OpenCode and other agents. The README lists what each part needs.
+
+## 1.2.1
+
+- Fixed: a gem could be confused with an item's skill of the same name.
+
+## 1.2.0
+
+- The Path of Building engine updates itself, and a daily check compares the skills with it.
+
+## 1.1.1 and 1.1.2
+
+- Safer engine setup, passive search without a character, and the MIT license.
+
+## 1.1.0
+
+- New builds from scratch, build guides, reading other builds, and Omen of Light alternatives.
+
+## 1.0.0
+
+- First version, for patch 1.0.

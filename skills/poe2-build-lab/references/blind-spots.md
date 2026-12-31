@@ -9,7 +9,8 @@ Observed on PoB2 0.28.1, patch 1.0. `UNREAD` in the tool's output marks a line P
 | Trusts the Trinity affinity you type in | Changing weapon or gloves can starve an element. Check with `hits` and `affinity` |
 | Treats charms and "when Stunned" effects as always on | Quote effective health with and without. A single stone charm can move it by a quarter |
 | Uses the Rage number you type in | A maximum Rage change shows nothing until you change `multiplierRage` too |
-| Has no Squire: no gear, skills or damage | A support Knight's number is only the Knight. Use `squire.md` in `poe2-meta` |
+| Has no Squire: no gear, skills or damage | A support Knight's number is only the Knight. The opt-in [preview](squire-preview.md) calculates him; otherwise judge by hand with `squire.md` in `poe2-meta` |
+| Has Iron Will and Iron Grip swapped: Will boosts projectile attacks, Grip boosts spells | A piece with both, like Irongrasp, comes out right. With only one, test it with the other's name |
 | Lets cold damage build Heavy Stun | The game's text says it cannot. Ignore that part |
 | Uses Path of Exile 1 bosses for boss armour and its named boss skills | Nobody publishes the real values. Run `armour` and quote the range for physical hits; elemental and chaos hits ignore armour. Resistance, penetration and level are the useful parts of the preset |
 | Fixes Impale chance at 0 | Any Impale build reads far too low. Compare one hit of the extracting skill instead, and say the total is unknown |
