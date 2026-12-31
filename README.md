@@ -46,7 +46,7 @@ Install all ten together, because they call on each other. Pick one method per a
 |---|---|
 | Ask about rules, meta, crafting, drops, bosses, or keep a character profile | Nothing extra |
 | Look up which affixes exist (`mods`), open or export a build code | Python 3.9+ on any system, and internet for the first setup |
-| Measure items, gems and passives, search game text (`lookup`), create or check builds | The same Python, 64-bit, on 64-bit Windows |
+| Measure items, gems and passives, search game text (`lookup`), create or check builds | The same, 64-bit. On macOS and Linux also [LuaJIT](https://luajit.org), see below |
 | Draw rings on a passive tree screenshot | Windows PowerShell (part of Windows) |
 | Read a poe.ninja character | Internet |
 | See the current ladder | An agent that can open web pages |
@@ -62,9 +62,15 @@ python skills/poe2-build-lab/scripts/pob.py setup
 
 Run it again any time. It checks every file against Path of Building's live version and downloads only what changed.
 
-**Agents that sandbox commands** may ask you to allow three things: downloads from `raw.githubusercontent.com`, reading `poe.ninja`, and writing to `%LOCALAPPDATA%\poe2-build-lab` (`~/.local/share/poe2-build-lab` elsewhere). Set `POE2_LAB_DIR` to use another folder. Agents that run in the cloud are usually on Linux, so there they can answer questions but not measure.
+**macOS and Linux.** Path of Building uses syntax LuaJIT gained in mid-2026, and most Linux packages are older. On a Mac, `brew install luajit` is enough. Otherwise this builds a private copy in seconds, given `make` and a C compiler, and installs nothing system-wide:
 
-**Tested so far**: triggering and full answers in Claude Code. For the other agents, the install and file format are tested, but not a conversation. Reports are welcome in [issues](https://github.com/benlrice/poe2-skills/issues).
+```
+python3 skills/poe2-build-lab/scripts/pob.py luajit
+```
+
+**Agents that sandbox commands** may ask you to allow downloads from `raw.githubusercontent.com` (and `codeload.github.com` to build LuaJIT), reading `poe.ninja`, and writing to `%LOCALAPPDATA%\poe2-build-lab` (`~/.local/share/poe2-build-lab` elsewhere). Set `POE2_LAB_DIR` to use another folder.
+
+**Tested so far**: triggering and full answers in Claude Code. The calculations give the same results on Windows, Linux and macOS. For the other agents, the install and file format are tested, but not a conversation. Reports are welcome in [issues](https://github.com/benlrice/poe2-skills/issues).
 
 ## How far to trust it
 

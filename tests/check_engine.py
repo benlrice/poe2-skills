@@ -13,7 +13,7 @@ ROOT = os.path.dirname(HERE)
 POB = os.path.join(ROOT, "skills", "poe2-build-lab", "scripts", "pob.py")
 PLAN = os.path.join(ROOT, "skills", "poe2-build-maker", "examples", "comet-stormweaver", "plan.lua")
 BASE = os.path.join(HERE, "baseline.json")
-ENGINE = os.path.join(os.environ.get("POE2_LAB_DIR") or os.path.join(os.environ["LOCALAPPDATA"], "poe2-build-lab"), "pob")
+ENGINE = os.path.join(os.environ.get("POE2_LAB_DIR") or os.path.join(os.environ.get("LOCALAPPDATA") or os.path.expanduser("~/.local/share"), "poe2-build-lab"), "pob")
 TOLERANCE = 0.02
 
 # Facts the notes rely on. (what it is, where it is written down, command, text the output must hold)

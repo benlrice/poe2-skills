@@ -1,6 +1,7 @@
 """Headless Path of Building 2: evaluate gear and passives without opening the app.
 
   pob.py setup                              fetch or update the engine, in a private work folder
+  pob.py luajit                             macOS and Linux: build the LuaJIT the engine runs on
   pob.py fetch --url https://poe.ninja/poe2/builds/LEAGUE/character/ACCOUNT/NAME -o build.xml
   pob.py fetch --account A --name N --overview conquerors-of-wraeclast -o build.xml
   pob.py fetch --code code.txt -o build.xml
@@ -22,21 +23,22 @@
                                             affinity, charm, passive, keyword, area or quest
   pob.py mods TEXT [--slot gloves] [--file ModItem.lua]
 
-Needs Python 3.9+ and no packages. Running the engine needs 64-bit Windows, because it loads PoB's own lua51.dll;
-setup, fetch, export, mods and affinity work anywhere. An installed PoB is read, never written.
+Needs Python 3.9+ and no packages. On 64-bit Windows it runs PoB's own lua51.dll. On macOS and Linux
+it needs a recent LuaJIT: `brew install luajit`, or `pob.py luajit`. An installed PoB is read, never written.
 """
-import argparse, base64, ctypes, os, re, shutil, subprocess, sys, tempfile, urllib.error, urllib.parse, urllib.request, zlib
+import argparse, base64, os, re, shutil, subprocess, sys, tempfile, time, urllib.error, urllib.parse, urllib.request, zlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 WORK = os.environ.get("POE2_LAB_DIR") or os.path.join(os.environ.get("LOCALAPPDATA") or os.path.expanduser("~/.local/share"), "poe2-build-lab")
 ENGINE = os.path.join(WORK, "pob")
 # poe.ninja's address-bar league name -> the name its export endpoint wants
+LUAJIT = "b82d612fe6d4d9901e63cb9fb9d7ddd201b03180"  # the LuaJIT v2.1 commit `luajit` builds; on Windows PoB brings its own
 OVERVIEWS = {"conquerorsofwraeclast": "conquerors-of-wraeclast"}
 INSTALLED = os.path.join(os.environ.get("APPDATA", ""), "Path of Building Community (PoE2)")
 
 
 REMOTE = "https://raw.githubusercontent.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/{branch}/"
-PICTURES = (".png", ".jpg", ".tga", ".tgf", ".dds", ".zst", ".webp", ".exe")  # never needed without a window
+PICTURES = (".png", ".jpg", ".tga", ".tgf", ".dds", ".zst", ".webp", ".exe") + (() if os.name == "nt" else (".dll",))  # never needed without a window
 
 
 def manifest(text):
@@ -63,6 +65,7 @@ def download(url):
         except OSError:
             if not left:
                 raise
+            time.sleep(4 - left)
 
 
 def from_install(src, new):
@@ -88,7 +91,9 @@ def from_install(src, new):
 
 def setup(a):
     """Bring the engine up to date the way PoB does: compare every file's hash with the manifest on its release branch."""
+    import functools, socket
     from concurrent.futures import ThreadPoolExecutor
+    socket.getaddrinfo = functools.lru_cache(None)(socket.getaddrinfo)  # one name lookup, not one per file: a burst of them breaks WSL
     os.makedirs(WORK, exist_ok=True)
     src, have = os.path.abspath(a.pob), os.path.exists(ENGINE) and not a.force
     if os.path.exists(ENGINE) and not os.path.exists(os.path.join(ENGINE, "Launch.lua")):
@@ -243,9 +248,12 @@ def affinity(a):
 
 
 def lua(script, a, args):
-    if os.name != "nt" or sys.maxsize < 2**32:
-        sys.exit("This command runs Path of Building's own Windows library, so it needs 64-bit Python on Windows. "
-                 "These work anywhere: setup, fetch, export, mods, affinity.")
+    if os.name == "nt" and sys.maxsize < 2**32:
+        sys.exit("Path of Building's library is 64-bit, so this command needs 64-bit Python.")
+    if os.name != "nt" and not find_luajit():
+        sys.exit("This command needs LuaJIT from mid-2026 or newer; most Linux packages are older. Run `pob.py luajit` to build a private copy "
+                 "(needs make and a C compiler), or `brew install luajit`, or set POE2_LUAJIT to one. "
+                 "These work without it: setup, fetch, export, mods, affinity.")
     if not os.path.exists(os.path.join(ENGINE, "Launch.lua")):
         sys.exit("No engine yet. Run: pob.py setup")
     if a.state and not os.path.exists(a.state):
@@ -261,6 +269,60 @@ def child(script, build, state, *args):
     user = os.path.join(WORK, "user")
     os.makedirs(user, exist_ok=True)
     os.chdir(ENGINE)
+    q = lambda s: "[==[" + (s.replace("\\", "/") if os.name == "nt" else s) + "]==]"
+    boot = f"""USERDIR={q(user + '/')} OUTFILE={q(out)} BUILD={q(build)} STATE={q(state)} ARGS={{{','.join(q(x) for x in args)}}}
+local ok,e=xpcall(function() dofile({q(HERE + '/lua/head.lua')}) dofile({q(HERE + '/lua/lab.lua')}) dofile({q(script)}) end, debug.traceback)
+if OUT then OUT:close() end
+if not ok then error(e,0) end"""
+    err = run_dll(boot) if os.name == "nt" else run_luajit(boot)
+    if os.path.exists(out):
+        text = open(out, encoding="utf8", errors="replace").read()
+        os.remove(out)
+        sys.stdout.buffer.write(text.encode("utf8"))
+        sys.stdout.flush()
+    if err:
+        print("LUA ERROR: " + err, file=sys.stderr, flush=True)
+    os._exit(1 if err else 0)  # skip PoB's DLL teardown
+
+
+def find_luajit():
+    """The first LuaJIT that knows the syntax PoB uses (`+=`, `?.`)."""
+    for exe in (os.environ.get("POE2_LUAJIT"), os.path.join(WORK, "luajit"), shutil.which("luajit")):
+        try:
+            if exe and subprocess.run([exe, "-e", "local a, b = 1 a += 1 b = b?.c"], capture_output=True).returncode == 0:
+                return exe
+        except OSError:
+            pass
+
+
+def luajit(a):
+    """Build LuaJIT from its official source into the work folder. Nothing is installed system-wide."""
+    import io, tarfile
+    if os.name == "nt":
+        return print("Not needed on Windows: Path of Building brings its own.")
+    if find_luajit() and not a.force:
+        return print(f"Already have a LuaJIT that works: {find_luajit()}")
+    if not shutil.which("make") or not (shutil.which("cc") or shutil.which("gcc")):
+        sys.exit("Building LuaJIT needs make and a C compiler (Debian and Ubuntu: build-essential; macOS: xcode-select --install).")
+    os.makedirs(WORK, exist_ok=True)
+    with tempfile.TemporaryDirectory() as tmp:
+        tarfile.open(fileobj=io.BytesIO(download(f"https://codeload.github.com/LuaJIT/LuaJIT/tar.gz/{LUAJIT}"))).extractall(tmp)
+        src = os.path.join(tmp, f"LuaJIT-{LUAJIT}")
+        env = dict(os.environ, MACOSX_DEPLOYMENT_TARGET=os.environ.get("MACOSX_DEPLOYMENT_TARGET", "11.0"))
+        b = subprocess.run(["make", "-C", src, f"-j{min(4, os.cpu_count() or 1)}"], env=env, capture_output=True, text=True)
+        if b.returncode:
+            sys.exit("LuaJIT did not build:\n" + b.stderr[-1500:])
+        shutil.copy2(os.path.join(src, "src", "luajit"), os.path.join(WORK, "luajit"))
+    print(f"Built {find_luajit()}")
+
+
+def run_luajit(boot):
+    r = subprocess.run([find_luajit(), "-"], input=boot.encode("utf8"), stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+    return (r.stderr.decode("utf8", "replace")[:3000] or f"luajit stopped with code {r.returncode}") if r.returncode else ""
+
+
+def run_dll(boot):
+    import ctypes
     os.add_dll_directory(ENGINE)
     L = ctypes.CDLL(os.path.join(ENGINE, "lua51.dll"))
     L.luaL_newstate.restype = ctypes.c_void_p
@@ -271,19 +333,8 @@ def child(script, build, state, *args):
     L.lua_tolstring.restype = ctypes.c_char_p
     st = L.luaL_newstate()
     L.luaL_openlibs(st)
-    q = lambda s: "[==[" + s.replace("\\", "/") + "]==]"
-    boot = f"""USERDIR={q(user + '/')} OUTFILE={q(out)} BUILD={q(build)} STATE={q(state)} ARGS={{{','.join(q(x) for x in args)}}}
-local ok,e=xpcall(function() dofile({q(HERE + '/lua/head.lua')}) dofile({q(HERE + '/lua/lab.lua')}) dofile({q(script)}) end, debug.traceback)
-if not ok then error(e,0) end"""
     bad = L.luaL_loadstring(st, boot.encode()) or L.lua_pcall(st, 0, 0, 0)
-    err = (L.lua_tolstring(st, -1, None) or b"?").decode("utf8", "replace")[:3000] if bad else ""
-    if os.path.exists(out):
-        text = open(out, encoding="utf8", errors="replace").read()
-        sys.stdout.buffer.write(text.encode("utf8"))
-        sys.stdout.flush()
-    if err:
-        print("LUA ERROR: " + err, file=sys.stderr, flush=True)
-    os._exit(1 if err else 0)  # skip PoB's DLL teardown
+    return (L.lua_tolstring(st, -1, None) or b"?").decode("utf8", "replace")[:3000] if bad else ""
 
 
 def main():
@@ -292,6 +343,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     s = p.add_subparsers(dest="cmd", required=True)
     c = s.add_parser("setup"); c.add_argument("--pob", default=INSTALLED); c.add_argument("--force", action="store_true", help="start again from the installed copy"); c.add_argument("--offline", action="store_true", help="use only the installed copy"); c.add_argument("--branch", default="master", help="PoB's release branch")
+    c = s.add_parser("luajit"); c.add_argument("--force", action="store_true")
     c = s.add_parser("fetch")
     for x in ("--url", "--account", "--name", "--overview", "--code"): c.add_argument(x)
     c.add_argument("-o", "--out", default="build.xml")
@@ -310,7 +362,7 @@ def main():
     c = b("export"); c.add_argument("-o", "--out")
     c = s.add_parser("new"); c.add_argument("plan"); c.add_argument("-o", "--out", default="build.xml"); c.add_argument("--level", default="")
     a = p.parse_args()
-    if a.cmd in ("setup", "fetch", "mods", "affinity", "export"):
+    if a.cmd in ("setup", "luajit", "fetch", "mods", "affinity", "export"):
         return globals()[a.cmd](a)
     if a.cmd == "run":
         return lua(a.script, a, a.args)

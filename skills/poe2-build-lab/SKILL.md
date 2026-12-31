@@ -2,14 +2,16 @@
 name: poe2-build-lab
 description: Measures Path of Exile 2 builds with the real Path of Building 2 engine and searches its game data, without opening the app. Use when a PoE2 answer needs a number for an item, gem, passive or anoint swap, an affix's level or slot, exact game text, or a poe.ninja character or PoB code opened.
 license: MIT
-compatibility: "Python 3.9+ and internet access for setup. Running the engine needs 64-bit Windows; on macOS and Linux only setup, fetch, export, mods and affinity work."
+compatibility: "Python 3.9+ and internet access for setup. On macOS and Linux, also a recent LuaJIT, which `pob.py luajit` builds with make and a C compiler."
 ---
 
 # Build lab
 
 Every PoE2 number you give is a **measurement**: this character, one named scenario, one change against a baseline. `scripts/pob.py` takes them. Run it with `--help` for the commands.
 
-Commands run on the player's own computer. If a sandbox stops one, ask them to allow it: `setup` downloads from `raw.githubusercontent.com`, `fetch` reads `poe.ninja`, and the engine lives in `%LOCALAPPDATA%\poe2-build-lab`. Set `POE2_LAB_DIR` to keep it in a folder you may already write to. Off Windows, `mods` still answers which affixes exist; for the rest, say the number is unmeasured and answer from the other skills.
+Commands run on the player's own computer. If a sandbox stops one, ask them to allow it: `setup` downloads from `raw.githubusercontent.com`, `fetch` reads `poe.ninja`, and the engine lives in `%LOCALAPPDATA%\poe2-build-lab`, or `~/.local/share/poe2-build-lab` off Windows. Set `POE2_LAB_DIR` to keep it in a folder you may already write to.
+
+On macOS and Linux, run `pob.py luajit` once after `setup`; it says what is missing. If the engine cannot run at all, `mods` still answers which affixes exist; for the rest, say the number is unmeasured and answer from the other skills.
 
 ## 1. Load the character
 

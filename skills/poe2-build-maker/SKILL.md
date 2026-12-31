@@ -2,7 +2,7 @@
 name: poe2-build-maker
 description: Designs a new Path of Exile 2 build from scratch, or writes a full build guide. Use when asked for a PoE2 build around a skill, class, unique or budget with no character yet, for a league starter, or to turn a build into a guide others can follow.
 license: MIT
-compatibility: "Needs the poe2-build-lab skill, on 64-bit Windows with Python 3.9+, to build and check a plan."
+compatibility: "Needs the poe2-build-lab skill, with Python 3.9+, to build and check a plan."
 ---
 
 # Build maker
