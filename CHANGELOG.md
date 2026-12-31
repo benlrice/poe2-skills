@@ -2,6 +2,10 @@
 
 Releases are named for the Path of Exile 2 patch they were written for, plus a number that goes up by one: `1.0.1-1`, `1.0.1-2`. A new patch starts again at 1, and hotfixes do not count as one. Sections up to 1.6.0 used the skills' own numbers.
 
+## 1.0.1-5
+
+- **Corrected**: the odds of each Bloodmark outcome are unknown. 1.0.1-2 gave them as equal in the game data, but the game files hold no weights. The list of outcomes has not changed.
+
 ## 1.0.1-4
 
 From ten more videos by Alkaizer, Ben_, CaptainLance9, Palsteron and Zizaran. Item, gem and passive text was checked against the game data; what is only a player's experience says so.

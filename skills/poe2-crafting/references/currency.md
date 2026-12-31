@@ -88,7 +88,7 @@ Cannot combine: both sides at once, Light with Greater Annulment, Putrefaction w
   | Rithva | amulet, ring | amulet 6, ring 5 |
   | Sevira | amulet, belt | belt 8, amulet 5 |
 
-  All outcomes have equal weight in the data, so one wanted out of four is 1 in 4. List them: `pob.py mods " " --file ModBloodmarked.lua --limit 200`.
+  The odds are unknown: the game files hold no weights. *If* all outcomes are equally likely, one wanted out of four is 1 in 4; say it is an assumption. List them: `pob.py mods " " --file ModBloodmarked.lua --limit 200`.
 
 ## Sockets, runes and quality
 
