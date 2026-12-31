@@ -43,7 +43,7 @@ jobs:
           if-no-files-found: ignore
   # What the README promises off Windows and to other agents.
   portable:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04 # newer images have no Python 3.9, the oldest version the README promises
     timeout-minutes: 10
     permissions:
       contents: read
