@@ -4,6 +4,8 @@ Releases are named for the Path of Exile 2 patch they were written for, plus a n
 
 ## 1.0.1-5
 
+- **Crafting odds, with Craft of Exile.** `craft.py link` opens an item copied from the game on the site, and `craft.py odds` turns its weights into the chance per try, the average and the tries for 90%. A new page says which of its tools fits which craft, and where they stop.
+- **Corrected**: the chance to reveal a desecrated modifier. The old rule of thumb was too hopeful, about 27% where Craft of Exile gives 11% for one of eleven.
 - **Corrected**: the odds of each Bloodmark outcome are unknown. 1.0.1-2 gave them as equal in the game data, but the game files hold no weights. The list of outcomes has not changed.
 
 ## 1.0.1-4

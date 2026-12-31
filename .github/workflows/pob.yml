@@ -40,6 +40,8 @@ jobs:
         run: python skills/poe2-build-lab/scripts/pob.py luajit
       - name: Compare with the baseline
         run: python tests/check_engine.py
+      - name: Crafting link and odds
+        run: python tests/test_craft.py
       - name: Show the report
         if: always()
         shell: bash
@@ -73,6 +75,7 @@ jobs:
           $pob affinity Fire=118-193 Cold=69-196 | grep -q "average total affinity"
           if $pob summary -b build.xml 2> why.txt; then exit 1; fi
           grep -q "pob.py luajit" why.txt
+          python tests/test_craft.py
       - name: Valid Agent Skills that install for other agents
         env:
           GH_TOKEN: ${{ github.token }}

@@ -66,7 +66,7 @@ Start: two of the open side's three modifiers are fractured, the third slot is t
 
 ## Expected laps
 
-One reveal shows three choices. If the wanted modifiers hold a share *w* of the pool, the chance per reveal is about 3*w*, and the average number of laps is 1 ÷ 3*w*. The amulet example, 45+ Spirit, was put at 1 in 20 to 25.
+One reveal shows three choices, but by Craft of Exile's estimate usually only one of them is a desecrated modifier. Read its **Reveal %** for the one you want ([craft-of-exile.md](craft-of-exile.md)); the average number of laps is 1 ÷ that chance, and `craft.py odds` gives the rest. The amulet example, 45+ Spirit, was put at 1 in 20 to 25.
 
 Budget for twice the average: about one try in seven takes longer than that. If the budget is above the price of the finished item, or of the Omens of Light, stop here.
 

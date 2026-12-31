@@ -64,7 +64,7 @@ Cannot combine: both sides at once, Light with Greater Annulment, Putrefaction w
 - Rare items only. On a full item the bone removes a random modifier. [guide]
 - Bones: Jawbone for weapons and quivers, Rib for armour, Collarbone for amulets, rings and belts, Cranium for jewels, Vertebrae for waystones. [guide]
 - Gnawed works up to item level 64, Preserved has no limit, Ancient gives modifier level 40 or more. [guide]
-- Reveal at the Well of Souls, choosing one of three. The pools: `pob.py mods TEXT --file ModVeiled.lua`.
+- Reveal at the Well of Souls, choosing one of three. The pools: `pob.py mods TEXT --file ModVeiled.lua`. The chance to see one: [craft-of-exile.md](craft-of-exile.md).
 
 ## Changing one modifier [guide]
 

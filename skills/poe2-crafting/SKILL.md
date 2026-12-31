@@ -35,7 +35,7 @@ Done when you can say which single modifier the next orb is for.
 For the chosen orb, answer three questions in the reply:
 
 - **What can it remove?** Name the modifier. With Whittling that is the lowest modifier level, on the side the erasure omen allows.
-- **What can it add?** The side, and the odds in words if you lack numbers.
+- **What can it add?** The side, and the odds. For a number, open the item on Craft of Exile: [craft-of-exile.md](references/craft-of-exile.md) has the link command, the odds command and what the site cannot do. Without one, give the odds in words.
 - **What does the worst outcome leave?** If that is worse than stopping, recommend stopping.
 
 Done when the worst case is one the player accepts.

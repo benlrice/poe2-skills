@@ -59,6 +59,7 @@ gh skill install benlrice/poe2-skills --all --scope user --agent codex
 |---|---|
 | Ask about rules, meta, crafting, drops, bosses, or keep a character profile | Nothing extra |
 | Look up which affixes exist (`mods`), open or export a build code | Python 3.9+ on any system, and internet for the first setup |
+| Get the odds of a craft | Python 3.9+, and the Craft of Exile page open in a browser your agent can read |
 | Measure items, gems and passives, search game text (`lookup`), create or check builds | The same, 64-bit. On macOS and Linux also [LuaJIT](https://luajit.org), see below |
 | Draw rings on a passive tree screenshot | Windows PowerShell (part of Windows) |
 | Open a character from poe.ninja | Its "Copy PoB code" button, pasted to your agent |
@@ -99,6 +100,7 @@ Path of Building **has not reviewed or merged that code**. We read its changes i
 - **Claims are labelled**: game text, guide, single source, sampled, or inferred.
 - **Not modelled**: a Knight's Squire (unless you turn on the preview), some conditional effects, and real boss armour. `blind-spots.md` lists the known gaps.
 - **New builds** are checked for legality: points, attributes, resistances, item levels and which modifiers can roll. Nobody has played them. [An example guide](skills/poe2-build-maker/examples/comet-stormweaver/guide.md) shows what to expect.
+- **Crafting odds** use [Craft of Exile](https://beta.craftofexile.com/?game=poe2)'s weights, which are community estimates. They are read from the page you open; none are stored here. The link holds the item's text, without a rare's name or price note.
 - **Drop rates**: none are published for bosses. The skills say so instead of guessing.
 - **Ladder figures** are read live from the poe.ninja page you open. None are stored, and nothing here calls poe.ninja: its [rules](https://poe.ninja/docs/api) close build and character data to other tools.
 
@@ -110,8 +112,8 @@ Patches will date all of this. `patch-1.0.md` says what it was written against.
 
 ## Sources
 
-Path of Building Community (PoE2), poe.ninja, the PoE2 Wiki, official patch notes through summaries, and several crafting and boss guides, in our own words. Crafting loops are credited to their video authors on the page that uses them.
+Path of Building Community (PoE2), poe.ninja, Craft of Exile (with weights by Krakenbul and the Prohibited Library), the PoE2 Wiki, official patch notes through summaries, and several crafting and boss guides, in our own words. Crafting loops are credited to their video authors on the page that uses them.
 
-Unofficial. Not affiliated with or endorsed by Grinding Gear Games, Path of Building or poe.ninja.
+Unofficial. Not affiliated with or endorsed by Grinding Gear Games, Path of Building, poe.ninja or Craft of Exile.
 
 Licensed under [MIT](LICENSE). Path of Exile's own names and text belong to Grinding Gear Games.
