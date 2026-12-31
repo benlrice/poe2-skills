@@ -1,6 +1,7 @@
 ---
 name: poe2-meta
 description: What the Path of Exile 2 ladder plays and why it works. Use when choosing or comparing an ascendancy, skill or archetype, asking what others pair with a skill or unique, or for Knight and Squire builds.
+license: MIT
 ---
 
 # Meta

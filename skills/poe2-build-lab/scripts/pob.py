@@ -1,6 +1,6 @@
 """Headless Path of Building 2: evaluate gear and passives without opening the app.
 
-  pob.py setup                              copy your PoB2 install into a private work folder
+  pob.py setup                              fetch or update the engine, in a private work folder
   pob.py fetch --url https://poe.ninja/poe2/builds/LEAGUE/character/ACCOUNT/NAME -o build.xml
   pob.py fetch --account A --name N --overview conquerors-of-wraeclast -o build.xml
   pob.py fetch --code code.txt -o build.xml
@@ -22,12 +22,13 @@
                                             affinity, charm, passive, keyword, area or quest
   pob.py mods TEXT [--slot gloves] [--file ModItem.lua]
 
-Windows only: it loads PoB's own lua51.dll. The installed copy is read, never written.
+Needs Python 3.9+ and no packages. Running the engine needs 64-bit Windows, because it loads PoB's own lua51.dll;
+setup, fetch, export, mods and affinity work anywhere. An installed PoB is read, never written.
 """
 import argparse, base64, ctypes, os, re, shutil, subprocess, sys, tempfile, urllib.error, urllib.parse, urllib.request, zlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-WORK = os.environ.get("POE2_LAB_DIR") or os.path.join(os.environ.get("LOCALAPPDATA", tempfile.gettempdir()), "poe2-build-lab")
+WORK = os.environ.get("POE2_LAB_DIR") or os.path.join(os.environ.get("LOCALAPPDATA") or os.path.expanduser("~/.local/share"), "poe2-build-lab")
 ENGINE = os.path.join(WORK, "pob")
 # poe.ninja's address-bar league name -> the name its export endpoint wants
 OVERVIEWS = {"conquerorsofwraeclast": "conquerors-of-wraeclast"}
@@ -242,6 +243,9 @@ def affinity(a):
 
 
 def lua(script, a, args):
+    if os.name != "nt" or sys.maxsize < 2**32:
+        sys.exit("This command runs Path of Building's own Windows library, so it needs 64-bit Python on Windows. "
+                 "These work anywhere: setup, fetch, export, mods, affinity.")
     if not os.path.exists(os.path.join(ENGINE, "Launch.lua")):
         sys.exit("No engine yet. Run: pob.py setup")
     if a.state and not os.path.exists(a.state):

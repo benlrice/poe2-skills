@@ -1,6 +1,7 @@
 ---
 name: poe2-mechanics
 description: Rules and maths of Path of Exile 2. Use for how damage, mitigation, ailments, immunities or stacking work, or what a gem, unique, passive or keyword does and what it interacts with.
+license: MIT
 ---
 
 # Mechanics

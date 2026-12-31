@@ -1,11 +1,12 @@
 ---
 name: poe2-profile
 description: Remembers a player's own Path of Exile 2 character between sessions. Use at the start of any request about "my build", "my character" or "my gear", and when the player equips, crafts, allocates or decides something worth keeping.
+license: MIT
 ---
 
 # Character profile
 
-A profile is one private folder per character, outside this repository: `~/.claude/poe2/<character>/`.
+A profile is one private folder per character, outside this repository: `~/.poe2/<character>/`. Every coding agent on the computer shares it.
 
 | File | Holds |
 |---|---|

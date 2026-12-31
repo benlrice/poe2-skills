@@ -1,6 +1,7 @@
 ---
 name: poe2-gear-fit
 description: Checks whether a Path of Exile 2 character can actually wear a new item, and finds the cheapest way to make it fit. Use when a swap costs Spirit, attributes or resistances, or an aura or gem has switched off.
+license: MIT
 ---
 
 # Gear fit

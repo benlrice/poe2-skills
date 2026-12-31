@@ -1,6 +1,7 @@
 ---
 name: poe2-build-review
 description: Reviews a whole Path of Exile 2 build and produces a ranked upgrade plan. Use when asked to look over or improve a PoE2 character, to explain how someone's build works from a poe.ninja link, or to judge whether one of its gems or uniques is pulling its weight.
+license: MIT
 ---
 
 # Build review

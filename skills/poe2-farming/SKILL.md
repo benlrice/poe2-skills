@@ -1,6 +1,7 @@
 ---
 name: poe2-farming
 description: Decides what to farm in Path of Exile 2 and what the odds are. Use when asked where something drops, how rare it is, how to reach a boss, how maps or Atlas points work, or how to run Expedition.
+license: MIT
 ---
 
 # Farming

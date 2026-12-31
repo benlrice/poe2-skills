@@ -1,6 +1,7 @@
 ---
 name: poe2-crafting
 description: Walks a Path of Exile 2 craft one orb at a time. Use when the player shows an item and asks what to do next with it, wants to plan a craft or choose a base, or asks what an orb, omen, essence or bone does.
+license: MIT
 ---
 
 # Crafting

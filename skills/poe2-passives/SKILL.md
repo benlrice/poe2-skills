@@ -1,6 +1,8 @@
 ---
 name: poe2-passives
 description: Plans Path of Exile 2 passive tree changes and shows where they are. Use when the player has a point to spend or refund, or asks where a passive is.
+license: MIT
+compatibility: "Node values come from the poe2-build-lab skill (64-bit Windows, Python 3.9+). Marking a screenshot needs Windows PowerShell."
 ---
 
 # Passives

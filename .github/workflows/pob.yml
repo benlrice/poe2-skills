@@ -41,6 +41,40 @@ jobs:
           name: report
           path: report.md
           if-no-files-found: ignore
+  # What the README promises off Windows and to other agents.
+  portable:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.9"
+      - name: Commands that work anywhere
+        run: |
+          pob="python skills/poe2-build-lab/scripts/pob.py"
+          $pob setup
+          $pob mods "increased cast speed" --slot ring | grep -q "increased Cast Speed"
+          $pob fetch --code skills/poe2-build-maker/examples/comet-stormweaver/code-90.txt -o build.xml
+          $pob export -b build.xml -o code.txt
+          $pob affinity Fire=118-193 Cold=69-196 | grep -q "average total affinity"
+          if $pob summary -b build.xml 2> why.txt; then exit 1; fi
+          grep -q "64-bit Python on Windows" why.txt
+      - name: Valid Agent Skills that install for other agents
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh skill publish --dry-run
+          for agent in codex cursor github-copilot gemini-cli opencode claude-code; do
+            gh skill install . --from-local --all --agent $agent --scope user --force > /dev/null
+          done
+          for d in .agents .cursor .copilot .gemini .config/opencode .claude; do
+            [ "$(ls -d ~/$d/skills/poe2-* | wc -l)" = 10 ] || { echo "$d is incomplete"; exit 1; }
+          done
   # Kept apart so the job that runs Path of Building's code holds no write access.
   issue:
     needs: check

@@ -2,7 +2,7 @@
 
 [![Path of Building check](https://github.com/benlrice/poe2-skills/actions/workflows/pob.yml/badge.svg)](https://github.com/benlrice/poe2-skills/actions/workflows/pob.yml)
 
-Claude skills for Path of Exile 2, patch 1.0. Ask about rules, damage, builds, crafting or drops, and get answers from game text and real calculations instead of memory.
+Skills for Path of Exile 2, patch 1.0, for Claude Code, Codex, Cursor, Copilot, Gemini CLI, OpenCode and other coding agents. Ask about rules, damage, builds, crafting or drops, and get answers from game text and real calculations instead of memory.
 
 | Skill | Ask it |
 |---|---|
@@ -17,20 +17,44 @@ Claude skills for Path of Exile 2, patch 1.0. Ask about rules, damage, builds, c
 | `poe2-farming` | "Where does this drop and how rare is it?" |
 | `poe2-profile` | Remembers your character between sessions, on your computer only |
 
-Claude picks the right one by itself. You can also call one by name.
+Your agent picks the right one by itself. You can also call one by name.
 
 ## Install
 
-In Claude Code:
+**Claude Code**
 
 ```
 /plugin marketplace add benlrice/poe2-skills
 /plugin install poe2@poe2-skills
 ```
 
-Or copy the folders inside `skills/` to `.claude/skills/` in your user folder.
+**Any other agent**, with [GitHub CLI](https://cli.github.com) 2.90 or newer, signed in:
 
-`poe2-build-lab` needs Windows and Python 3.9 or newer. Nothing from [Path of Building for PoE2](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2) is included here. Setup makes a work copy: from your own install if you have one, otherwise about 80 MB from its GitHub. Your install is left alone.
+```
+gh skill install benlrice/poe2-skills --all --scope user --agent codex
+```
+
+Swap `codex` for `cursor`, `github-copilot`, `gemini-cli`, `antigravity-cli`, `opencode` or another name from `gh skill install --help`. Leave out `--scope user` to install into the current project only. `gh skill update --all` updates every skill you installed this way, not just these.
+
+**By hand**: copy the folders inside `skills/` to `.agents/skills/` in your project. Codex, Cursor, Copilot, Gemini CLI and OpenCode all read it. Claude Code reads `.claude/skills/`.
+
+Install all ten together, because they call on each other. Pick one method per agent, or it will see everything twice.
+
+## What it needs
+
+| To do this | You need |
+|---|---|
+| Ask about rules, meta, crafting, drops, bosses, or keep a character profile | Nothing extra |
+| Look up which affixes exist (`mods`), open or export a build code | Python 3.9+ on any system, and internet for the first setup |
+| Measure items, gems and passives, search game text (`lookup`), create or check builds | The same Python, 64-bit, on 64-bit Windows |
+| Draw rings on a passive tree screenshot | Windows PowerShell (part of Windows) |
+| Read a poe.ninja character | Internet |
+| See the current ladder | An agent that can open web pages |
+| Read your screenshots | An agent that accepts images |
+
+There are no Python packages to install, and Path of Building does not have to be installed.
+
+**Path of Building.** Nothing from [Path of Building for PoE2](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2) is included here. Setup makes a work copy: from your own install if you have one, otherwise about 80 MB from its GitHub. Your install is left alone. Your agent runs setup for you, or run it yourself from a clone:
 
 ```
 python skills/poe2-build-lab/scripts/pob.py setup
@@ -38,7 +62,9 @@ python skills/poe2-build-lab/scripts/pob.py setup
 
 Run it again any time. It checks every file against Path of Building's live version and downloads only what changed.
 
-The other skills work without it, with less exact answers.
+**Agents that sandbox commands** may ask you to allow three things: downloads from `raw.githubusercontent.com`, reading `poe.ninja`, and writing to `%LOCALAPPDATA%\poe2-build-lab` (`~/.local/share/poe2-build-lab` elsewhere). Set `POE2_LAB_DIR` to use another folder. Agents that run in the cloud are usually on Linux, so there they can answer questions but not measure.
+
+**Tested so far**: triggering and full answers in Claude Code. For the other agents, the install and file format are tested, but not a conversation. Reports are welcome in [issues](https://github.com/benlrice/poe2-skills/issues).
 
 ## How far to trust it
 
