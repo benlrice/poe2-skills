@@ -23,6 +23,8 @@ FACTS = [
     ("Energy is not gained from triggered skills", "comet guide", ["lookup", "Energy", "--kind", "keyword", "--full"], r"Energy cannot be gained from direct effects of Triggered Skills"),
     ("Cast on Elemental Ailment reserves 100 Spirit", "comet guide", ["lookup", "Cast on Elemental Ailment", "--kind", "gem", "--full"], r"spiritReservationFlat 100"),
     ("Dream Fragments stops chill and freeze", "immunities.md", ["lookup", "Dream Fragments", "--kind", "unique", "--full"], r"cannot be Chilled or Frozen"),
+    ("The Hollowkeeper opens after two notables", "interactions.md", ["lookup", "The Hollowkeeper", "--kind", "passive", "--full"], r"50% reduced effect of Curses.*opens after: .* \+ "),
+    ("Bloodmarks are suffixes with their own file", "currency.md", ["mods", "Engulf In Darkness", "--file", "ModBloodmarked.lua"], r"(?m)^65\tSuffix\tTrigger Engulf"),
 ]
 # Path of Building gaps blind-spots.md warns about. If one disappears, the warning is out of date.
 GAPS = [("Impale chance is fixed at 0", os.path.join("Modules", "CalcOffence.lua"), r"output\.ImpaleChance\s*=\s*0\b"),

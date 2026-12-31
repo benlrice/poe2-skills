@@ -70,14 +70,25 @@ Cannot combine: both sides at once, Light with Greater Annulment, Putrefaction w
 
 - **Fluxes** turn one random resistance into another type at the same tier: Void to chaos; Blazing, Chilling, Crackling to fire, cold, lightning. Safest on an item with exactly one. They cannot create two of the same type.
 - **Runic Alloys** replace a random modifier with a set one, on the side the new one belongs to when that side is full.
-- **Bloodvials** add a Bloodmark suffix, one per item, item level 65+.
+- **Bloodvials** put a Bloodmark in place of a suffix *you choose*: see Locking.
 
 ## Locking
 
 - **Fracturing Orb**: locks one random modifier on a rare with at least four eligible. Desecrated ones do not count and cannot be fractured. For one wanted modifier out of four, 1 in 4. [guide]
 - **Forgemarks**: replace a modifier *you choose*, then reforging turns every mark into a random fractured modifier of its side. Several marks can wait on one item, but none can be added once it has a fracture, so reforge once, last. [game]
   - Weapon: Crimson, Sanguine, Sovereign Iron. Armour and belt: Scarlet, Incurable, Undying Hide. Amulet and ring: Vermilion, Auric, Eternal Gold. Jewel: Raw Bloodstone. [guide]
-  - Minimum modifier level: none, 35 (Greater), 50 (Perfect). [game]
+  - Minimum modifier level: none, 35 (Greater), 50 (Perfect). The plain ones (Crimson Iron, Scarlet Hide, Vermilion Gold) stop at item level 64. [game]
+- **Upgrading Forgemarks**: Sanguar Resin (weapon, quiver), Thread (armour, belt), Oil (amulet, ring). They keep the modifier and raise it **one tier** at the bench. Item level 35 or less. Guides from before 1.0.0c call them Crimson Copper, Leather and Silver. [game]
+- **Bloodmarks**: a forgemark for a suffix from a separate pool, item level 65+, one per item. They follow the forgemark rules, so mark first and reforge once; an item with a fracture takes neither. [game]
+
+  | Bloodvial of | Goes on | Outcomes |
+  |---|---|---|
+  | Komaki | weapons | talisman 7, quarterstaff 6, bow, dagger, sword, mace, spear 4, crossbow, wand, staff 3, sceptre, trap 2 |
+  | Eldra | armour | body 5 or 6, gloves, shield 4, helmet, boots, focus 3 |
+  | Rithva | amulet, ring | amulet 6, ring 5 |
+  | Sevira | amulet, belt | belt 8, amulet 5 |
+
+  All outcomes have equal weight in the data, so one wanted out of four is 1 in 4. List them: `pob.py mods " " --file ModBloodmarked.lua --limit 200`.
 
 ## Sockets, runes and quality
 

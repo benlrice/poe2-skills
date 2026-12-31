@@ -18,7 +18,7 @@ Done when the point count agrees with the game.
 ## 2. Price both sides
 
 - **Spend**: `pob.py nodes --points N`, with N one more than the points available, so a bigger cluster one level away shows up.
-- **Refund**: `pob.py refunds`. A node reading 0% may be doing a job PoB cannot see, so read its text before offering it.
+- **Refund**: `pob.py refunds`. A node reading 0% may be doing a job PoB cannot see, so read its text before offering it. Around a hidden notable such as Aspect of the Sisters, small passives can often go for free: "Refund the way in" in `interactions.md` of `poe2-mechanics`.
 - Hand-judge the notables it lists as UNREAD.
 
 A single point rarely beats the first step of a strong cluster. Compare plans at equal total points, including the plan that keeps everything.

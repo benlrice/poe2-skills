@@ -29,6 +29,16 @@ Full release, December 2026, league Conquerors of Wraeclast. Use this to date a 
 
 **Reworked**: Infernalist, Blood Mage, Acolyte of Chayula, Spirit Walker, Pathfinder; Pain Attunement and Unwavering Stance.
 
+## Since launch
+
+From the [1.0.0c](https://poe2db.tw/us/Version_1.0.0C) and [1.0.1](https://poe2db.tw/us/Version_1.0.1) notes. Launch-week videos miss these:
+
+- **Traps (1.0.1)**: limit 7 instead of 5. Several thrown at once use one cooldown and land apart in an arc. Contingency Plan and Multitrap give +2 traps each. Detonate is a spell that sets off traps near the target.
+- **Squire (1.0.1)**: uses his skills more sensibly, and checks his own attributes instead of yours.
+- **Conquerors**: troops cost half the gold (1.0.0c), commanders need less power, Warlords are beckoned only in T15+ maps, Sevira has 50% more life (1.0.1).
+- **Bat Idol** added (1.0.1). Omens of the three lords now work on swords, traps and daggers (1.0.1).
+- **Desert Adept** (Atlas) no longer doubles rare monster effectiveness (1.0.0c).
+
 ## Not in this game
 
 Orbs of Alteration, Scouring, Fusing and Chromatic; linked sockets; spell suppression. A source that uses them is about Path of Exile 1.

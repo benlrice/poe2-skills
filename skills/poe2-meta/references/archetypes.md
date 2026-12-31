@@ -36,15 +36,19 @@ Most characters are not crit builds. Crit is now something a specific source giv
 **Infiltrator.** Blazing Vortex, Gas Arrow, Frost Bomb; The Flame of Hope, Beira's Anguish, Nascent Hope.
 - **Vortex copies projectiles shot into it, 7 at a time**, and copies can be copied by the next Vortex.
 - Remnants of Kalguur with Cadigan's Forge: body armour becomes Runic Ward, topped up by kills.
+- A second style: Whirling Blades to apply impales, Ravenous Swarm to extract them ([Waggle](https://www.youtube.com/watch?v=4Ax-NBZk_wE)). The Bloodmark that triggers Engulf In Darkness on chaos hits feeds its Darkness.
 - Expert Planning gives cooldown skills an extra use. Arcane Archery appears with bow and wand together.
 
 **Assassin.** Shroud, Bloodstalker, dual daggers. Darkness spent by ambushing attacks; Into the Shadows for stealth with guaranteed deflects; Prospero's Coins from bosses; Ghost Dance.
+- Eclipse needs full Glory and then burns Darkness. **Rage pushes Darkness out**, so leave Rage off gear and tree ([Zizaran's build](https://www.youtube.com/watch?v=OnQTm3eenUs) learned it the hard way).
+- Shroud can be used during another skill, so start the slow attack first, then Shroud ([Waggle](https://www.youtube.com/watch?v=XmoJVtDoZ8c)).
 
 ## Monk
 
 **Acolyte of Chayula.** Into the Breach, Lucid Dreaming, Chayula's Gift.
 - **Flames of Chayula spawn by themselves; Lucid Dreaming makes them 50% stronger and easier to reach.** Remnant supports multiply that.
 - Chayula's Gift doubles chaos resistance and moves 20% of physical to chaos.
+- A second style: Herald of Chayula fed by many small attack hits ([jungroan](https://www.youtube.com/watch?v=4z_gFRkc6FI)); why it works is in `interactions.md` of `poe2-mechanics`.
 - Weapon hardly matters to the engine: daggers, bow and wand all appear. Withering Disintegration for chaos *hits*.
 
 **Martial Artist.** Hollow Focus, Charged Staff, Tempest Bell, usually a quarterstaff. Way of the Stonefist upgrades glove modifiers; Runic Meridians adds rune sockets on the body. Chaos Inoculation is one of the main defences.
@@ -78,6 +82,8 @@ Most characters are not crit builds. Crit is now something a specific source giv
 ## Warrior
 
 **Titan.** Slams: Sunder, Earthshatter, Infernal Cry, Herald of Ash. Hulking Form raises small passives by half, so trees full of small nodes suit it. Chernobog's Pillar turns block into fire damage. Blood Magic is common.
+- **Fissures and aftershocks multiply.** Earthbreaker is 35% surpassing chance for an aftershock; Devastation, Splitting Ground and Clawed Hammer add 30, 20 and 15% for another fissure. Surpassing chance keeps counting past 100%.
+- Earthshatter for rares and bosses, Sunder for clear ([Palsteron](https://www.youtube.com/watch?v=jQqzPKIVfio)). While levelling: Rolling Slam and Boneshatter, then Sunder ([imexile](https://www.youtube.com/watch?v=eMjwcaMdCJA)).
 
 **Smith of Kitava.** Normal body armour, required by Smith's Masterwork, with every defence granted through it. Oro's Sacrifice, two-handed sword with shield, Avatar of Fire. Stack fire resistance; Coal Stoker shares half with cold and lightning.
 
@@ -86,6 +92,7 @@ Most characters are not crit builds. Crit is now something a specific source giv
 ## Witch
 
 **Infernalist.** Two families: casters with Archmage, Eldritch Battery and Mind Over Matter; and minions with sceptre and shield. Beidat nodes reserve a third of life each for Spirit, mana or energy shield, so life is a currency here.
+- Fire casters: Pyromantic Pact with Archmage on a large mana pool, Lundara's Gale on a storm for the hits ([Palsteron](https://www.youtube.com/watch?v=64PzrjWURIQ)).
 
 **Blood Mage.** Dark Consequences, Archmage, The Vertex. **Sunder the Flesh sets spell base crit to 15%**, making crit cheap; Vitality Siphon leeches 20% of spell damage. Crimson Power turns body armour energy shield into life. The Vertex drops gem attribute requirements.
 

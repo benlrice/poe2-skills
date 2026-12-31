@@ -16,7 +16,7 @@ Patch 1.0, from Path of Building's item, passive and modifier data. Confirm the 
 | **Poison** | Toxic Tolerance; Tolerant Equipment (helmet evasion above armour); Heatproofing | Quatl's Molt | Item suffix, modifier level 63; flask suffix |
 | **Chaos damage** | Chaos Inoculation | | |
 | **Corrupted Blood** | Wildwood Persistence (Ritualist) | Zerphi's Genesis | Corruption; desecrated; Bloodmark; a Prospero's Coin |
-| **Curses** | | Geofri's Sanctuary, The Unleashed | |
+| **Curses** | The Hollowkeeper (50% reduced effect) **plus** Craiceann's Rune of Warding on the body (50%) add up to none | Geofri's Sanctuary, The Unleashed | |
 | **Exposure** | Dominus' Providence | | |
 | **Light Stun** | Unwavering Stance; Steadfast Resolve (if stunned Recently); Wary Dodging (if not hit Recently) | Kaom's Roots, Titanrot Cataphract, Eye of Chayula; Atziri's Step (deflected hits); Ervig's Cane (channelling) | |
 | **Heavy Stun while sprinting** | Running Assault (Pathfinder) | Edyrn's Tusks | |
@@ -24,8 +24,8 @@ Patch 1.0, from Path of Building's item, passive and modifier data. Confirm the 
 | **Hinder, Maim** | Light on your Feet (both) | | Corruption |
 | **Blind** | Chakra of Sight; First Approach (full life) | Hinekora's Sight | Corruption |
 | **Knockback** | | Kaom's Roots | |
-| **Armour Break** | | The Celestial Brace | |
-| **Crits** | Consistent Intake (while parrying); Internal Layer (Smith: no crit bonus); Gem Studded (Gemling, most supports red: no crit bonus) | | |
+| **Armour Break** | | The Celestial Brace | Bloodmark (body with armour) |
+| **Crits** | Consistent Intake (while parrying); Internal Layer (Smith: no crit bonus); Gem Studded (Gemling, most supports red: no crit bonus) | | Bloodmark (shield, focus): 75 to 100% less crit bonus |
 
 **Shackles of the Wretched** covers chill, freeze, ignite and shock for 6 s after each first lands.
 

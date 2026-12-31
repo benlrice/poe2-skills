@@ -28,6 +28,17 @@ Ordinary logbooks cannot be used until step 5 is done, so save them.
 
 Keep Expanding Territory on Expeditions. For boss islands set Strategic Advantage to option 2, which starts Runic Monsters with 20% less life.
 
+## Easy or hard setup
+
+From [Palsteron's 1.0 Expedition video](https://www.youtube.com/watch?v=LWTuJyAirXg). *(guide, one source)*
+
+- **Easy**, for a build that is still growing: take the Atlas option that adds no runic modifiers, choose flat rewards and chests, and leave Remnants unrerolled.
+- **Hard**, for a build that never dies: reroll Remnants with Liquid Verisium, and take runes that spread to the others first, then more monster effectiveness, then rarity.
+- Map modifiers on Grand Expeditions that raise the number of runes counted for rerolled Remnants too, so spend the Verisium there.
+- Open logbooks that show three or more rumours. Logbooks came from ordinary sea maps, not from the grand ones.
+- Tablets: extra Remnants and extra map modifiers. One irradiated tablet for the area level.
+- Overlap the explosions so that nothing is missed.
+
 ## Surviving a stacked one
 
 From [Ruetoo's Expedition guide](https://www.youtube.com/watch?v=4qqP08P4740). **It predates 1.0**, so take the dangers from it and check rewards and Remnant names in game.

@@ -3,7 +3,7 @@
 Orders that work, and why. Fit them to the item in hand; each step still goes through the three questions in SKILL.md.
 
 ## Contents
-Which pattern · From a white base · Around one great modifier · Polishing · Second chances with bones · Fixing resistances · By slot · Stopping · Mistakes
+Which pattern · From a white base · Around one great modifier · Polishing · Second chances with bones · Everything in one reforge · Levelling weapon · Fixing resistances · By slot · Stopping · Mistakes
 
 ## Which pattern
 
@@ -13,6 +13,8 @@ Which pattern · From a white base · Around one great modifier · Polishing · 
 | A found rare with one or two top rolls | Around one great modifier |
 | Four or five good modifiers and some junk | Polishing |
 | One open slot and nothing desecrated | Second chances with bones |
+| A good base with junk on it, item level 65+ | Everything in one reforge |
+| A weapon of item level 35 or less | Levelling weapon |
 | Good item, wrong resistances | Fixing resistances |
 
 ## From a white base
@@ -48,6 +50,27 @@ The desecrated slot is the only one you can retry without risking the rest:
 3. Missed? Clear it and go again. Light + Annulment is the plain way; [desecration-loops.md](desecration-loops.md) has three that usually cost far less. Pick the loop *before* fracturing or crafting anything, since each needs a different item.
 
 Do it last, with one slot open, or the bone removes something.
+
+## Everything in one reforge
+
+Marks wait on an item, and one reforge reveals them all. After it the item has a fracture and takes no more marks, so put every mark on first.
+
+1. Forgemark what you would replace anyway. A mark becomes a random modifier **of its side**, so mark the side with the better pool.
+2. **Keep the common unwanted modifiers on the item while reforging.** An item cannot hold two of a kind, so each one kept cannot come back as your fracture. `pob.py mods` shows which share a group.
+3. Add a Bloodvial if one of its outcomes helps the build; the pools are small ([currency.md](currency.md)).
+4. Reforge, then clear the junk with Annulment. It cannot take the fractures.
+5. Fill up as in "Around one great modifier". On boots an Essence of Hysteria gives 30% movement speed as a prefix, so leave that side open.
+
+CaptainLance9 makes [two-fracture boots](https://www.youtube.com/watch?v=r27vfGGkn-U) this way: item level 82, one prefix and one suffix marked, life and mana kept as blockers. jungroan marks and Bloodmarks [in the same reforge](https://www.youtube.com/watch?v=x8jOL70A0T8).
+
+## Levelling weapon
+
+For item level 35 or less, from [CaptainLance9's dagger video](https://www.youtube.com/watch?v=DI97aD13I-U). *(guide; the marks are game text)*
+
+1. Greater Essence of Abrasion for flat physical damage, then fill the item with exalts and a bone.
+2. Sanguar Resin on every good modifier (one tier up each), Crimson Iron on the bad ones.
+3. Leave one prefix open and reforge once.
+4. He found a second bone usable afterwards, because the reforge clears the desecrated tag. Read the item before spending one. *(one source)*
 
 ## Fixing resistances
 

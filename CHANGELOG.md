@@ -2,6 +2,18 @@
 
 Releases are named for the Path of Exile 2 patch they were written for, plus a number that goes up by one: `1.0.1-1`, `1.0.1-2`. A new patch starts again at 1, and hotfixes do not count as one. Sections up to 1.6.0 used the skills' own numbers.
 
+## 1.0.1-2
+
+Knowledge from launch and later videos by CaptainLance9, imexile, jungroan, Palsteron, Waggle and Zizaran. Item, passive and patch claims were checked against the game data; what is only a player's experience says so and links the video.
+
+- **New page: Conquerors of Wraeclast.** The way to Sevira, opening castles again, winning battles and which troops are worth having.
+- **Crafting**: Bloodmarks with the odds for every slot, Upgrading Forgemarks, several marks in one reforge, and a levelling weapon.
+- **Corrected**: a Bloodvial replaces a suffix you choose; it does not add one. Plain forgemarks stop at item level 64.
+- **Mechanics**: item and passive pairs that need each other, curse and crit defences, and what 1.0.0c and 1.0.1 changed.
+- **Builds**: more on Titan, Infernalist, Acolyte of Chayula, Infiltrator, Assassin and the Squire. Expedition gets an easy and a hard setup.
+- **Passives**: after opening Aspect of the Sisters, all but one of the small passives around it can be refunded.
+- `pob.py lookup --kind passive` shows which passives open a hidden one.
+
 ## 1.0.1-1
 
 Knowledge checked against the game data and the calculator, starting from Ruetoo's videos:

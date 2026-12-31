@@ -1,6 +1,6 @@
 ---
 name: poe2-farming
-description: Decides what to farm in Path of Exile 2 and what the odds are. Use when asked where something drops, how rare it is, how to reach a boss, how maps or Atlas points work, or how to run Expedition.
+description: Decides what to farm in Path of Exile 2 and what the odds are. Use when asked where something drops, how rare it is, how to reach a boss, how maps or Atlas points work, how to run Expedition, or how castles, armies and Sevira work.
 license: MIT
 ---
 
@@ -36,7 +36,7 @@ Done when the answer is farm it, take it as a bonus, or skip it.
 
 ## 4. Plan the session
 
-Atlas points first if any tree is unfinished, since they raise everything after. Map tiers, tablets and what to run: [endgame.md](references/endgame.md). For Expedition points, the quest, logbooks or Boons, read [expedition.md](references/expedition.md).
+Atlas points first if any tree is unfinished, since they raise everything after. Map tiers, tablets and what to run: [endgame.md](references/endgame.md). For Expedition points, the quest, logbooks or Boons, read [expedition.md](references/expedition.md). For the Conquerors league, castles, troops or Sevira, read [conquerors.md](references/conquerors.md).
 
 Read the player's Atlas from a screenshot and take node text from the game, because guides lag patches. Keep finished trees as they are unless asked.
 

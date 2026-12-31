@@ -3,7 +3,7 @@
 Patch 1.0. From game text unless marked *inferred*.
 
 ## Contents
-Stacks or not · Timing words · Triggers and energy · Charges, Rage and rivals · Keystones that rewrite rules · Uniques that grant skills · Exposure, Parried and banners · Minions, companions, allies · Weapon sets · Supports · Passives · Finding combinations
+Stacks or not · Timing words · Triggers and energy · Charges, Rage and rivals · Keystones that rewrite rules · Uniques that grant skills · Exposure, Parried and banners · Pieces that need each other · Minions, companions, allies · Weapon sets · Supports · Passives · Finding combinations
 
 ## Stacks or not
 
@@ -96,9 +96,27 @@ Each has a small base and a multiplier that is easy to miss.
 - **Subjugation and Refraction do nothing inside it**, because they need a placed banner. Patch 1.0.1 reworded all three to say so, without changing how they work. A second War Banner outside the armour, planted by hand, carries them and is not weakened.
 - **Inspiring Leader** gives +25% to all elemental resistances **per banner** ✓: three banners are worth 75%, or about 37% inside Enduring Legacy before aura magnitude. That can free several suffixes, but the resistance goes when the banners do.
 
-**Aspect of the Sisters** opens after Solaris' Wrath, Lunaris' Despair and Viridi's Will. Ruetoo's guide takes it, then refunds one of the three and keeps it *(guide, one source)*. Path of Building removes it. Check in game that the refund is offered before planning on the saved points.
+**Hidden notables** open once you hold others, and cannot be anointed. `pob.py lookup NAME --kind passive` prints "opens after". Three worth knowing:
+- **The Hollowkeeper**, after First Teachings of the Keeper and First Principle of the Hollow: 50% reduced effect of curses on you, 35% of non-damaging ailments.
+- **Commandments of Silence** and more Darkness, through Oath and then Teachings of the Brotherhood.
+- **The Cup Runneth Over**, after the three Chalice notables: mana flasks recharge by themselves.
+
+**Refund the way in.** Aspect of the Sisters opens after Solaris' Wrath, Lunaris' Despair and Viridi's Will, and is linked directly to all three. So once it is taken, it holds them, and the small passives around them can be refunded:
+- Take everything needed to open the middle, then refund the smalls. **Only the one small you enter through has to stay**: five points for three notables and the middle *(seen in game, patch 1.0.1)*.
+- Vial of Tainted Blood and Viridi's Boon are also linked to every notable they need, so the same should work there *(inferred from the tree)*. The Hollowkeeper, The Cup Runneth Over and Path of the Renegade are linked to only one of theirs, so the others keep their own path.
+- Path of Building drops the middle when you refund a small. Measure with the smalls in place, then subtract what they give.
+- Ruetoo's guide also refunds one of the three *notables* and keeps the middle *(guide, one source)*. Check that the game offers it before planning on that point.
 
 Sources: game text, [poe2db on Subjugation](https://poe2db.tw/us/Subjugation) and [Enduring Legacy](https://poe2db.tw/us/Enduring_Legacy), and [Ruetoo's banner Tactician guide](https://www.youtube.com/watch?v=1AR4DbG89w0), whose ideas are checked above where marked ✓.
+
+## Pieces that need each other
+
+- **The Honoured Dead**: enemies you fully armour break count as on full life, and your crits break 500 to 750 armour. So "against full life" bonuses last the whole fight. Hinekora's Sight supplies the crits. The pairing is [Palsteron's idea](https://www.youtube.com/watch?v=3svY1QnC1mw), untested.
+- **Herald of Chayula**: every *non-herald attack hit* adds the same flat Decay (108 at gem level 20), whatever its damage. Fast, many-hit attacks feed it best. With Threads of Chaos (Weaving Fire), its chaos explosions also ignite.
+- **Lundara's Gale**: cooldown recovery on the storm it supports also speeds up the Gale.
+- **Pyromantic Pact** (Infernalist): 4% extra fire per 100 *current* mana, doubled on high mana, for a cost based on maximum mana. It wants a large pool that stays full.
+- **Bat Idol** on boots drops blood ground as you move and costs 25% of your life per second. Sanguine Rite turns blood ground into Satiated, and Vampiric Embrace turns full Satiated into Onslaught.
+- **Bloodmark triggers** such as "Trigger Ice Fragments when you Hit a Frozen enemy" are on the weapon; jungroan reports his still working from the [other weapon set](https://www.youtube.com/watch?v=x8jOL70A0T8) *(guide, one source)*.
 
 ## Minions, companions, allies
 

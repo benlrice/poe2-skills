@@ -104,7 +104,9 @@ if want("charm") then for n, x in pairs(D.charmEmpowerments or {}) do add("charm
 if want("passive") then
 	for _, n in pairs(B.spec.nodes) do
 		if n.dn and n.type ~= "Normal" and n.sd and #n.sd > 0 then
-			add("passive", n.dn, (n.ascendancyName and n.ascendancyName .. " " or "") .. (n.type or "") .. " " .. n.id .. " | " .. lines(n.sd) .. (n.recipe and " | anoint: " .. table.concat(n.recipe, ", ") or ""))
+			local need = {}
+			for _, id in ipairs(n.unlockConstraint and n.unlockConstraint.nodes or {}) do need[#need + 1] = B.spec.nodes[id] and B.spec.nodes[id].dn or tostring(id) end
+			add("passive", n.dn, (n.ascendancyName and n.ascendancyName .. " " or "") .. (n.type or "") .. " " .. n.id .. " | " .. lines(n.sd) .. (n.recipe and " | anoint: " .. table.concat(n.recipe, ", ") or "") .. (#need > 0 and " | opens after: " .. table.concat(need, " + ") or ""))
 		end
 	end
 end

@@ -30,6 +30,8 @@ Common pieces in late December 2026; read the live page for current use.
 On the Squire: Irongrasp with Crown of Eyes most of all, then Trampletoe, The Master's Reach, Pillar of the Caged God, Wake of Destruction, Brutus' Lead Sprinkler.
 
 - **Irongrasp with Crown of Eyes** is one engine. Irongrasp has 100 Strength, Iron Grip and Iron Will (the last is 1% increased spell damage per 2 Strength); Crown of Eyes makes spell damage increases apply to attacks. So every 2 Strength on the Squire is 1% increased attack damage, and gems that need only Strength add 50 each.
+- **Sturdy Ally** (you): companions gain your Strength, so Strength on your gear feeds the same engine.
+- **Brutus' Lead Sprinkler** gets added fire damage and Molten Shower chance per 25 Strength. Zizaran gives him [two of them](https://www.youtube.com/watch?v=wCa9HD6rx64) with Irongrasp and Crown of Eyes.
 - **Pillar of the Caged God** scales with all three attributes, and socketed gems give the Squire attributes.
 
 Two styles show up: **support Knight** (sceptre, banners, link; the Squire does the damage) and **duelling Knight** (dual swords; the Squire is a helper).
@@ -51,6 +53,8 @@ From [Ruetoo's Squire guide](https://www.youtube.com/watch?v=syL5cxlIqXc) (20 De
 - The Squire's weak spot is getting to enemies. Movement speed (Defiance Banner) and a larger body and area (Gigantic, companion area passives) help more than their numbers suggest.
 - Rage on hit is a good line on his boots.
 - He parries with Greentusk so that the Squire hits Parried enemies.
+
+From Zizaran's Knight videos ([1](https://www.youtube.com/watch?v=4rjapcy1TdM), [2](https://www.youtube.com/watch?v=wCa9HD6rx64)), before 1.0.1 improved his behaviour *(one source)*: a *notable* anointed on the Squire's helmet did nothing, a keystone did work.
 
 ## Working on one
 
