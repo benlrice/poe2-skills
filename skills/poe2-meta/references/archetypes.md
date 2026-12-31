@@ -71,7 +71,7 @@ Most characters are not crit builds. Crit is now something a specific source giv
 
 **Gemling Legionnaire.** Oil Grenade, Incendiary Shot, crossbow. **Oil gives exposure and 200% more Flammability; Incendiary Shot lights it.** Ignite III, Searing Flame III. Implanted Gems adds levels by attribute; Virtuous Barrier rewards many skills of varied attributes.
 
-**Tactician.** Auras at half reservation (A Solid Plan): War, Defiance and Dread Banner, Berserk, Trinity, often with The Fallen Formation. Widest weapon spread of any class. Polish That Gear turns armour into deflection.
+**Tactician.** Auras at half reservation (A Solid Plan): War, Defiance and Dread Banner, Berserk, Trinity, often with The Fallen Formation. Widest weapon spread of any class. Three banners with Inspiring Leader can cover most elemental resistance, and a hand-planted War Banner with Subjugation turns armour into exposure (`interactions.md` in `poe2-mechanics`). Polish That Gear turns armour into deflection.
 
 **Witchhunter.** Fragmentation Rounds with Permafrost Bolts: one freezes, the other profits from it. Sorcery Ward with Ceremonial Ablution makes a rebuilding shield against every hit type, but halves armour and evasion.
 

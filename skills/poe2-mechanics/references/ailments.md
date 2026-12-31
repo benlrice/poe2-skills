@@ -45,7 +45,7 @@ Patch 1.0, from the game's keyword text and constants. "Threshold" is the target
 |---|---|---|
 | Exposure | −30% elemental resistances, strongest only | 4 s |
 | Withered | 5% increased damage over time taken, 10 stacks | |
-| Parried | 50% more attack damage taken, cannot evade attacks | 2 s |
+| Parried | 50% more attack damage taken, scaled by Parried Debuff Magnitude ([sources](interactions.md)); cannot evade attacks | 2 s |
 | Intimidate | 10% increased damage taken, 10% reduced dealt | 4 s |
 | Maim | 30% slower movement, 15% reduced evasion | 4 s |
 | Hinder | 30% slower movement | 4 s |

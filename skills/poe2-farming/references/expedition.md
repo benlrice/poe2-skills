@@ -28,6 +28,17 @@ Ordinary logbooks cannot be used until step 5 is done, so save them.
 
 Keep Expanding Territory on Expeditions. For boss islands set Strategic Advantage to option 2, which starts Runic Monsters with 20% less life.
 
+## Surviving a stacked one
+
+From [Ruetoo's Expedition guide](https://www.youtube.com/watch?v=4qqP08P4740). **It predates 1.0**, so take the dangers from it and check rewards and Remnant names in game.
+
+- Each modifier you stack raises both the loot and the danger for the rest of the map, so take reward modifiers early and expect the last packs to be the worst.
+- Deaths come mostly from being stopped: freeze, stun and electrocute. Cover all three; Morgana, the Storm Seer is the passive against electrocute.
+- His monsters reflected ailments, so a strong shock or chill came back at him. Reduced shock and chill effect on you is worth a slot.
+- Skip maps with elemental penetration, then resistance curses.
+- If the build can take it, fight from the middle of the markers. Monsters appear far apart, and working from the edge took him up to twice as long.
+- Watch the scorpion: its tail slam leaves burning ground that kills after the hit is survived. The large slug's spray is many fast hits, which evasion or block handles and a big life pool does not.
+
 ## Boons
 
 Permanent, once per character. They appear on Remnants with **10 runes**, which are extremely rare. Killing the boss of the same name does not grant one, so never make a plan wait for a Boon.

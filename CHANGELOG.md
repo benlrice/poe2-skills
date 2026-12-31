@@ -2,6 +2,16 @@
 
 Versions follow [semver](https://semver.org). GitHub releases start at 1.6.0.
 
+## 1.7.0
+
+Knowledge checked against the game data and the calculator, starting from Ruetoo's videos:
+
+- **Exposure and Parried**: how each scales, and where the multipliers are. Parried reaches 111% more damage from the tree alone.
+- **Placed or worn banners**: The Fallen Formation halves banners, Subjugation and Refraction need a banner you place, and Inspiring Leader counts per banner.
+- **Squire**: which lines work on your gear and which on his, plus minion crit rings.
+- **Expedition**: how to survive a heavily stacked one.
+- Known gaps added: Path of Building still caps Subjugation at 80% exposure instead of 50%, and needs its banner option on for The Fallen Formation.
+
 ## 1.6.0
 
 - **Optional Squire preview.** `pob.py setup --preview squire` adds a second engine that calculates a Knight's Squire: his attributes, gear, skills and what each piece is worth. It runs code from an open pull request that Path of Building has not reviewed, so it is off unless you ask for it, pinned to one version, and labelled in every result.

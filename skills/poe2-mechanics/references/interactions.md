@@ -3,13 +3,13 @@
 Patch 1.0. From game text unless marked *inferred*.
 
 ## Contents
-Stacks or not · Timing words · Triggers and energy · Charges, Rage and rivals · Keystones that rewrite rules · Uniques that grant skills · Minions, companions, allies · Weapon sets · Supports · Passives · Finding combinations
+Stacks or not · Timing words · Triggers and energy · Charges, Rage and rivals · Keystones that rewrite rules · Uniques that grant skills · Exposure, Parried and banners · Minions, companions, allies · Weapon sets · Supports · Passives · Finding combinations
 
 ## Stacks or not
 
 | Same thing twice | Result |
 |---|---|
-| Exposure | strongest only; a second source is worth 0 |
+| Exposure | strongest only; a second source is worth 0. Scale the one you have (below) |
 | Shock, chill | strongest only, unless text says two of yours can apply (Strike Twice, Heavy Snows) |
 | Ignite, bleeding | strongest deals damage |
 | Poison | one, plus each "+1 of your Poisons"; Necrotic Poison is unlimited |
@@ -77,6 +77,29 @@ Around 200 lines on uniques do. List them with `lookup "Grants Skill" --kind uni
 - Two copies of the same aura do not add up.
 - Look for the pair, not the item: The Fallen Formation (Enduring Legacy) carries banners without planting them; The Flame of Hope supplies Blazing Vortex, which copies projectiles from *any* bow or crossbow skill shot into it; Svalinn supplies Cast on Block; Chernobog's Pillar turns block chance into fire damage.
 
+## Exposure, Parried and banners
+
+Each has a small base and a multiplier that is easy to miss.
+
+**Exposure** ✓ = base × (1 + increased Exposure Effect), then 30% less on rares and 50% less on uniques.
+- The base is 30%. **Subjugation**, on a banner, replaces it with 2% per 1,000 armour up to 50%, so 25,000 armour is enough. Defiance Banner's armour counts.
+- Exposure Effect on the tree totals 220%, led by Overexposure and Alchemical Oil (40% each), Harmony of Elements (25%) and Aspect of the Sisters (20%). Also up to 55% on staves and wands, and Potent Exposure for spells.
+- Curses are separate, so Elemental Weakness adds to it.
+
+**Parried** ✓ = 50% more attack damage taken × (1 + increased Parried Debuff Magnitude).
+- The tree holds 122%, which makes it 111% more: Reprisal 25%; Consistent Intake, Knight of Chitus and Reverberating Parry 15% each; the rest on small passives.
+- Ancient Rune of Dueling adds 30% on a buckler or targe, Dunkelhalt 50%, a desecrated shield suffix 20 to 30%.
+- Ways to inflict it: Parry, Engage with Greentusk in the off-hand, or Raise Shield with the notable Bastion of Light.
+
+**Placed or worn banners.** Read whether a line says "Banners" or "Banners **you place**".
+- The Fallen Formation's Enduring Legacy applies banners without placing them, at 50% less aura magnitude and 41% less area at level 20 (69% and 60% at level 1). Aura magnitude wins some back.
+- **Subjugation and Refraction do nothing inside it**, because they need a placed banner. Patch 1.0.1 reworded all three to say so, without changing how they work. A second War Banner outside the armour, planted by hand, carries them and is not weakened.
+- **Inspiring Leader** gives +25% to all elemental resistances **per banner** ✓: three banners are worth 75%, or about 37% inside Enduring Legacy before aura magnitude. That can free several suffixes, but the resistance goes when the banners do.
+
+**Aspect of the Sisters** opens after Solaris' Wrath, Lunaris' Despair and Viridi's Will. Ruetoo's guide takes it, then refunds one of the three and keeps it *(guide, one source)*. Path of Building removes it. Check in game that the refund is offered before planning on the saved points.
+
+Sources: game text, [poe2db on Subjugation](https://poe2db.tw/us/Subjugation) and [Enduring Legacy](https://poe2db.tw/us/Enduring_Legacy), and [Ruetoo's banner Tactician guide](https://www.youtube.com/watch?v=1AR4DbG89w0), whose ideas are checked above where marked ✓.
+
 ## Minions, companions, allies
 
 - Your damage modifiers do not reach minions. Reaching them takes "Minions", "Companions" or "Allies in your Presence" (Warlord Leader).
@@ -89,6 +112,7 @@ Around 200 lines on uniques do. List them with `lookup "Grants Skill" --kind uni
 - Each set has its own Spirit, attributes from weapons, and set-specific passives. An aura can be on in one and off in the other.
 - Combo is lost on a swap, and Elemental Surges stay with their weapon. Ground effects and debuffs you already placed appear to stay *(inferred; test it)*.
 - Buffs saying "Must be active in both Weapon Sets" (Eternal Rage, Convalescence) must be paid for twice.
+- A sceptre's Spirit and resistances leave with it on a swap. A life regeneration aura paid for that way can drop while Berserk is still draining you *(guide)*.
 - Common split: one set applies exposure, marks and charges; the other lands the hit.
 
 ## Supports

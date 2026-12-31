@@ -18,10 +18,10 @@ Common pieces in late December 2026; read the live page for current use.
 
 | Piece | Link |
 |---|---|
-| The Hallowed Monarch (you) | Grants Holyflame Link |
+| The Hallowed Monarch (you) | Grants Holyflame Link. When you kill a rare, a random linked minion gains its modifiers for 60 seconds |
 | Holyflame Link | The linked Squire gains fire damage from **your maximum life** and takes about half the damage |
 | Gigantic Following, anointed | Gigantic: 20% more damage and 20% more life, for 25% reduced reservation efficiency |
-| The Fallen Formation (you) | Banners without planting them, and shares your armour and weapon damage with allies |
+| The Fallen Formation (you) | Banners without planting them, at half strength, and shares your armour and weapon damage with allies. See the banner rules in `interactions.md` of `poe2-mechanics` |
 | War, Defiance and Dread Banner | Different banners work together |
 | Bannerlord, Lead the Crusade | Banner passives |
 | Astramentis | Attributes to pay for everything |
@@ -33,6 +33,24 @@ On the Squire: Irongrasp with Crown of Eyes most of all, then Trampletoe, The Ma
 - **Pillar of the Caged God** scales with all three attributes, and socketed gems give the Squire attributes.
 
 Two styles show up: **support Knight** (sceptre, banners, link; the Squire does the damage) and **duelling Knight** (dual swords; the Squire is a helper).
+
+## Your gear or his
+
+| Line | On your item | On his |
+|---|---|---|
+| Minions deal / Allies in your Presence deal increased damage | works [preview] | |
+| + to Level of Melee Skills | nothing [preview] | works [guide] |
+| Increased Attack Speed | nothing [preview] | works |
+
+- **Rings can carry minion crit**: up to 52% increased chance and 35% increased damage bonus. These suffixes come from the Breach Genesis Tree, not from ordinary drops.
+- Blasphemy is an aura, so aura magnitude strengthens its curse [guide].
+
+From [Ruetoo's Squire guide](https://www.youtube.com/watch?v=syL5cxlIqXc) (20 December 2026; one player's experience, not measured here):
+
+- Whirling Assault with a quarterstaff worked better for him than dual daggers. Sunder felt bad, because the Squire aims it poorly.
+- The Squire's weak spot is getting to enemies. Movement speed (Defiance Banner) and a larger body and area (Gigantic, companion area passives) help more than their numbers suggest.
+- Rage on hit is a good line on his boots.
+- He parries with Greentusk so that the Squire hits Parried enemies.
 
 ## Working on one
 

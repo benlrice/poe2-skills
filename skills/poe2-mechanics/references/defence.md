@@ -46,6 +46,7 @@ The exact order of the layers in step 5 and 6 beyond this is Path of Building's 
 ## Biggest hit you survive
 
 - Elemental or chaos: `pool ÷ ((1 − resistance + penetration) × (1 − armour share) × damage taken)`. For chaos, count energy shield at half ✓.
+- **Penetration hurts more the better your resistance.** At 75%, 15% penetration is 60% more damage taken, and losing 7% to a curse is 28% more. Resistance above the cap absorbs the curse but does nothing against penetration.
 - Physical, armour only ✓: `H = (P + √(P² + 0.4 × P × A)) ÷ 2`, P = pool and A = armour. 2,793 pool with 5,166 armour survives 3,238.
 - "Effective health" averages this over damage types and adds avoidance. Two builds with the same figure can die to very different things, so report the lowest maximum hit next to it.
 
