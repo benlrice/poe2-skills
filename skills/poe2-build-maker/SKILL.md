@@ -1,6 +1,6 @@
 ---
 name: poe2-build-maker
-description: Designs a new Path of Exile 2 build from scratch, or writes a full build guide. Use when asked for a PoE2 build around a skill, class, unique or budget with no character yet, for a league starter, or to turn a build into a guide others can follow.
+description: Designs a new Path of Exile 2 build from scratch, or writes a full build guide. Use when asked for a PoE2 build around a skill, class, unique or budget with no character yet, for a league starter, for leveling gear and skills, or to turn a build into a guide others can follow.
 license: MIT
 compatibility: "Needs the poe2-build-lab skill, with Python 3.9+, to build and check a plan."
 ---
@@ -39,7 +39,7 @@ Write a plan file with the verbs in `poe2-build-lab`'s `scripting.md`, and run `
 - **Gear**: rares with rolls from the middle tiers, looked up with `mods`. The check refuses anything that cannot roll. Uniques only if the brief allows them.
 - **Tree**: `Path` to what the engine needs, then `Grow` for the rest. Read every notable it buys and block the harmful ones with `avoid`.
 - **Supports**: run `BestSupports` on the finished character, since results change with gear, then remove any that break the engine or the mana.
-- **Stages**: leveling, early maps, finished. Where the engine needs a gem or Spirit the character does not have yet, plan a different, simpler skill set for that stage.
+- **Stages**: leveling, early maps, finished. Where the engine needs a gem or Spirit the character does not have yet, plan a different, simpler skill set for that stage. For a second character, or any question about leveling gear, read [leveling.md](references/leveling.md).
 
 Done when every stage prints `LEGAL`, each `note` line has an answer, and `summary` on the saved file matches.
 

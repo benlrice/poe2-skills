@@ -2,6 +2,15 @@
 
 Releases are named for the Path of Exile 2 patch they were written for, plus a number that goes up by one: `1.0.1-1`, `1.0.1-2`. A new patch starts again at 1, and hotfixes do not count as one. Sections up to 1.6.0 used the skills' own numbers.
 
+## 1.0.1-4
+
+From ten more videos by Alkaizer, Ben_, CaptainLance9, Palsteron and Zizaran. Item, gem and passive text was checked against the game data; what is only a player's experience says so.
+
+- **New page: leveling a second character.** Gear by level for anyone, a one-button mace setup and a one-button caster setup.
+- **Assassin**: keeping Eclipse up, where single-target damage comes from, and how to search every Prospero's Coin.
+- **Mechanics**: what counts as an Opening Blow, as Boosted and as Empowered; detonation time; new pairs around impale, freeze and armour break.
+- **Corrected**: Rage and Darkness can work together, through Inner Rage and Rageforged.
+
 ## 1.0.1-3
 
 The Conquerors league, rebuilt from the community's tools and unit databases and checked up to 1.0.1 Hotfix 9.

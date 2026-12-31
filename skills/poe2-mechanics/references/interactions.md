@@ -30,6 +30,9 @@ Stacks or not · Timing words · Triggers and energy · Charges, Rage and rivals
 - **On use** is not "on trigger": triggering a skill does not count as using it.
 - **On hit** needs a hit. Damage over time, and hits that were evaded, do not qualify.
 - **While / against** is checked at the moment of the hit.
+- **Opening Blow**: a hit on an enemy still above 65% life if normal, 80% magic, 90% rare, 95% unique.
+- **Empowered** has no bonus of its own; other lines look for it. **Every Boosted skill counts as Empowered** (Ancestrally, Holyflame, Lunaris, Vampirically, Runically). An Ancestrally Boosted strike repeats through two spirits; other skills get 30% more damage and 25% area.
+- **Detonation time** ignores duration modifiers. Only lines that name it work: Short Fuse, Caged Mammoth.
 - **Surrounded**: 5 enemies within 3 m. **Presence**: 4 m around you, grown by Presence area, not skill area.
 - **Low life** 35%.
 
@@ -44,7 +47,7 @@ Stacks or not · Timing words · Triggers and energy · Charges, Rage and rivals
 
 - Charges do nothing by themselves. A generator needs a spender, and a spender needs a generator that works on a lone boss, not only on kills.
 - Resonance swaps which charge you gain: Power for Frenzy, Frenzy for Endurance, Endurance for Power.
-- **Rage and Darkness push each other out**, and Valour blocks both. Do not plan a build on two of them.
+- **Rage and Darkness push each other out**, and Valour blocks both. Do not plan a build on two of them, with one exception: **Inner Rage** turns Darkness an attack consumes into the same amount of Rage, and **Rageforged** on that attack spends 10 Rage for 35% more damage. The Rage arrives as the Darkness leaves ([Zizaran](https://www.youtube.com/watch?v=jv05etNesQM)).
 - Berserk raises Rage's effect and drains life whenever Rage is not decaying. Its cost shows up in recovery, not in the damage figure.
 
 ## Keystones that rewrite rules
@@ -111,8 +114,12 @@ Sources: game text, [poe2db on Subjugation](https://poe2db.tw/us/Subjugation) an
 
 ## Pieces that need each other
 
-- **The Honoured Dead**: enemies you fully armour break count as on full life, and your crits break 500 to 750 armour. So "against full life" bonuses last the whole fight. Hinekora's Sight supplies the crits. The pairing is [Palsteron's idea](https://www.youtube.com/watch?v=3svY1QnC1mw), untested.
+- **The Honoured Dead**: enemies you fully armour break count as on full life, and your crits break 500 to 750 armour. So "against full life" bonuses last the whole fight. Hinekora's Sight supplies the crits. [Palsteron](https://www.youtube.com/watch?v=JGaysvDCncw) levels warriors on the pair.
 - **Herald of Chayula**: every *non-herald attack hit* adds the same flat Decay (108 at gem level 20), whatever its damage. Fast, many-hit attacks feed it best. With Threads of Chaos (Weaving Fire), its chaos explosions also ignite.
+- **Impale on Herald of Chayula**: the explosions impale, but they ignore your weapon, so the impales need flat physical damage from elsewhere, such as gloves and rings *([CaptainLance9](https://www.youtube.com/watch?v=JxOu0RJJbfM), one source)*.
+- **Shadow Assault with Ancestral Crescendo**: the final strike is Boosted, so also Empowered. With "Hits with Empowered Attacks Impale" (an Assassin coin, or Weapon Mastery: Malice) each one leaves an impale for the next to extract, which feeds Jagged Edge.
+- **Winter's Bite**: its Opening Blow freezes, once per enemy and at 40 to 50% less duration. The text makes no exception for bosses, and [Zizaran's editor](https://www.youtube.com/watch?v=jv05etNesQM) freezes pinnacle bosses with it from the second weapon set, expecting a fix.
+- **Uruk's Smelting**: 70% more armour break, and each full break adds a permanent 5% physical damage taken, up to 20%. A Mail Breaker breaks 400 to 500 armour on every ambushing hit.
 - **Lundara's Gale**: cooldown recovery on the storm it supports also speeds up the Gale.
 - **Pyromantic Pact** (Infernalist): 4% extra fire per 100 *current* mana, doubled on high mana, for a cost based on maximum mana. It wants a large pool that stays full.
 - **Bat Idol** on boots drops blood ground as you move and costs 25% of your life per second. Sanguine Rite turns blood ground into Satiated, and Vampiric Embrace turns full Satiated into Onslaught.

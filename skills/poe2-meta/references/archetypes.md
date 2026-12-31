@@ -40,7 +40,11 @@ Most characters are not crit builds. Crit is now something a specific source giv
 - Expert Planning gives cooldown skills an extra use. Arcane Archery appears with bow and wand together.
 
 **Assassin.** Shroud, Bloodstalker, dual daggers. Darkness spent by ambushing attacks; Into the Shadows for stealth with guaranteed deflects; Prospero's Coins from bosses; Ghost Dance.
-- Eclipse needs full Glory and then burns Darkness. **Rage pushes Darkness out**, so leave Rage off gear and tree ([Zizaran's build](https://www.youtube.com/watch?v=OnQTm3eenUs) learned it the hard way).
+- Eclipse needs full Glory and then burns Darkness. **Rage pushes Darkness out**, so leave Rage off gear and tree unless Inner Rage makes it from spent Darkness ([Zizaran's build](https://www.youtube.com/watch?v=OnQTm3eenUs) learned it the hard way).
+- Keeping Eclipse up: it drains 7 Darkness a second after the first 3, twice that a second later, and gains are cut by 80%. Dark Fortune and Grim Bargain add 3 a second each; with both, one player reports about 80% uptime in maps ([video](https://www.youtube.com/watch?v=rvEY1J6qD64)).
+- **Single target is Shadow Assault with extra Shades**, not Blade of Night, which is weak outside an ambush. Shades made before the boss appears still count. Clear needs one-hit kills, since a kill resets Shroud, so the weapon comes first (same video).
+- A Reckoner Jacket gives Tailwind each time you enter stealth, which Shroud resets do constantly.
+- **Prospero's Coins copy lines of other ascendancies**, two at a time. List them with `pob.py mods TEXT --file ModAssassinCoin.lua`. Ones that change a build: Final Strikes twice in a row, Strikes deal Splash Damage, Empowered Attacks impale, 40 to 50% chance to ignore physical damage reduction, Hulking Form.
 - Shroud can be used during another skill, so start the slow attack first, then Shroud ([Waggle](https://www.youtube.com/watch?v=XmoJVtDoZ8c)).
 
 ## Monk
