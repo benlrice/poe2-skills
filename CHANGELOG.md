@@ -9,6 +9,7 @@ Safety fixes from a review of the whole repository.
 - **Fixed**: text given to `pob.py`, such as a search, could be written so that it ran as code. It is now always treated as text.
 - **New**: `File("gloves.txt")` loads an item into a state file, plan or script. Use it in place of pasting item text into the Lua, which had the same problem.
 - **Build codes** that unpack to more than 20 MB are refused, and a broken code gets a plain message.
+- **Fixed**: `lookup` without `--kind`, and with `--kind quest`, stopped with an error on new setups. Campaign rewards now come from the current passive tree.
 - **Skill text**: names and notes in builds and pages are treated as data, and state files, plans and scripts as code.
 
 ## 1.0.1-5

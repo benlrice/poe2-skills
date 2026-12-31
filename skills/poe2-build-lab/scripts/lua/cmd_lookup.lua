@@ -118,9 +118,11 @@ if want("area") then
 end
 
 if want("quest") then
-	for _, q in pairs(LoadModule("Data/QuestRewards")) do
-		add("quest", (q.Description or "") .. ", " .. (q.Area or "") .. ", " .. (q.Info or ""), (q.Stat or lines(q.Options)) .. " | area level " .. tostring(q.AreaLevel))
-	end
+	for _, n in pairs(B.spec.nodes) do if n.isQuestReward then
+		local r, lv = {}, QUESTS[n.dn]
+		for _, o in ipairs(n.options or {}) do r[#r + 1] = o.dn .. ": " .. lines(o.sd) lv = lv or QUESTS[o.dn] end
+		add("quest", n.dn, (#r > 0 and "choose one: " .. table.concat(r, " / ") or lines(n.sd)) .. (lv and " | " .. lv[2] .. ", area level " .. lv[1] or ""))
+	end end
 end
 
 -- exact name, then name contains, then text contains

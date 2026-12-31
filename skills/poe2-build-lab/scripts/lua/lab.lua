@@ -8,6 +8,15 @@ function SetConfig(t) local inp = B.configTab.input for k in pairs(inp) do inp[k
 function Settle() Refresh() if MAIN and MAIN.statSet then local g = B.skillsTab.socketGroupList[MAIN.group].gemList[1] g.statSet = g.statSet or {} g.statSet[MAIN.skill] = MAIN.statSet g.statSet.index = MAIN.statSet Refresh() end end
 function Out() return B.calcsTab.mainOutput end
 function Item(txt) local it = new("Item"):Item(txt) it:NormaliseQuality() return it end
+-- Permanent campaign rewards, with the area level and place that give them.
+QUESTS = {
+	["Head of the Winter Wolf"] = { 2, "Act 1, Clearfell" }, ["Gembloom Skull"] = { 11, "Act 1, Freythorn" }, ["Candlemass' Essence"] = { 15, "Act 1, Ogham Manor" },
+	["Kabala Clan Relic"] = { 26, "Act 2, Valley of the Titans" }, ["Sisters of Garukhan"] = { 30, "Act 2, Spires of Deshar" }, ["Venom Draught of Stone"] = { 35, "Act 3, Venom Crypts" },
+	["Gemrot Skull"] = { 36, "Act 3, Azak Bog" }, ["The Flame Core"] = { 37, "Act 3, Jiquani's Machinarium" }, ["Goddess of Justice"] = { 51, "Act 4, Abandoned Prison" },
+	["Eye of Hinekora"] = { 51, "Act 4, Eye of Hinekora" }, ["Kaom's Lesson"] = { 51, "Act 4, Eye of Hinekora" }, ["Strength Tattoo of Ngamahu"] = { 52, "Act 4, Halls of the Dead" },
+	["Dexterity Tattoo of Tawhoa"] = { 52, "Act 4, Halls of the Dead" }, ["Intelligence Tattoo of Tasalio"] = { 52, "Act 4, Halls of the Dead" }, ["Gemcrust Skull"] = { 61, "Interlude 3, Kriar Village" },
+	["Mysterious Vial"] = { 61, "Interlude 2, Khari Crossing" },
+}
 -- An item saved as text. The name is relative to the file that calls this. Keeps other people's item text out of Lua code.
 function File(name) if not name:match("^[/\\]") and not name:match("^%a:") then name = (debug.getinfo(2, "S").source:match("^@(.*[/\\])") or "") .. name end
 	local f = assert(io.open(name, "rb")) local txt = f:read("*a"):gsub("^\239\187\191", ""):gsub("\r", "") f:close() return txt end

@@ -24,6 +24,7 @@ FACTS = [
     ("Cast on Elemental Ailment reserves 100 Spirit", "comet guide", ["lookup", "Cast on Elemental Ailment", "--kind", "gem", "--full"], r"spiritReservationFlat 100"),
     ("Dream Fragments stops chill and freeze", "immunities.md", ["lookup", "Dream Fragments", "--kind", "unique", "--full"], r"cannot be Chilled or Frozen"),
     ("The Hollowkeeper opens after two notables", "interactions.md", ["lookup", "The Hollowkeeper", "--kind", "passive", "--full"], r"50% reduced effect of Curses.*opens after: .* \+ "),
+    ("Campaign Spirit comes from skulls", "gear-fit", ["lookup", "Spirit", "--kind", "quest"], r"Gemcrust Skull\t\+40 to Spirit \| Interlude 3, Kriar Village, area level 61"),
     ("Bloodmarks are suffixes with their own file", "currency.md", ["mods", "Engulf In Darkness", "--file", "ModBloodmarked.lua"], r"(?m)^65\tSuffix\tTrigger Engulf"),
 ]
 # Path of Building gaps blind-spots.md warns about. If one disappears, the warning is out of date.

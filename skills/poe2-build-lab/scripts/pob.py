@@ -135,6 +135,8 @@ def setup(a):
             stale = [f for f, (h, _) in files.items() if not (start and intact(os.path.join(start, f), h))]
             old = manifest(open(os.path.join(start, "manifest.xml"), encoding="utf8").read())[1] if start else {}
             gone = [f for f in old if f not in files and not f.lower().endswith(PICTURES)]
+            for at, _, names in os.walk(start or new):  # leftovers PoB dropped long ago; a new install would not have them
+                gone += [f for f in (os.path.relpath(os.path.join(at, x), start or new).replace(os.sep, "/") for x in names if x.endswith(".lua")) if f not in files and f not in old]
             if have and not stale and not gone:
                 print(f"Engine is current: PoB2 {version}")
                 return

@@ -10,10 +10,8 @@ function Start(class, ascendancy, level)
 	if ascendancy then local a for i, c in pairs(B.spec.curClass.classes) do if c.name == ascendancy then a = i end end assert(a, class .. " has no ascendancy " .. ascendancy) B.spec:SelectAscendClass(a) end
 	Refresh() Quests()
 end
--- Permanent campaign rewards, by the area level that gives them. Pass choices for the ones that offer some: Quests{ ["Kaom's Lesson"] = 2 }
-local QUESTS = { ["Head of the Winter Wolf"] = 2, ["Gembloom Skull"] = 11, ["Candlemass' Essence"] = 15, ["Kabala Clan Relic"] = 26, ["Sisters of Garukhan"] = 30, ["Venom Draught of Stone"] = 35, ["Gemrot Skull"] = 36, ["The Flame Core"] = 37, ["Goddess of Justice"] = 51, ["Eye of Hinekora"] = 51, ["Kaom's Lesson"] = 51,
-	["Strength Tattoo of Ngamahu"] = 52, ["Dexterity Tattoo of Tawhoa"] = 52, ["Intelligence Tattoo of Tasalio"] = 52, ["Gemcrust Skull"] = 61, ["Mysterious Vial"] = 61 }
-function Quests(choice) for id, n in pairs(B.spec.nodes) do if n.isQuestReward and QUESTS[n.dn] and QUESTS[n.dn] <= B.characterLevel then if not n.alloc then B.spec:AllocNode(n) end if choice and choice[n.dn] then B.spec:SwitchVariantNode(id, n.options[choice[n.dn]].effectId) end end end B.spec:BuildAllDependsAndPaths() Refresh() end
+-- Takes the campaign rewards for this level. Pass choices for the ones that offer some: Quests{ ["Kaom's Lesson"] = 2 }
+function Quests(choice) for id, n in pairs(B.spec.nodes) do if n.isQuestReward and QUESTS[n.dn] and QUESTS[n.dn][1] <= B.characterLevel then if not n.alloc then B.spec:AllocNode(n) end if choice and choice[n.dn] then B.spec:SwitchVariantNode(id, n.options[choice[n.dn]].effectId) end end end B.spec:BuildAllDependsAndPaths() Refresh() end
 local ATTR = { Str = 1, Dex = 2, Int = 3 }
 function Attribute(name) B.spec.attributeIndex = assert(ATTR[name], "Str, Dex or Int") end
 -- shortest path to each notable, keystone, or node id, in order; set = 1 or 2 spends weapon-set points
