@@ -88,7 +88,7 @@ For item level 35 or less, from [CaptainLance9's dagger video](https://www.youtu
 - **Belt**: life, resistances, charm slots.
 - **Jewels**: two prefixes and two suffixes; check with the lab, since small percentages vary a lot by build.
 
-`pob.py mods " " --slot gloves --limit 300` lists everything a slot can roll.
+`pob.py mods " " --slot gloves --limit 300` lists everything a slot can roll from ordinary orbs. For weapons and armour, use the kind of base (`spear`, `dex_armour`) in place of `gloves`.
 
 ## Stopping
 

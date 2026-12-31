@@ -30,7 +30,9 @@ function Skill(t) local g = { label = t.label or "", enabled = true, gemList = {
 	for i, name in ipairs(t) do g.gemList[i] = gem(name, i == 1 and t.level or nil, i == 1 and t.quality or 0) end
 	table.insert(B.skillsTab.socketGroupList, g) B.skillsTab:ProcessSocketGroup(g) Refresh() return #B.skillsTab.socketGroupList end
 function Group(name) if name == "Summon Squire" and SquireGroup() then return (SquireGroup()) end for i, g in ipairs(B.skillsTab.socketGroupList) do if g.gemList[1] and g.gemList[1].nameSpec == name then return i end end error("no group " .. name) end
-function Main(name, skill) local i = Group(name) B.mainSocketGroup = i B.skillsTab.socketGroupList[i].mainActiveSkill = skill or 1 Refresh() end
+-- part picks one part of a skill that has several, such as an explosion: `pob.py summary` lists them
+function Main(name, skill, part) local i = Group(name) B.mainSocketGroup = i B.skillsTab.socketGroupList[i].mainActiveSkill = skill or 1
+	MAIN = nil if part then local e = B.skillsTab.socketGroupList[i].gemList[1].gemData.grantedEffect assert(e.statSets and e.statSets[part], name .. " has no part " .. part) MAIN = { group = i, skill = e.id, statSet = part } end Settle() end
 -- METRIC = "AverageDamage" makes Grow and BestSupports judge one hit: use it when PoB cannot know the rate (triggered skills, long cooldowns)
 local function dmg(o) if METRIC then return Damage(o, METRIC) end return math.max(Damage(o, "CombinedDPS"), Damage(o)) end
 local function worth(o, b, w) return w * math.log(math.max(1, dmg(o)) / math.max(1, dmg(b))) + (1 - w) * math.log(math.max(1, o.TotalEHP or 1) / math.max(1, b.TotalEHP or 1)) end
@@ -41,6 +43,7 @@ function BestSupports(name, total, opt) opt = opt or {} local g, avoid, old = B.
 		for _, n in ipairs(pool) do if not have[fam(n)] then local slot = #g.gemList + 1 g.gemList[slot] = gem(n) B.skillsTab:ProcessSocketGroup(g) Refresh() local v = dmg(Out()) g.gemList[slot] = nil if v > base * 1.002 then rank[#rank + 1] = { v / base * 100 - 100, n } end end end
 		B.skillsTab:ProcessSocketGroup(g) Refresh() table.sort(rank, function(a, b) return a[1] > b[1] end) if not rank[1] then P("supports", name, "nothing else raises damage") break end
 		g.gemList[#g.gemList + 1] = gem(rank[1][2]) B.skillsTab:ProcessSocketGroup(g) Refresh() local alt = {} for i = 2, math.min(6, #rank) do alt[#alt + 1] = string.format("%s %+.0f%%", rank[i][2], rank[i][1]) end
+		if Gem(rank[1][2]).tags.conditional then P("note", rank[1][2] .. " only works under a condition PoB assumes is met: " .. (Gem(rank[1][2]).grantedEffect.description or "read its text")) end
 		P("support", rank[1][2], string.format("%+.0f%%", rank[1][1]), "next: " .. table.concat(alt, ", ")) end end
 -- Spend points greedily on the best gain per point. weight 1 = damage only, 0 = effective health only.
 -- opt: max = longest step, set = weapon set, keystones = true, avoid = { words in a node's name or text }

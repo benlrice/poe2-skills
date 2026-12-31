@@ -31,9 +31,10 @@ normal engine, and named at the top of every result.
 Needs Python 3.9+ and no packages. On 64-bit Windows it runs PoB's own lua51.dll. On macOS and Linux
 it needs a recent LuaJIT: `brew install luajit`, or `pob.py luajit`. An installed PoB is read, never written.
 """
-import argparse, base64, os, re, shutil, subprocess, sys, tempfile, time, urllib.error, urllib.parse, urllib.request, zlib
+import argparse, base64, glob, os, re, shutil, subprocess, sys, tempfile, time, urllib.error, urllib.parse, urllib.request, zlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+CRAFTING = os.path.join(os.path.dirname(os.path.dirname(HERE)), "poe2-crafting", "references", "currency.md")   # a sibling skill, so it may be missing
 WORK = os.environ.get("POE2_LAB_DIR") or os.path.join(os.environ.get("LOCALAPPDATA") or os.path.expanduser("~/.local/share"), "poe2-build-lab")
 ENGINE = os.path.join(WORK, "pob")
 LUAJIT = "b82d612fe6d4d9901e63cb9fb9d7ddd201b03180"  # the LuaJIT v2.1 commit `luajit` builds; on Windows PoB brings its own
@@ -259,11 +260,26 @@ def export(a):
         print(code)
 
 
+def bases(slot):
+    """The tag sets of every base in a slot. A modifier takes the weight of the first of its keys that the base has."""
+    slot = {"body": "body_armour", "quarterstaff": "warstaff", "crestshield": "shield", "buckler": "shield"}.get(slot.lower(), slot.lower())
+    sets, seen = set(), set()
+    for f in glob.glob(os.path.join(ENGINE, "Data", "Bases", "*.lua")):
+        for t in re.findall(r"tags = \{([^}]*)\}", open(f, encoding="utf8").read()):
+            tags = frozenset(x for x in re.findall(r"(\w+) = true", t) if not x.startswith("genesis_tree"))   # those need the Genesis Tree
+            seen |= tags
+            if slot in tags and "not_for_sale" not in tags:
+                sets.add(tags)
+    if not sets:
+        sys.exit(f"No base has the tag '{slot}'. Tags: " + " ".join(sorted(t for t in seen if not t.endswith("_basetype"))))
+    return sets
+
+
 def mods(a):
     d = os.path.join(ENGINE, "Data", a.file)
     if not os.path.exists(d):
         sys.exit(f"{d} not found. Run setup first; mod files are Data/Mod*.lua.")
-    rows = []
+    rows, sets = [], bases(a.slot) if a.slot else None
     for line in open(d, encoding="utf8"):
         m = re.match(r'\s*\["([^"]+)"\] = \{(.*)', line)
         if not m:
@@ -277,7 +293,7 @@ def mods(a):
         k = re.findall(r'"([^"]+)"', keys.group(1)) if keys else []
         v = re.findall(r"\d+", vals.group(1)) if vals else []
         on = [x for x, y in zip(k, v) if y != "0"]
-        if a.slot and a.slot not in on:
+        if sets and not any(next((y for x, y in zip(k, v) if x in tags), "0") != "0" for tags in sets):
             continue
         f = lambda p: (re.search(p, body) or [None, "?"])[1]
         rows.append((int(f(r"level = (\d+)") if f(r"level = (\d+)") != "?" else 0), f(r'type = "([^"]+)"'), text, f(r'group = "([^"]+)"'), m.group(1), ",".join(on[:6])))
@@ -418,7 +434,8 @@ def main():
     def b(name):
         c = s.add_parser(name); c.add_argument("-b", "--build", required=True); c.add_argument("-s", "--state"); return c
     c = s.add_parser("lookup"); c.add_argument("text"); c.add_argument("--full", action="store_true"); c.add_argument("--limit", type=int, default=15)
-    c.add_argument("--kind", default="any", choices="any gem support unique base rune essence emotion affinity charm passive keyword area quest".split())
+    c.add_argument("--level", type=int, default=20, help="gem level to show")
+    c.add_argument("--kind", default="any", choices="any gem support unique base rune essence emotion affinity charm passive keyword area quest currency".split())
     c = s.add_parser("affinity"); c.add_argument("ranges", nargs="+"); c.add_argument("--gain", type=float, default=14)
     b("summary"); b("refunds"); b("hits"); b("read"); b("armour"); b("squire")
     c = b("links"); c.add_argument("--group", default=""); c.add_argument("--skill", default=""); c.add_argument("--hit", action="store_true")
@@ -449,7 +466,8 @@ def main():
         return lua(os.path.join(HERE, "lua", "cmd_new.lua"), a, [os.path.abspath(a.plan), os.path.abspath(a.out), os.path.join(HERE, "lua", "make.lua"), a.level])
     if a.cmd == "lookup":
         a.build, a.state = os.path.join(HERE, "lua", "blank.xml"), None
-        return lua(os.path.join(HERE, "lua", "cmd_lookup.lua"), a, [a.kind, a.text, "full" if a.full else "", a.limit])
+        page = open(CRAFTING, encoding="utf8").read() if a.kind in ("any", "currency") and os.path.exists(CRAFTING) else ""
+        return lua(os.path.join(HERE, "lua", "cmd_lookup.lua"), a, [a.kind, a.text, "full" if a.full else "", a.limit, a.level, page])
     extra = {"links": lambda: [a.group, a.skill, "hit" if a.hit else ""], "nodes": lambda: [a.points, a.top], "find": lambda: [a.text], "item": lambda: [a.slot] + [os.path.abspath(f) for f in a.files]}.get(a.cmd, lambda: [])()
     lua(os.path.join(HERE, "lua", f"cmd_{a.cmd}.lua"), a, extra)
 

@@ -46,10 +46,10 @@ Group numbers shift when an item that grants a skill changes. After swapping a s
 | `Attribute("Int")` | what travel nodes become; `FitAttributes()` at the end turns some into whatever gear and gems lack |
 | `Put(slot, item text)` | equips an item; `File(name)` reads the text |
 | `Skill{ "Gem", "Support", ..., quality = 20, set = 1 }` | adds a group; levels default to the highest the character can use |
-| `Main("Gem", 2)` | the measured skill; the number picks one inside a meta gem |
+| `Main("Gem", 2)` | the measured skill; the number picks one inside a meta gem. `Main("Gem", 1, 2)` picks part 2 of a skill with several, such as an explosion |
 | `Ascend{...}`, `Path{...}` | takes named nodes in order by the shortest route |
 | `Grow(points, weight, { avoid = {"life cost"}, max = 4 })` | spends points on the best gain each; weight 1 is all damage, 0 all health |
-| `BestSupports("Gem", 4, { avoid = {...} })` | tries every support that fits and prints the runners-up |
+| `BestSupports("Gem", 4, { avoid = {...} })` | tries every support that fits and prints the runners-up. A `note` marks one that needs a condition, such as moving 10 metres first |
 | `METRIC = "AverageDamage"` | makes both of those judge one hit instead of damage per second |
 
 `Grow` only sees what PoB can calculate. Name the pieces that make the build work with `Path`, then let it fill the rest, and read each notable it bought: it will happily pay with a downside PoB ignores.

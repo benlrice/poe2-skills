@@ -1,6 +1,6 @@
 -- pob.py lookup: search the game data Path of Building ships with
 local kind, text, full, limit = ARGS[1], ARGS[2]:lower(), ARGS[3] == "full", tonumber(ARGS[4])
-local D, hits = B.data, {}
+local gemLevel, D, hits = tonumber(ARGS[5]), B.data, {}
 local function clean(s)
 	s = tostring(s):gsub("%[([^%]|]+)|([^%]]+)%]", "%2"):gsub("%[([^%]]+)%]", "%1")
 	return (s:gsub("%^x%x%x%x%x%x%x", ""):gsub("%^%d", ""):gsub("%s*\n%s*", " / "))
@@ -25,13 +25,16 @@ if want("gem") or want("support") then
 		local k = ge and (ge.support and "support" or "gem")
 		if ge and want(k) then
 			add(k, g.name, (ge.description or "") .. " {" .. keys(g.tags) .. "}", function()
-				local lv = ge.support and 1 or 20
+				local lv = ge.support and 1 or gemLevel
+				if not (ge.levels and ge.levels[lv]) then return { "no data for gem level " .. lv .. "; levels go up to " .. #(ge.levels or {}) } end
 				local r = { "tier " .. (g.Tier or "?") .. ", attribute weight str/dex/int " .. (g.reqStr or 0) .. "/" .. (g.reqDex or 0) .. "/" .. (g.reqInt or 0) .. ", shown at gem level " .. lv }
 				local l = ge.levels and ge.levels[lv]
 				if l then r[#r + 1] = flat(l) for c, v in pairs(l.cost or {}) do r[#r + 1] = "cost " .. c .. " " .. v end end
 				for _, ss in ipairs(ge.statSets or {}) do
 					local ok, ds = pcall(function() return D.describeStats(calcLib.buildSkillInstanceStats({ level = lv, quality = 0 }, ge, ss), ss.statDescriptionScope) end)
-					if ss.label then r[#r + 1] = "-- " .. ss.label end
+					-- a part can have its own damage multiplier, which may grow faster than the gem's
+					local own = flat((function() local t = {} for k, v in pairs(ss.levels and ss.levels[lv] or {}) do if type(k) == "string" and k ~= "actorLevel" then t[k] = v end end return t end)())
+					if ss.label then r[#r + 1] = "-- " .. ss.label .. (own ~= "" and " | " .. own or "") end
 					for _, x in ipairs(ok and ds or {}) do r[#r + 1] = x end
 				end
 				return r
@@ -86,7 +89,7 @@ if want("essence") then
 		local by, r = {}, {}
 		for c, id in pairs(x.mods) do by[id] = by[id] or {} table.insert(by[id], c) end
 		for id, cs in pairs(by) do table.sort(cs) r[#r + 1] = mod(id) .. " on " .. table.concat(cs, ", ") end
-		table.sort(r) add("essence", x.name, table.concat(r, " | "))
+		table.sort(r) add("essence", x.name, #r > 0 and table.concat(r, " | ") or "gives no modifier of its own here; read its tooltip")
 	end
 end
 
@@ -125,12 +128,78 @@ if want("quest") then
 	end end
 end
 
+-- crafting currency: the game data has the names, our crafting page has what they do
+local function words(s, skip) local r = {} for w in s:gsub("'s?%f[%W]", ""):gmatch("%a+") do w = w:lower():gsub("s$", "") if not (skip or {})[w] then r[#r + 1] = w end end return r end
+if want("currency") then
+	local rows, section, open, head = {}, "", false, nil
+	for l in ((ARGS[6] or "") .. "\n"):gmatch("(.-)\r?\n") do
+		if l:find("^## ") then section = l:sub(4):gsub("%s*%[.*", "") open = section ~= "Contents"
+		elseif not l:find("^%s*|") then head = nil
+		elseif not head then
+			head = {} for c in l:gmatch("|([^|]*)") do head[#head + 1] = c:match("^%s*(.-)%s*$") end
+			l = ""
+		elseif #head > 3 then   -- the last cell is empty: three columns or more need their headings
+			local i = 0 l = l:gsub("|([^|]*)", function(c) i = i + 1 return "| " .. (head[i] or "") .. c end)
+		end
+		if open and l:find("%a") and not l:find("^## ") then
+			local has = {} for _, w in ipairs(words(l)) do has[w] = true end
+			rows[#rows + 1] = { text = l:gsub("^[%s|%-]+", ""):gsub("[%s|]+$", ""):gsub("%*%*", ""):gsub("%s+|%s+", ": "):gsub("%[([^%]]+)%]%([^)]+%)", "%1"):gsub("%[([%a ]+)%]", "(%1)"), section = section, has = has }
+		end
+	end
+	local skip = { omen = true, of = true, the = true, orb = true, bloodvial = true }
+	local function about(name)
+		local ws, all, any = words(name, skip), {}, {}
+		for _, r in ipairs(rows) do
+			local n = 0 for _, w in ipairs(ws) do if r.has[w] then n = n + 1 end end
+			if #ws > 0 and n == #ws then all[#all + 1] = r elseif n > 0 then any[#any + 1] = r end
+		end
+		return all, any
+	end
+	local quality = { Defences = "defence" }
+	for id, name in pairs(LoadModule("Data/CurrencyNames")) do
+		id = id:match("([^/]+)$")
+		local on, of = id:match("^Currency(Jewel%a-)Quality(%a+)$")
+		if on then add("currency", name, "adds quality to " .. (quality[of] or of:lower()) .. " modifiers on " .. (on == "Jewel" and "jewels" or "rings and amulets"))
+		elseif id:find("^AbyssalBenchTicket") or id:find("^ConquerorsReforge") or id:find("^CurrencyArcaneFlux") or id:find("^CurrencyVerisiumAlloy") then
+			local all, any = about(name)
+			local r = {} for _, x in ipairs(#all > 0 and all or any) do r[#r + 1] = x.text end
+			if id:find("Alloy") then r = { "replaces a random modifier with a set one; read its tooltip for which" } end
+			if #r > 0 then add("currency", name, table.concat(r, " / ")) hits[#hits].named = true end
+		end
+	end
+	-- omens and orbs have no entry of their own, so show the lines that hold every word
+	local known for _, h in ipairs(hits) do known = known or h.named and h.name:lower() == text end
+	for _, r in ipairs(known and {} or (about(text))) do add("currency", r.section, r.text) hits[#hits].s = 3 end
+end
+
 -- exact name, then name contains, then text contains
 local found, seen = {}, {}
 for _, h in ipairs(hits) do
 	local n, id = h.name:lower(), h.k .. h.name .. h.body
-	h.s = n == text and 0 or n:find(text, 1, true) and 1 or h.body:lower():find(text, 1, true) and 2 or nil
+	h.s = h.s or n == text and 0 or n:find(text, 1, true) and 1 or not h.named and h.body:lower():find(text, 1, true) and 2 or nil
 	if h.s and not seen[id] then seen[id] = true found[#found + 1] = h end
+end
+-- nothing: accept the words in any order, then names spelled almost the same
+if #found == 0 then
+	local need = {} for w in text:gmatch("%w+") do if #w > 1 then need[#need + 1] = w end end
+	for _, h in ipairs(#need > 1 and hits or {}) do
+		local all, id = (h.name .. " " .. h.body):lower(), h.k .. h.name .. h.body
+		local ok = true for _, w in ipairs(need) do ok = ok and all:find(w, 1, true) end
+		if ok and not seen[id] then seen[id] = true h.s = 4 found[#found + 1] = h end
+	end
+	if #found > 0 then P("no exact match for '" .. ARGS[2] .. "'; these hold every word:") end
+end
+if #found == 0 and #text > 4 and #text < 40 then
+	local function pairsOf(s) local r, n = {}, 0 for i = 1, #s - 1 do local x = s:sub(i, i + 1) r[x] = (r[x] or 0) + 1 n = n + 1 end return r, n end
+	local mine, n = pairsOf(text) local best = {}
+	for _, h in ipairs(hits) do
+		local theirs, m, same = pairsOf(h.name:lower()) same = 0
+		for x, c in pairs(mine) do same = same + math.min(c, theirs[x] or 0) end
+		local score = 2 * same / math.max(1, n + m)
+		if score >= 0.7 and not best[h.name] then best[h.name] = score best[#best + 1] = h.name end
+	end
+	table.sort(best, function(a, b) if best[a] ~= best[b] then return best[a] > best[b] end return a < b end)
+	if #best > 0 then P("did you mean: " .. table.concat(best, ", ", 1, math.min(5, #best)) .. "?") end
 end
 table.sort(found, function(a, b) if a.s ~= b.s then return a.s < b.s end if a.k ~= b.k then return a.k < b.k end if a.name ~= b.name then return a.name < b.name end return a.body < b.body end)
 local cut = 0

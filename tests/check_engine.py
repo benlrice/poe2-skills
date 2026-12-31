@@ -26,6 +26,17 @@ FACTS = [
     ("The Hollowkeeper opens after two notables", "interactions.md", ["lookup", "The Hollowkeeper", "--kind", "passive", "--full"], r"50% reduced effect of Curses.*opens after: .* \+ "),
     ("Campaign Spirit comes from skulls", "gear-fit", ["lookup", "Spirit", "--kind", "quest"], r"Gemcrust Skull\t\+40 to Spirit \| Interlude 3, Kriar Village, area level 61"),
     ("Bloodmarks are suffixes with their own file", "currency.md", ["mods", "Engulf In Darkness", "--file", "ModBloodmarked.lua"], r"(?m)^65\tSuffix\tTrigger Engulf"),
+    ("Attack speed on a spear reaches item level 77", "mods", ["mods", "increased Attack Speed", "--slot", "spear"], r"(?m)^77\tSuffix\t\(26-28\)% increased Attack Speed"),
+    ("Rings do not list weapon or Genesis Tree modifiers", "mods", ["mods", " ", "--slot", "ring", "--limit", "900"], r"\A(?!.*\t(?:weapon|genesis_tree_\w+)\n)(?s:.*)FireResist"),
+    ("Glacial Lance's explosion has its own multiplier", "SKILL.md", ["lookup", "Glacial Lance", "--kind", "gem", "--full", "--level", "27"], r"baseMultiplier 5\.71(?s:.*)-- Explosion \| baseMultiplier 12\.72"),
+    ("Bones can be looked up", "currency.md", ["lookup", "Preserved Collarbone"], r"currency\tPreserved Collarbone\t.*amulets, rings and belts"),
+    ("Omens can be looked up", "currency.md", ["lookup", "Omen of the Liege"], r"currency\tOmens\t.*Liege \(Amanamu\)"),
+    ("Perfect Exalted Orbs start at modifier level 50", "currency.md", ["lookup", "Perfect Exalted Orb"], r"Regal, Exalted, Chaos.*Perfect 50"),
+    ("Reaver Catalysts are for attack modifiers", "currency.md", ["lookup", "Reaver Catalyst"], r"Reaver Catalyst\tadds quality to attack modifiers on rings and amulets"),
+    ("A misspelled name gets a suggestion", "lookup", ["lookup", "chaos innoculation"], r"did you mean: Chaos Inoculation"),
+    ("Words in another order still match", "lookup", ["lookup", "Gain as Extra", "--kind", "affinity"], r"no exact match(?s:.*)as Extra"),
+    ("A gem level that does not exist is refused", "lookup", ["lookup", "Glacial Lance", "--kind", "gem", "--level", "99"], r"no data for gem level 99"),
+    ("Forgemarks can be looked up", "currency.md", ["lookup", "Sovereign Iron"], r"currency\tSovereign Iron\t.*Weapon"),
 ]
 # Path of Building gaps blind-spots.md warns about. If one disappears, the warning is out of date.
 GAPS = [("Impale chance is fixed at 0", os.path.join("Modules", "CalcOffence.lua"), r"output\.ImpaleChance\s*=\s*0\b"),
@@ -97,6 +108,16 @@ def squire(tmp):
         problems.append("`pob.py item` keeps the skill a swapped-out item granted")
 
 
+def parts(tmp):
+    """A skill with several parts shows each one, and a plan can choose which to measure."""
+    plan, xml = os.path.join(tmp, "parts.lua"), os.path.join(tmp, "parts.xml")
+    open(plan, "w").write('Start("Huntress", "Amazon") Put("Weapon 1", "Rarity: NORMAL\\nHardwood Spear") Skill{ "Glacial Lance" } Main("Glacial Lance", 1, 2)')
+    pob("new", plan, "-o", xml, "--level", "20")
+    hits = re.findall(r"(?m)^PART\t\d\t(\w+)\taverage hit (\d+)", pob("summary", "-b", xml))
+    if [h[0] for h in hits] != ["Spear", "Explosion"] or not 0 < int(hits[0][1]) < int(hits[1][1]):
+        problems.append(f"`pob.py summary` no longer lists the parts of Glacial Lance: {hits}")
+
+
 def safety(tmp):
     """Text from strangers stays text: in an argument, in an item file, and as a build code."""
     import base64, zlib
@@ -126,7 +147,7 @@ def fact(what, where, cmd, want):
 
 with tempfile.TemporaryDirectory() as tmp, ThreadPoolExecutor(4) as pool:   # each task is its own process
     jobs = [pool.submit(level, tmp, n) for n in ("90", "65", "45")]
-    jobs += [pool.submit(gems, tmp), pool.submit(find), pool.submit(squire, tmp), pool.submit(safety, tmp)] + [pool.submit(fact, *f) for f in FACTS]
+    jobs += [pool.submit(gems, tmp), pool.submit(find), pool.submit(squire, tmp), pool.submit(safety, tmp), pool.submit(parts, tmp)] + [pool.submit(fact, *f) for f in FACTS]
     [j.result() for j in jobs]
     last = os.path.join(tmp, "90.xml")
     if os.path.exists(last):

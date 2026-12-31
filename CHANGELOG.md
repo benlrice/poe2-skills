@@ -2,6 +2,20 @@
 
 Releases are named for the Path of Exile 2 patch they were written for, plus a number that goes up by one: `1.0.1-1`, `1.0.1-2`. A new patch starts again at 1, and hotfixes do not count as one. Sections up to 1.6.0 used the skills' own numbers.
 
+## 1.0.1-7
+
+Gaps found by using the skills to plan a real craft.
+
+- **Fixed**: `mods --slot` left out everything shared between slots, such as attack speed, critical chance and physical damage on a spear. It now follows each base's own tags, so `two_hand_weapon` and `dex_armour` work too.
+- **New**: `lookup` finds bones, omens, catalysts, fluxes, alloys and forgemarks, and says what they do.
+- **New**: `lookup GEM --level 27` shows a gem at that level, with the damage multiplier of each part. Glacial Lance's explosion grows faster than its lance, for example.
+- **New**: `summary` lists every part of a skill, such as Glacial Lance's explosion, and `Main("Gem", 1, 2)` lets a plan measure one. Before, a plan could be built around the weaker part without saying so.
+- **New**: `BestSupports` warns about supports that need a condition, such as Hit and Run, which works only after moving 10 metres.
+- **New**: a search with no result tries the words in any order, then suggests names spelled almost the same.
+- **Corrected**: Pain Attunement needs an enemy to hit you while on low life, and Lord of the Wilds also halves the reservation efficiency of non-minion skills.
+- **Skill text**: a poe.ninja link opens a character, not an item, so the skills ask which piece is meant.
+- **Safety**: the temporary file that holds results is created so that no other program can prepare it first.
+
 ## 1.0.1-6
 
 Safety fixes from a review of the whole repository.

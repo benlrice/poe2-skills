@@ -22,7 +22,7 @@ Basic orbs · Greater and Perfect · Omens · Essences · Desecration · Changin
 
 They only add modifiers at or above a **minimum modifier level**, so weak tiers cannot appear:
 
-| | Greater | Perfect |
+| Minimum modifier level | Greater | Perfect |
 |---|---|---|
 | Transmutation, Augmentation | 44 | 70 |
 | Regal, Exalted, Chaos | 35 | 50 |

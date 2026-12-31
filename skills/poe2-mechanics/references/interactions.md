@@ -64,11 +64,11 @@ Stacks or not · Timing words · Triggers and energy · Charges, Rage and rivals
 | Resolute Technique | No crits, so crit supports, crit-triggered metas and "on crit" uniques are dead |
 | Elemental Equilibrium | Infusion remnants you create change element: fire to lightning, lightning to cold, cold to fire |
 | Whispers of Doom | Second curse, doubled activation delay. Aura curses (Blasphemy) hide the delay |
-| Lord of the Wilds | A sceptre with a talisman, half Spirit |
+| Lord of the Wilds | A non-unique sceptre with a talisman. Half Spirit, and non-minion skills also lose half their reservation efficiency |
 | Arcane Archery | Wand with a bow at half its bonuses |
 | Embrace the Night | No Spirit at all, so no persistent buffs |
 | Zealot's Oath | Excess regeneration fills energy shield; no recharge |
-| Pain Attunement | Needs low life; incoming crits hurt more |
+| Pain Attunement | 20% more damage for 8 s, but only after an enemy *hits* you while on low life. Crits against you always hurt more |
 
 ## Uniques that grant skills
 

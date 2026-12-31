@@ -10,6 +10,8 @@ Every craft is the same move: **lock** what you cannot roll again, then gamble o
 
 ## 1. Read the item
 
+If it is not clear which item they mean, ask before planning: a poe.ninja link names only the character.
+
 Rebuild this table each time the item changes, from the item with advanced modifier descriptions shown:
 
 | | |
