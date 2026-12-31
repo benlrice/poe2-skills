@@ -36,7 +36,7 @@ Done when the answer is farm it, take it as a bonus, or skip it.
 
 ## 4. Plan the session
 
-Atlas points first if any tree is unfinished, since they raise everything after. Map tiers, tablets and what to run: [endgame.md](references/endgame.md). For Expedition points, the quest, logbooks or Boons, read [expedition.md](references/expedition.md). For the Conquerors league, castles, troops or Sevira, read [conquerors.md](references/conquerors.md).
+Atlas points first if any tree is unfinished, since they raise everything after. Map tiers, tablets and what to run: [endgame.md](references/endgame.md). For Expedition points, the quest, logbooks or Boons, read [expedition.md](references/expedition.md). For the Conquerors league, castles, troops or Sevira, read [conquerors.md](references/conquerors.md); one unit's numbers, or what beats it, are in [troops.md](references/troops.md).
 
 Read the player's Atlas from a screenshot and take node text from the game, because guides lag patches. Keep finished trees as they are unless asked.
 

@@ -2,6 +2,17 @@
 
 Releases are named for the Path of Exile 2 patch they were written for, plus a number that goes up by one: `1.0.1-1`, `1.0.1-2`. A new patch starts again at 1, and hotfixes do not count as one. Sections up to 1.6.0 used the skills' own numbers.
 
+## 1.0.1-3
+
+The Conquerors league, rebuilt from the community's tools and unit databases and checked up to 1.0.1 Hotfix 9.
+
+- **New page: every Conquerors unit.** All 77 with Power, life, damage, weaknesses and traits, and what to bring against each kind of enemy.
+- **Enemy Power**: how it follows your last five armies, how to bring it back down, and how much to bring to each battle.
+- **Placing an army**: rows, what each support reaches, and where the siege weapon goes.
+- **Player castles, commanders and supplies**: which castle to attack, what drains it, and what each battle costs.
+- **Tools**: which site to use for counters, trying a formation, weak castles and building costs.
+- **Corrected**: a burning war map does not always give Beckon Warlord, and Execratus Poleaxes no longer always come back.
+
 ## 1.0.1-2
 
 Knowledge from launch and later videos by CaptainLance9, imexile, jungroan, Palsteron, Waggle and Zizaran. Item, passive and patch claims were checked against the game data; what is only a player's experience says so and links the video.
