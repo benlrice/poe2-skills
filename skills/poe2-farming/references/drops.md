@@ -13,6 +13,12 @@ Checked December 2026, patch 1.0. Recheck after a patch.
 
 For item level 81 bases, use bosses anywhere here, or everything in an irradiated T16.
 
+## The rarest uniques
+
+Astramentis has no boss or zone of its own in any source found. Guides describe it as a drop from any endgame enemy, or an Orb of Chance on a normal Stellar Amulet. GGG puts it, Headhunter and Mjolner in its top "Mythic" tier and has published no rate. [guide; tier from a GGG post on patch 0.2.1, not rechecked for 1.0]
+
+Treat these as luck, never as a farming plan.
+
 ## Atziri's Vault
 
 Opens after beating Atziri, the Red Queen in the Vaal Temple. It always holds one of six uniques:

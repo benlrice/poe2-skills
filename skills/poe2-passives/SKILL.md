@@ -35,7 +35,7 @@ Done when the player has node names, count and order.
 
 Directions in words tend to fail; a marked screenshot works first time. Give the in-game search text for small passives, and mark the image:
 
-1. Get coordinates and neighbours with `pob.py find`. State the start node from its `links`, where `*` means allocated, rather than from what looks adjacent.
+1. Get coordinates and neighbours with `pob.py find`; without a character, leave out `-b` and it searches an empty tree, where `path` is not counted from their class. State the start node from its `links`, where `*` means allocated, rather than from what looks adjacent.
 2. Pick two notables you can recognise in the screenshot, far apart, and note their pixel centres.
 3. Run `scripts/mark.ps1`; its header explains the marks file. Red for refund, lime for take, numbered in order, one mark for the start node and one for any neighbour that must be kept.
 4. Open the result and check that each ring sits on a node.

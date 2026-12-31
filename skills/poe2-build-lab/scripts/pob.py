@@ -34,6 +34,15 @@ OVERVIEWS = {"conquerorsofwraeclast": "conquerors-of-wraeclast"}
 INSTALLED = os.path.join(os.environ.get("APPDATA", ""), "Path of Building Community (PoE2)")
 
 
+def stamp(src):
+    """What the installed copy looks like, pending update included."""
+    out = [src]
+    for f in ("manifest.xml", os.path.join("Update", "opFile.txt")):
+        p = os.path.join(src, f)
+        out.append(f"{f} {os.path.getsize(p)} {int(os.path.getmtime(p))}" if os.path.exists(p) else f"{f} -")
+    return "\n".join(out)
+
+
 def setup(a):
     src = os.path.abspath(a.pob)
     if not os.path.exists(os.path.join(src, "Launch.lua")):
@@ -41,18 +50,34 @@ def setup(a):
     if os.path.exists(ENGINE):
         if not os.path.exists(os.path.join(ENGINE, "Launch.lua")):
             sys.exit(f"{ENGINE} exists but is not a PoB copy; move it or set POE2_LAB_DIR.")
-        shutil.rmtree(ENGINE)
-    shutil.copytree(src, ENGINE, ignore=shutil.ignore_patterns("Update", "Builds", "Settings.xml", "poe_api_response.json", "*.exe"))
+        mark = os.path.join(ENGINE, "lab-stamp.txt")
+        if not a.force and os.path.exists(mark) and open(mark, encoding="utf8").read() == stamp(src):
+            print(f"Engine already matches the installed PoB2: {ENGINE}")
+            return
+    # build beside the live copy, then swap, so commands running meanwhile keep a whole engine
+    new = tempfile.mkdtemp(prefix="pob-new-", dir=os.makedirs(WORK, exist_ok=True) or WORK)
+    shutil.copytree(src, new, dirs_exist_ok=True, ignore=shutil.ignore_patterns("Update", "Builds", "Settings.xml", "poe_api_response.json", "*.exe"))
     n, ops, base = 0, os.path.join(src, "Update", "opFile.txt"), src.replace("\\", "/")
     if os.path.exists(ops):  # an update PoB downloaded but has not applied yet
         for line in open(ops, encoding="utf8"):
             m = re.match(r'move "([^"]+)" "([^"]+)"$', line.strip())
             if m and m.group(2).startswith(base + "/") and os.path.exists(m.group(1)):
-                out = os.path.normpath(os.path.join(ENGINE, m.group(2)[len(base) + 1:]))
-                if out.startswith(ENGINE + os.sep) and not out.endswith(".exe"):
+                out = os.path.normpath(os.path.join(new, m.group(2)[len(base) + 1:]))
+                if out.startswith(new + os.sep) and not out.endswith(".exe"):
                     os.makedirs(os.path.dirname(out), exist_ok=True)
                     shutil.copyfile(m.group(1), out)
                     n += 1
+    with open(os.path.join(new, "lab-stamp.txt"), "w", encoding="utf8", newline="\n") as f:
+        f.write(stamp(src))
+    old = new + "-old"
+    try:
+        if os.path.exists(ENGINE):
+            os.rename(ENGINE, old)
+        os.rename(new, ENGINE)
+    except OSError:
+        shutil.rmtree(new, ignore_errors=True)
+        sys.exit("The engine is in use by another pob.py command. Run setup again when it finishes.")
+    shutil.rmtree(old, ignore_errors=True)
     v = re.search(r'<Version[^>]*number="([^"]+)"', open(os.path.join(ENGINE, "manifest.xml"), encoding="utf8").read())
     print(f"Engine ready: PoB2 {v.group(1) if v else '?'} at {ENGINE} ({n} pending update files applied)")
 
@@ -187,7 +212,7 @@ def main():
         return child(*sys.argv[2:])
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     s = p.add_subparsers(dest="cmd", required=True)
-    c = s.add_parser("setup"); c.add_argument("--pob", default=INSTALLED)
+    c = s.add_parser("setup"); c.add_argument("--pob", default=INSTALLED); c.add_argument("--force", action="store_true", help="rebuild even if current")
     c = s.add_parser("fetch")
     for x in ("--url", "--account", "--name", "--overview", "--code"): c.add_argument(x)
     c.add_argument("-o", "--out", default="build.xml")
@@ -200,7 +225,7 @@ def main():
     b("summary"); b("refunds"); b("hits"); b("read")
     c = b("links"); c.add_argument("--group", default=""); c.add_argument("--skill", default=""); c.add_argument("--hit", action="store_true")
     c = b("nodes"); c.add_argument("--points", type=int, default=3); c.add_argument("--top", type=int, default=12)
-    c = b("find"); c.add_argument("text")
+    c = s.add_parser("find"); c.add_argument("-b", "--build", default=os.path.join(HERE, "lua", "blank.xml")); c.add_argument("-s", "--state"); c.add_argument("text")
     c = b("item"); c.add_argument("slot"); c.add_argument("files", nargs="+")
     c = b("run"); c.add_argument("script"); c.add_argument("args", nargs="*")
     c = b("export"); c.add_argument("-o", "--out")
