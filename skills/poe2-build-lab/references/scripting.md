@@ -34,6 +34,26 @@ B.skillsTab:ProcessSocketGroup(B.skillsTab.socketGroupList[1]) Settle()
 
 Group numbers shift when an item that grants a skill changes. After swapping a sceptre or a unique, find the group again by its gem name.
 
+## Plans
+
+`pob.py new plan.lua -o build.xml --level 90` starts from an empty character, runs the plan, prints `LEGAL` or each problem, and saves. A plan uses the verbs in `scripts/lua/make.lua` on top of the helpers above:
+
+| Verb | Does |
+|---|---|
+| `Start(class, ascendancy)` | sets the class and takes the permanent campaign rewards for that level |
+| `Attribute("Int")` | what travel nodes become; `FitAttributes()` at the end turns some into whatever gear and gems lack |
+| `Put(slot, item text)` | equips an item |
+| `Skill{ "Gem", "Support", ..., quality = 20, set = 1 }` | adds a group; levels default to the highest the character can use |
+| `Main("Gem", 2)` | the measured skill; the number picks one inside a meta gem |
+| `Ascend{...}`, `Path{...}` | takes named nodes in order by the shortest route |
+| `Grow(points, weight, { avoid = {"life cost"}, max = 4 })` | spends points on the best gain each; weight 1 is all damage, 0 all health |
+| `BestSupports("Gem", 4, { avoid = {...} })` | tries every support that fits and prints the runners-up |
+| `METRIC = "AverageDamage"` | makes both of those judge one hit instead of damage per second |
+
+`Grow` only sees what PoB can calculate. Name the pieces that make the build work with `Path`, then let it fill the rest, and read each notable it bought: it will happily pay with a downside PoB ignores.
+
+`CONFIG` in a state file or plan replaces the whole scenario; anything you leave out goes back to PoB's default.
+
 ## CONFIG names
 
 They are PoB's own option ids. Find them in `Modules/ConfigOptions.lua` inside the engine folder that `setup` prints, searching for the label shown in PoB. Ones used so far:

@@ -1,6 +1,6 @@
 ---
 name: poe2-build-lab
-description: Measures Path of Exile 2 builds with the real Path of Building 2 engine and searches its game data, without opening the app. Use when a PoE2 answer needs a number for an item, gem, passive or anoint swap, an affix's level or slot, or exact game text.
+description: Measures Path of Exile 2 builds with the real Path of Building 2 engine and searches its game data, without opening the app. Use when a PoE2 answer needs a number for an item, gem, passive or anoint swap, an affix's level or slot, exact game text, or a poe.ninja character or PoB code opened.
 ---
 
 # Build lab
@@ -32,6 +32,8 @@ Done when each CONFIG line has a source on the character (a gem, item or passive
 
 | Question | Command |
 |---|---|
+| What is this build made of? | `read`: ascendancy, notables, items with their real rolls, gems |
+| Which pieces carry it? | `links`: the damage and health lost when each is removed |
 | Is this item better? | `item SLOT a.txt b.txt` |
 | Where do my next points go? | `nodes --points 3` |
 | What can I refund? | `refunds` |
@@ -39,6 +41,8 @@ Done when each CONFIG line has a source on the character (a gem, item or passive
 | What exactly does this say? | `lookup NAME`, narrowed with `--kind` |
 | Will Trinity stay full? | `hits`, then `affinity` |
 | Several changes at once, gems, anoints | `run script.lua` |
+| A build that does not exist yet | `new plan.lua`, through `poe2-build-maker` |
+| Give the player something to import | `export` |
 
 Item files are PoB item text: rarity, name, base, quality, sockets, `Implicits: N`, then one line per modifier. Test the item with the anoint, quality and rune it will really have, and give the comparison both ways if they differ from the worn one.
 

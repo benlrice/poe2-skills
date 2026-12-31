@@ -1,6 +1,6 @@
 ---
 name: poe2-build-review
-description: Reviews a whole Path of Exile 2 build and produces a ranked upgrade plan. Use when asked to look over or improve a PoE2 character, or to judge whether one of its gems or uniques is pulling its weight.
+description: Reviews a whole Path of Exile 2 build and produces a ranked upgrade plan. Use when asked to look over or improve a PoE2 character, to explain how someone's build works from a poe.ninja link, or to judge whether one of its gems or uniques is pulling its weight.
 ---
 
 # Build review
@@ -9,7 +9,7 @@ The job is the **engine**: which pieces switch which others on. Recommendations 
 
 ## 1. Read everything
 
-Read the full text of every item, socketed gem, support, jewel, keystone, notable and ascendancy node, in both weapon sets. `pob.py summary` in `poe2-build-lab` lists them; get the wording with its `lookup`, and the rules behind it from `poe2-mechanics`.
+Read the full text of every item, socketed gem, support, jewel, keystone, notable and ascendancy node, in both weapon sets. `pob.py read` in `poe2-build-lab` prints them with their real rolls; get gem wording with its `lookup`, and the rules behind it from `poe2-mechanics`.
 
 Done when every unique, granted skill and support has a one-line role, with "unknown" allowed only if you then look it up.
 
@@ -17,7 +17,16 @@ Done when every unique, granted skill and support has a one-line role, with "unk
 
 Write the loop in order: what generates each charge or debuff, what spends it, what must be active when the main skill lands. Mark every dependency that crosses pieces, such as a jewel needing two other jewels, a buff counting gem colours, or a skill granted by body armour. If a minion or Squire deals the damage, map *its* engine too.
 
-Then price each link: turn it off in the lab and record the damage lost.
+For every debuff, charge or infusion in the loop, answer four questions. They are where a plausible reading goes wrong:
+
+- **Who applies it, who spends it, and which skills can never do both?** A hit that inflicts Impale cannot extract one.
+- **Does a tag trigger it without the damage?** A skill tagged chaos can set off "on Hit with Chaos Skills" while dealing none.
+- **Whose hit is it?** Your global stats reach your own skills, and usually miss minions.
+- **What is each weapon set for?** A second set often exists to cast one long buff, or to keep a harmful modifier away from a skill.
+
+Then price each link with `pob.py links`. If it calls the main skill's damage tiny, check `blind-spots.md` before believing it.
+
+When you were only asked how the build works, stop here: explain the loop, and say which parts are read from text and which are your inference.
 
 Done when every unique and keystone sits in the map and every link has a price or a reason it cannot be measured.
 

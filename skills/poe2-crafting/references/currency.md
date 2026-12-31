@@ -54,12 +54,13 @@ Cannot combine: both sides at once, Light with Greater Annulment, Putrefaction w
 - **Lesser, normal, Greater**: magic to rare with one guaranteed modifier. [guide]
 - **Perfect**: replaces a random modifier on a rare. Use it while there is junk to lose, with the Crystallisation omen for that side. [game]
 - Corrupted essences (Hysteria and the like) come from corrupting a trapped essence monster. [guide]
-- An item holds one crafted modifier, shared by essences and Runic Alloys, so do not spend a normal essence before a planned Perfect one. [one source]
+- An item holds **one crafted modifier** [game], shared by essences and Runic Alloys. The rune Astrid's Creativity allows one more [game]. Do not spend a normal essence before a planned Perfect one.
+- **Essence of the Abyss** adds a mark that the next bone always eats, for a higher-tier result [game]. Refused on an item already desecrated.
 - `pob.py lookup NAME --kind essence` gives the modifier per slot.
 
 ## Desecration
 
-- **One desecrated modifier per item**; an item that has one cannot take another bone [game]. Clear it with Light + Annulment to go again.
+- **One desecrated modifier per item**; an item that has one cannot take another bone [game]. Clear it with Light + Annulment, or more cheaply with a loop from [desecration-loops.md](desecration-loops.md).
 - Rare items only. On a full item the bone removes a random modifier. [guide]
 - Bones: Jawbone for weapons and quivers, Rib for armour, Collarbone for amulets, rings and belts, Cranium for jewels, Vertebrae for waystones. [guide]
 - Gnawed works up to item level 64, Preserved has no limit, Ancient gives modifier level 40 or more. [guide]
@@ -68,13 +69,15 @@ Cannot combine: both sides at once, Light with Greater Annulment, Putrefaction w
 ## Changing one modifier [guide]
 
 - **Fluxes** turn one random resistance into another type at the same tier: Void to chaos; Blazing, Chilling, Crackling to fire, cold, lightning. Safest on an item with exactly one. They cannot create two of the same type.
-- **Runic Alloys** replace a random modifier with a set one.
+- **Runic Alloys** replace a random modifier with a set one, on the side the new one belongs to when that side is full.
 - **Bloodvials** add a Bloodmark suffix, one per item, item level 65+.
 
 ## Locking
 
 - **Fracturing Orb**: locks one random modifier on a rare with at least four eligible. Desecrated ones do not count and cannot be fractured. For one wanted modifier out of four, 1 in 4. [guide]
-- **Forgemarks**: replace a modifier *you choose*, then reforging turns the mark into a random fractured modifier of that side. One reforge per item, not on items that already have a fracture. [guide]
+- **Forgemarks**: replace a modifier *you choose*, then reforging turns every mark into a random fractured modifier of its side. Several marks can wait on one item, but none can be added once it has a fracture, so reforge once, last. [game]
+  - Weapon: Crimson, Sanguine, Sovereign Iron. Armour and belt: Scarlet, Incurable, Undying Hide. Amulet and ring: Vermilion, Auric, Eternal Gold. Jewel: Raw Bloodstone. [guide]
+  - Minimum modifier level: none, 35 (Greater), 50 (Perfect). [game]
 
 ## Sockets, runes and quality
 

@@ -5,8 +5,13 @@
   pob.py fetch --account A --name N --overview conquerors-of-wraeclast -o build.xml
   pob.py fetch --code code.txt -o build.xml
   pob.py summary  -b build.xml [-s state.lua]
+  pob.py read     -b build.xml               every item, passive and gem group with its text
+  pob.py links    -b build.xml [-s state.lua] [--group N] [--skill K] [--hit]
+                                            damage per skill, and what each piece is worth
   pob.py nodes    -b build.xml [-s state.lua] [--points 3] [--top 12]
   pob.py refunds  -b build.xml [-s state.lua]
+  pob.py new plan.lua -o build.xml [--level N]  write a build from nothing and check it is legal
+  pob.py export   -b build.xml [-o code.txt] a code to paste into PoB's Import screen
   pob.py find TEXT -b build.xml [-s state.lua]
   pob.py item SLOT item.txt [more.txt ...] -b build.xml [-s state.lua]
   pob.py hits     -b build.xml [-s state.lua]        per-element hit ranges
@@ -74,9 +79,18 @@ def fetch(a):
                      "or use the page's 'Copy PoB code' button and --code FILE.")
     code = code.strip()
     xml = zlib.decompress(base64.urlsafe_b64decode(code + "=" * (-len(code) % 4))).decode("utf8")
-    open(a.out, "w", encoding="utf8").write(xml)
+    open(a.out, "w", encoding="utf8", newline="\n").write(xml)
     m = re.search(r'<Build[^>]*>', xml)
     print(f"Wrote {a.out} ({len(xml)} chars)\n{m.group(0) if m else ''}")
+
+
+def export(a):
+    code = base64.urlsafe_b64encode(zlib.compress(open(a.build, "rb").read(), 9)).decode()
+    if a.out:
+        open(a.out, "w", encoding="ascii").write(code)
+        print(f"Wrote {a.out} ({len(code)} characters). In Path of Building: Import/Export, paste, Import.")
+    else:
+        print(code)
 
 
 def mods(a):
@@ -183,20 +197,26 @@ def main():
     c = s.add_parser("lookup"); c.add_argument("text"); c.add_argument("--full", action="store_true"); c.add_argument("--limit", type=int, default=15)
     c.add_argument("--kind", default="any", choices="any gem support unique base rune essence emotion affinity charm passive keyword area quest".split())
     c = s.add_parser("affinity"); c.add_argument("ranges", nargs="+"); c.add_argument("--gain", type=float, default=14)
-    b("summary"); b("refunds"); b("hits")
+    b("summary"); b("refunds"); b("hits"); b("read")
+    c = b("links"); c.add_argument("--group", default=""); c.add_argument("--skill", default=""); c.add_argument("--hit", action="store_true")
     c = b("nodes"); c.add_argument("--points", type=int, default=3); c.add_argument("--top", type=int, default=12)
     c = b("find"); c.add_argument("text")
     c = b("item"); c.add_argument("slot"); c.add_argument("files", nargs="+")
     c = b("run"); c.add_argument("script"); c.add_argument("args", nargs="*")
+    c = b("export"); c.add_argument("-o", "--out")
+    c = s.add_parser("new"); c.add_argument("plan"); c.add_argument("-o", "--out", default="build.xml"); c.add_argument("--level", default="")
     a = p.parse_args()
-    if a.cmd in ("setup", "fetch", "mods", "affinity"):
+    if a.cmd in ("setup", "fetch", "mods", "affinity", "export"):
         return globals()[a.cmd](a)
     if a.cmd == "run":
         return lua(a.script, a, a.args)
+    if a.cmd == "new":
+        a.build, a.state = os.path.join(HERE, "lua", "blank.xml"), None
+        return lua(os.path.join(HERE, "lua", "cmd_new.lua"), a, [os.path.abspath(a.plan), os.path.abspath(a.out), os.path.join(HERE, "lua", "make.lua"), a.level])
     if a.cmd == "lookup":
         a.build, a.state = os.path.join(HERE, "lua", "blank.xml"), None
         return lua(os.path.join(HERE, "lua", "cmd_lookup.lua"), a, [a.kind, a.text, "full" if a.full else "", a.limit])
-    extra = {"nodes": lambda: [a.points, a.top], "find": lambda: [a.text], "item": lambda: [a.slot] + [os.path.abspath(f) for f in a.files]}.get(a.cmd, lambda: [])()
+    extra = {"links": lambda: [a.group, a.skill, "hit" if a.hit else ""], "nodes": lambda: [a.points, a.top], "find": lambda: [a.text], "item": lambda: [a.slot] + [os.path.abspath(f) for f in a.files]}.get(a.cmd, lambda: [])()
     lua(os.path.join(HERE, "lua", f"cmd_{a.cmd}.lua"), a, extra)
 
 

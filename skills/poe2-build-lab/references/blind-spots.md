@@ -12,6 +12,9 @@ Observed on PoB2 0.28.1, patch 1.0. `UNREAD` in the tool's output marks a line P
 | Has no Squire: no gear, skills or damage | A support Knight's number is only the Knight. Use `squire.md` in `poe2-meta` |
 | Lets cold damage build Heavy Stun | The game's text says it cannot. Ignore that part |
 | Uses Path of Exile 1 bosses for boss armour and its named boss skills | Rough only. Resistance, penetration and level are the useful parts of the preset |
+| Fixes Impale chance at 0 | Any Impale build reads far too low. Compare one hit of the extracting skill instead, and say the total is unknown |
+| Guesses how often energy triggers fire (Cast on Elemental Ailment and its family) | Judge one hit: `links --hit`, or `METRIC` in a plan. Chasing the damage-per-second number buys ailment passives for a rate PoB made up |
+| Assumes 10 seconds since the last crit for Inexorable Critical, which is its full bonus all the time | Set `SecondsSinceInevitableCrit` to the real gap between crits. A support that read +25% was worth +6% |
 | Miscounts Spirit reserved | Total Spirit is right. Read reservations in game (`poe2-gear-fit`) |
 | Reports single-target damage | A radius support reads 0%. Report the radius in metres next to it |
 | Reports one part of a multi-part skill (`MAIN.statSet`) | Measure every part that hits the target and add them when a change affects parts differently. An area support read +30.5% on a spear skill's explosion but +21% overall, because the thrown spear's own hit is not area damage |

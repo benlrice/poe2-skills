@@ -7,7 +7,8 @@ Claude skills for Path of Exile 2, patch 1.0. Ask about rules, damage, builds, c
 | `poe2-mechanics` | "Does exposure stack?" "How big a hit can I take?" "How do I get freeze immunity?" |
 | `poe2-meta` | "What makes this ascendancy work?" "What do people pair with this unique?" Knight and Squire builds |
 | `poe2-build-lab` | "Is this amulet better?" Runs Path of Building's own engine and searches its data |
-| `poe2-build-review` | "Look over my build and tell me what to improve" |
+| `poe2-build-review` | "Look over my build and tell me what to improve", "how does this poe.ninja build work?" |
+| `poe2-build-maker` | "Make me a Comet build from scratch", "write a guide for it" |
 | `poe2-crafting` | "What do I do next with this item?" |
 | `poe2-gear-fit` | "Can I wear this? I'm short on Spirit" |
 | `poe2-passives` | "I have a point to spend", "where is that node?" |
@@ -40,6 +41,7 @@ The other skills work without it, with less exact answers.
 - **Formulas** come from Path of Building's code. The main ones were recomputed by hand and matched its results on three unlike characters.
 - **Claims are labelled**: game text, guide, single source, sampled, or inferred.
 - **Not modelled**: a Knight's Squire, some conditional effects, and real boss armour. `blind-spots.md` lists the known gaps.
+- **New builds** are checked for legality: points, attributes, resistances, item levels and which modifiers can roll. Nobody has played them. [An example guide](skills/poe2-build-maker/examples/comet-stormweaver/guide.md) shows what to expect.
 - **Drop rates**: none are published for bosses. The skills say so instead of guessing.
 - **Ladder figures** are a poe.ninja snapshot from 30 December 2026.
 
@@ -47,6 +49,6 @@ Patches will date all of this. `patch-1.0.md` says what it was written against.
 
 ## Sources
 
-Path of Building Community (PoE2), poe.ninja, the PoE2 Wiki, official patch notes through summaries, and several crafting and boss guides, in our own words.
+Path of Building Community (PoE2), poe.ninja, the PoE2 Wiki, official patch notes through summaries, and several crafting and boss guides, in our own words. Crafting loops are credited to their video authors on the page that uses them.
 
 Unofficial. Not affiliated with or endorsed by Grinding Gear Games, Path of Building or poe.ninja.

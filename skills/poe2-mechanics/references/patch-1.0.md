@@ -12,7 +12,7 @@ Full release, December 2026, league Conquerors of Wraeclast. Use this to date a 
 | Ignite 4 s | 5 s at 20% per second | [data] |
 | Bleeding at 15% per second | 30% per second | [data] |
 | Rares and uniques lose freeze or pin once consumed | two uses on rares, three on uniques | [data] |
-| Crit damage on gloves | gone; gloves have crit *chance* | [data] |
+| Crit damage on gloves | gone from ordinary rolls; gloves have crit *chance*. An Essence of Hysteria still puts (25-29)% crit damage on them | [data] |
 | Crit chance common on the tree and jewels | mostly removed | [notes] |
 | Staff, wand and focus with high + levels | lower, and prefixes | [notes] |
 | Nodes for maximum charges | mostly removed | [notes] |

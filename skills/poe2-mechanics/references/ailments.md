@@ -51,7 +51,7 @@ Patch 1.0, from the game's keyword text and constants. "Threshold" is the target
 | Hinder | 30% slower movement | 4 s |
 | Blind | 20% less accuracy and evasion | 4 s |
 | Critical Weakness | +1% total crit chance against it, 10 stacks | 8 s |
-| Impale | stores 30% of physical; the next attack that cannot itself impale adds it, unscaled | 20 stacks |
+| Impale | stores 30% of physical; the next attack that cannot itself impale adds it, unscaled. Each such hit takes one, more with extra-extraction chance | 20 stacks |
 | Paralysis | 20% increased chaos damage taken | 5 s |
 
 One curse per target by default, one mark per enemy. Rares take 30% less effect from curses, exposure and slows, uniques 50% less. Slows multiply with each other and stop at 25% of base speed.

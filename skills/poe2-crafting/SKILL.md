@@ -29,7 +29,7 @@ Done when you can say which single modifier the next orb is for.
 
 ## 3. Choose the orb
 
-[currency.md](references/currency.md) lists what each orb, omen, essence and bone does and the rules that block it; read it before naming one. [patterns.md](references/patterns.md) has the orders that work, by starting point and by slot; read it when planning a craft.
+[currency.md](references/currency.md) lists what each orb, omen, essence and bone does and the rules that block it; read it before naming one. [patterns.md](references/patterns.md) has the orders that work, by starting point and by slot; read it when planning a craft. [desecration-loops.md](references/desecration-loops.md) replaces Omen of Light; read it when a reveal missed or an item needs repeated desecration.
 
 For the chosen orb, answer three questions in the reply:
 

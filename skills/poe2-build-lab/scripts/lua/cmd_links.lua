@@ -1,0 +1,27 @@
+-- What each piece is worth: damage of every skill, then the loss when one item, passive or gem is removed.
+local HIT = ARGS[3] == "hit"   -- judge one hit, for skills whose rate PoB cannot know
+local function dmg(o) if HIT then return o.AverageDamage or 0 end return o.CombinedDPS and o.CombinedDPS > 0 and o.CombinedDPS or o.TotalDPS or 0 end
+local keep = B.mainSocketGroup
+-- a bare skill from an item is usually the weapon's default attack: listed, but never chosen as the main skill
+local function real(i) local g = B.skillsTab.socketGroupList[i] return not g.source or #g.gemList > 1 end
+if not MAIN then
+	P("== SKILLS by PoB damage (combined, includes damage over time)") local r = {}
+	for i, g in ipairs(B.skillsTab.socketGroupList) do if g.enabled then for k = 1, math.max(1, #(g.displaySkillList or {})) do
+		B.mainSocketGroup = i g.mainActiveSkill = k Refresh() local e = B.calcsTab.mainEnv.player.mainSkill if e and dmg(Out()) > 0 then r[#r + 1] = { dmg(Out()), i, k, e.activeEffect.grantedEffect.name } end end g.mainActiveSkill = 1 end end
+	table.sort(r, function(a, b) return a[1] > b[1] end) for i = 1, math.min(12, #r) do P(string.format("%.0f", r[i][1]), "group " .. r[i][2], "skill " .. r[i][3], r[i][4]) end
+	local best for _, x in ipairs(r) do if real(x[2]) then best = x break end end best = best or r[1] local want = tonumber(ARGS[1]) B.mainSocketGroup = want or (best and best[2]) or keep if not want and best then B.skillsTab.socketGroupList[best[2]].mainActiveSkill = best[3] end
+end
+if tonumber(ARGS[2]) then B.skillsTab.socketGroupList[B.mainSocketGroup].mainActiveSkill = tonumber(ARGS[2]) end
+Settle() local calc, base = Calc() local e = B.calcsTab.mainEnv.player.mainSkill
+P("\n== LINKS for " .. e.activeEffect.grantedEffect.name .. ", group " .. B.mainSocketGroup .. string.format(": damage %.0f, effective health %.0f", dmg(base), base.TotalEHP or 0)) P("change when removed: damage, effective health")
+local rows = {}
+local function add(kind, name, o, bad) if o then rows[#rows + 1] = { (dmg(o) / math.max(1, dmg(base)) - 1) * 100, ((o.TotalEHP or 0) / math.max(1, base.TotalEHP or 1) - 1) * 100, kind, name, bad } end end
+for name, s in pairs(B.itemsTab.slots) do local it = Worn(name) local j = name:match("^Jewel (%d+)$")
+	if it and not (j and not B.spec.allocNodes[tonumber(j)]) then local ok, o = pcall(calc, { repSlotName = name }) add("item", name .. ": " .. it.name, ok and o) end end
+for _, n in pairs(B.spec.allocNodes) do if n.type == "Notable" or n.type == "Keystone" then local ok, o = pcall(calc, { removeNodes = { [n] = true } }) add(n.ascendancyName and "ascendancy" or n.type:lower(), n.dn, ok and o, Unread(n)) end end
+for i, g in ipairs(B.skillsTab.socketGroupList) do if g.enabled then for _, x in ipairs(g.gemList) do local support = x.gemData and x.gemData.grantedEffect and x.gemData.grantedEffect.support
+	if x.enabled and (i ~= B.mainSocketGroup or support) and (not support or i == B.mainSocketGroup) then x.enabled = false Settle() local o = B.calcsTab.mainOutput local now = B.calcsTab.mainEnv.player.mainSkill add(support and "support" or "skill", x.nameSpec, now and now.activeEffect.grantedEffect.name == e.activeEffect.grantedEffect.name and o) x.enabled = true end end end end
+Settle()
+table.sort(rows, function(a, b) return a[1] < b[1] end)
+local small = {} for _, r in ipairs(rows) do if math.abs(r[1]) >= 0.5 or math.abs(r[2]) >= 1 then P(string.format("%+.1f%%\t%+.1f%%", r[1], r[2]), r[3], r[4], r[5] and "partly UNREAD" or "") else small[#small + 1] = r[4] .. (r[5] and "*" or "") end end
+P("\nno measurable effect in this scenario (* = PoB cannot read it): " .. table.concat(small, ", "))

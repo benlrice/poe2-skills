@@ -45,7 +45,7 @@ The desecrated slot is the only one you can retry without risking the rest:
 
 1. Bone with a side omen, and a lord's omen if its pool has what you want.
 2. Abyssal Echoes on, then reveal.
-3. Missed? Light + Annulment removes only that modifier. Repeat while bones and omens last.
+3. Missed? Clear it and go again. Light + Annulment is the plain way; [desecration-loops.md](desecration-loops.md) has three that usually cost far less. Pick the loop *before* fracturing or crafting anything, since each needs a different item.
 
 Do it last, with one slot open, or the bone removes something.
 
@@ -59,7 +59,7 @@ Do it last, with one slot open, or the bone removes something.
 
 - **Weapon**: base type and damage prefixes decide everything; crit, speed and levels are suffixes. Compare finished weapons in the lab, not by damage per second alone, since added damage and speed scale skills differently.
 - **Caster weapon**: + levels are now prefixes and compete with spell damage.
-- **Body, helmet, gloves, boots**: life or energy shield, one defence line, resistances. Movement speed on boots is not optional. Gloves can roll crit chance but not crit damage in 1.0.
+- **Body, helmet, gloves, boots**: life or energy shield, one defence line, resistances. Movement speed on boots is not optional. Gloves roll crit chance; crit damage reaches them only through an Essence of Hysteria (item level 45, a suffix).
 - **Amulet**: + levels, Spirit and attributes. List what the old one supplies before replacing it.
 - **Rings**: resistances and flat damage; with a third ring slot or stronger rings, worth much more.
 - **Belt**: life, resistances, charm slots.

@@ -93,7 +93,7 @@ Around 200 lines on uniques do. List them with `lookup "Grants Skill" --kind uni
 
 ## Supports
 
-- One copy of a support per character, unless its text allows more.
+- The same support can sit in several skills at once; ladder characters run one support in three or four groups. Lineage supports are the limited ones.
 - "More damage" supports often charge it back in speed, area or cost. Compare them as a whole in the lab.
 - A support must match the skill's tags; a mismatch shows greyed out.
 - Supports count by *colour* for some passives and keystones, so a swap can silently switch off a defence.
