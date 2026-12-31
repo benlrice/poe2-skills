@@ -1,0 +1,10 @@
+# Path of Building is not a package, so Dependabot cannot track it: .github/workflows/pob.yml does.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]

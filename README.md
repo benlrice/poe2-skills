@@ -1,5 +1,7 @@
 # PoE2 skills
 
+[![Path of Building check](https://github.com/benlrice/poe2-skills/actions/workflows/pob.yml/badge.svg)](https://github.com/benlrice/poe2-skills/actions/workflows/pob.yml)
+
 Claude skills for Path of Exile 2, patch 1.0. Ask about rules, damage, builds, crafting or drops, and get answers from game text and real calculations instead of memory.
 
 | Skill | Ask it |
@@ -28,11 +30,13 @@ In Claude Code:
 
 Or copy the folders inside `skills/` to `.claude/skills/` in your user folder.
 
-`poe2-build-lab` needs Windows, Python 3.9 or newer, and [Path of Building for PoE2](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2) installed. Nothing from Path of Building is included here: setup copies your own install to a work folder and leaves the original alone.
+`poe2-build-lab` needs Windows and Python 3.9 or newer. Nothing from [Path of Building for PoE2](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2) is included here. Setup makes a work copy: from your own install if you have one, otherwise about 80 MB from its GitHub. Your install is left alone.
 
 ```
 python skills/poe2-build-lab/scripts/pob.py setup
 ```
+
+Run it again any time. It checks every file against Path of Building's live version and downloads only what changed.
 
 The other skills work without it, with less exact answers.
 
@@ -44,6 +48,8 @@ The other skills work without it, with less exact answers.
 - **New builds** are checked for legality: points, attributes, resistances, item levels and which modifiers can roll. Nobody has played them. [An example guide](skills/poe2-build-maker/examples/comet-stormweaver/guide.md) shows what to expect.
 - **Drop rates**: none are published for bosses. The skills say so instead of guessing.
 - **Ladder figures** are a poe.ninja snapshot from 30 December 2026.
+
+A daily check runs the tools against the newest Path of Building and opens an issue when a number, a rule or a known gap changes.
 
 Patches will date all of this. `patch-1.0.md` says what it was written against.
 

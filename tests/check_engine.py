@@ -1,0 +1,85 @@
+"""Does this skillset still agree with the current Path of Building 2?
+
+  python tests/check_engine.py            compare with baseline.json (needs `pob.py setup` first)
+  python tests/check_engine.py --update   accept the current numbers after reviewing them
+
+Writes report.md next to where it is run. Exit code 1 means something needs a look.
+"""
+import json, os, re, subprocess, sys, tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+POB = os.path.join(ROOT, "skills", "poe2-build-lab", "scripts", "pob.py")
+PLAN = os.path.join(ROOT, "skills", "poe2-build-maker", "examples", "comet-stormweaver", "plan.lua")
+BASE = os.path.join(HERE, "baseline.json")
+ENGINE = os.path.join(os.environ.get("POE2_LAB_DIR") or os.path.join(os.environ["LOCALAPPDATA"], "poe2-build-lab"), "pob")
+TOLERANCE = 0.02
+
+# Facts the notes rely on. (what it is, where it is written down, command, text the output must hold)
+FACTS = [
+    ("Top cast speed on a ring needs item level 60", "guide.md", ["mods", "increased cast speed", "--slot", "ring"], r"(?m)^60\tSuffix\t\(19-20\)% increased Cast Speed"),
+    ("Exposure lowers resistances by 30%", "interactions.md", ["lookup", "Exposure", "--kind", "keyword", "--full"], r"30%"),
+    ("Energy is not gained from triggered skills", "comet guide", ["lookup", "Energy", "--kind", "keyword", "--full"], r"Energy cannot be gained from direct effects of Triggered Skills"),
+    ("Cast on Elemental Ailment reserves 100 Spirit", "comet guide", ["lookup", "Cast on Elemental Ailment", "--kind", "gem", "--full"], r"spiritReservationFlat 100"),
+    ("Dream Fragments stops chill and freeze", "immunities.md", ["lookup", "Dream Fragments", "--kind", "unique", "--full"], r"cannot be Chilled or Frozen"),
+]
+# Path of Building gaps blind-spots.md warns about. If one disappears, the warning is out of date.
+GAPS = [("Impale chance is fixed at 0", os.path.join("Modules", "CalcOffence.lua"), r"output\.ImpaleChance\s*=\s*0\b")]
+
+problems, notes, now = [], [], {}
+
+
+def pob(*args):
+    r = subprocess.run([sys.executable, POB, *args], capture_output=True, text=True, encoding="utf8", errors="replace", timeout=600)
+    if r.returncode:
+        problems.append(f"`pob.py {' '.join(os.path.basename(x) for x in args)}` failed: {(r.stderr or r.stdout).strip()[-600:]}")
+    return r.stdout
+
+
+def numbers(line):
+    return {k: float(v) for k, v in re.findall(r"\b(dps|ehp|life|mana) (\d+)", line)}
+
+
+version = re.search(r'<Version[^>]*number="([^"]+)"', open(os.path.join(ENGINE, "manifest.xml"), encoding="utf8").read()).group(1)
+with tempfile.TemporaryDirectory() as tmp:
+    for level in ("45", "65", "90"):
+        xml = os.path.join(tmp, level + ".xml")
+        out = pob("new", PLAN, "-o", xml, "--level", level)
+        if not re.search(r"(?m)^LEGAL\t", out):
+            problems.append(f"The level {level} Comet example is no longer legal: " + "; ".join(re.findall(r"(?m)^PROBLEM\t(.*)$", out)))
+        if not os.path.exists(xml):
+            continue
+        now["comet " + level] = numbers(pob("summary", "-b", xml))
+        code, back = os.path.join(tmp, "code.txt"), os.path.join(tmp, "back.xml")
+        pob("export", "-b", xml, "-o", code)
+        pob("fetch", "--code", code, "-o", back)
+        if numbers(pob("summary", "-b", back)) != now["comet " + level]:
+            problems.append(f"The level {level} export code does not load back to the same build")
+    last = os.path.join(tmp, "90.xml")
+    if os.path.exists(last):
+        for cmd in (["read"], ["links", "--group", "1", "--skill", "2", "--hit"], ["nodes", "--points", "2"], ["refunds"], ["hits"]):
+            if not pob(cmd[0], "-b", last, *cmd[1:]).strip():
+                problems.append(f"`pob.py {cmd[0]}` printed nothing")
+if "19955" not in pob("find", "Endless Blizzard"):
+    problems.append("Endless Blizzard moved or was renamed: check the passive names in the notes")
+for what, where, cmd, want in FACTS:
+    if not re.search(want, pob(*cmd)):
+        problems.append(f"No longer found: {what} ({where})")
+for what, file, want in GAPS:
+    if not re.search(want, open(os.path.join(ENGINE, file), encoding="utf8").read()):
+        problems.append(f"Path of Building may have fixed this: {what}. Update blind-spots.md")
+
+if "--update" in sys.argv:
+    json.dump({"pob": version, "builds": now}, open(BASE, "w", encoding="utf8", newline="\n"), indent=2)
+base = json.load(open(BASE, encoding="utf8"))
+for build, was in base["builds"].items():
+    for k, v in was.items():
+        new = now.get(build, {}).get(k)
+        if new is None or abs(new - v) > TOLERANCE * max(1, abs(v)):
+            problems.append(f"{build}: {k} was {v:.0f}, now {'missing' if new is None else format(new, '.0f')}")
+
+text = f"Path of Building 2 **{version}** (baseline {base['pob']}): " + ("everything agrees.\n" if not problems else f"{len(problems)} thing(s) to look at.\n\n" + "\n".join("- " + p for p in problems)
+    + "\n\nReview each one, correct the notes it touches, then run `python tests/check_engine.py --update`.\n")
+open("report.md", "w", encoding="utf8", newline="\n").write(text)
+print(text)
+sys.exit(1 if problems else 0)

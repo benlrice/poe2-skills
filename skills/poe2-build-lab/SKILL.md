@@ -9,7 +9,7 @@ Every PoE2 number you give is a **measurement**: this character, one named scena
 
 ## 1. Load the character
 
-- Run `pob.py setup` once per PoB update. It copies the user's own install; the original stays untouched.
+- Run `pob.py setup` at the start of a session. The first run copies the user's own install, if there is one; every run then compares each file with Path of Building's release branch and downloads what changed. PoB ships data fixes without a new version number, and only looks for them while it is open. The user's own copy stays untouched.
 - Get the build: from the player's saved profile (`poe2-profile`) if there is one, otherwise `pob.py fetch --url` with their poe.ninja character page, or `--code` with an export they paste into a file. Fetching sends the account and character name to poe.ninja, so use it when they gave you the link or both names for this.
 - **Minions and Squires**: check the summary includes what deals the damage. A Knight's Squire is missing entirely (`poe2-meta`).
 - poe.ninja exports lag the game. Ask what changed since, or read the user's screenshot, and put each change in a state file.

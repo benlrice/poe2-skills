@@ -1,0 +1,66 @@
+# Tests the skills against the Path of Building 2 that players get today.
+# PoB ships fixes to its master branch without always making a release or changing the version, so this
+# fetches the live files (pob.py setup compares hashes) instead of watching releases.
+name: Path of Building check
+on:
+  schedule:
+    - cron: "23 9 * * *"
+  push:
+    branches: [main]
+    paths: ["skills/**", "tests/**", ".github/workflows/pob.yml"]
+  pull_request:
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: pob-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  check:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Fetch the current engine
+        run: python skills/poe2-build-lab/scripts/pob.py setup
+      - name: Compare with the baseline
+        run: python tests/check_engine.py
+      - name: Show the report
+        if: always()
+        shell: bash
+        run: if [ -f report.md ]; then cat report.md >> "$GITHUB_STEP_SUMMARY"; fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: report
+          path: report.md
+          if-no-files-found: ignore
+  # Kept apart so the job that runs Path of Building's code holds no write access.
+  issue:
+    needs: check
+    if: failure() && github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        continue-on-error: true
+        with:
+          name: report
+      - name: Open one issue, unless one is already open
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title="Path of Building changed: skills need a look"
+          [ -f report.md ] || echo "The check failed before it could write a report." > report.md
+          printf '\n[Run log](%s)\n' "$RUN" >> report.md
+          open=$(gh issue list --state open --json title --jq "[.[] | select(.title == \"$title\")] | length")
+          if [ "$open" = "0" ]; then gh issue create --title "$title" --body-file report.md; fi

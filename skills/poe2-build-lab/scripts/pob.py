@@ -34,52 +34,127 @@ OVERVIEWS = {"conquerorsofwraeclast": "conquerors-of-wraeclast"}
 INSTALLED = os.path.join(os.environ.get("APPDATA", ""), "Path of Building Community (PoE2)")
 
 
-def stamp(src):
-    """What the installed copy looks like, pending update included."""
-    out = [src]
-    for f in ("manifest.xml", os.path.join("Update", "opFile.txt")):
-        p = os.path.join(src, f)
-        out.append(f"{f} {os.path.getsize(p)} {int(os.path.getmtime(p))}" if os.path.exists(p) else f"{f} -")
-    return "\n".join(out)
+REMOTE = "https://raw.githubusercontent.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/{branch}/"
+PICTURES = (".png", ".jpg", ".tga", ".tgf", ".dds", ".zst", ".webp", ".exe")  # never needed without a window
+
+
+def manifest(text):
+    """{path: (sha1, part)} and the version, from PoB's own update manifest."""
+    import xml.etree.ElementTree as ET
+    root = ET.fromstring(text)
+    files = {f.get("name").replace("{space}", " "): (f.get("sha1"), f.get("part")) for f in root.iter("File") if f.get("platform") in (None, "win32")}
+    return root.find("Version").get("number"), files
+
+
+def intact(path, sha1):
+    """PoB accepts a file with either line ending; so do we."""
+    import hashlib
+    if not os.path.exists(path):
+        return False
+    data = open(path, "rb").read()
+    return sha1 in (hashlib.sha1(data).hexdigest(), hashlib.sha1(data.replace(b"\n", b"\r\n")).hexdigest())
+
+
+def download(url):
+    for left in (2, 1, 0):
+        try:
+            return urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "poe2-build-lab"}), timeout=60).read()
+        except OSError:
+            if not left:
+                raise
+
+
+def from_install(src, new):
+    """The player's own copy, with any update PoB downloaded but has not applied yet."""
+    shutil.copytree(src, new, dirs_exist_ok=True, ignore=shutil.ignore_patterns("Update", "Builds", "Settings.xml", "poe_api_response.json", "*.exe"))
+    base = src.replace("\\", "/") + "/"
+    for ops in ("opFile.txt", "opFileRuntime.txt"):
+        path = os.path.join(src, "Update", ops)
+        for line in open(path, encoding="utf8") if os.path.exists(path) else ():
+            m = re.match(r'(move|delete) "([^"]+)"(?: "([^"]+)")?$', line.strip())
+            target = m and (m.group(3) if m.group(1) == "move" else m.group(2)).replace("{space}", " ")
+            if not m or not target.startswith(base) or target.endswith(".exe"):
+                continue
+            out = os.path.normpath(os.path.join(new, target[len(base):]))
+            if not out.startswith(new + os.sep):
+                continue
+            if m.group(1) == "delete":
+                if os.path.exists(out): os.remove(out)
+            elif os.path.exists(m.group(2)):
+                os.makedirs(os.path.dirname(out), exist_ok=True)
+                shutil.copyfile(m.group(2), out)
 
 
 def setup(a):
-    src = os.path.abspath(a.pob)
-    if not os.path.exists(os.path.join(src, "Launch.lua")):
-        sys.exit(f"No PoB2 install at {src}. Pass --pob FOLDER (the one holding Launch.lua).")
-    if os.path.exists(ENGINE):
-        if not os.path.exists(os.path.join(ENGINE, "Launch.lua")):
-            sys.exit(f"{ENGINE} exists but is not a PoB copy; move it or set POE2_LAB_DIR.")
-        mark = os.path.join(ENGINE, "lab-stamp.txt")
-        if not a.force and os.path.exists(mark) and open(mark, encoding="utf8").read() == stamp(src):
-            print(f"Engine already matches the installed PoB2: {ENGINE}")
-            return
-    # build beside the live copy, then swap, so commands running meanwhile keep a whole engine
-    new = tempfile.mkdtemp(prefix="pob-new-", dir=os.makedirs(WORK, exist_ok=True) or WORK)
-    shutil.copytree(src, new, dirs_exist_ok=True, ignore=shutil.ignore_patterns("Update", "Builds", "Settings.xml", "poe_api_response.json", "*.exe"))
-    n, ops, base = 0, os.path.join(src, "Update", "opFile.txt"), src.replace("\\", "/")
-    if os.path.exists(ops):  # an update PoB downloaded but has not applied yet
-        for line in open(ops, encoding="utf8"):
-            m = re.match(r'move "([^"]+)" "([^"]+)"$', line.strip())
-            if m and m.group(2).startswith(base + "/") and os.path.exists(m.group(1)):
-                out = os.path.normpath(os.path.join(new, m.group(2)[len(base) + 1:]))
-                if out.startswith(new + os.sep) and not out.endswith(".exe"):
-                    os.makedirs(os.path.dirname(out), exist_ok=True)
-                    shutil.copyfile(m.group(1), out)
-                    n += 1
-    with open(os.path.join(new, "lab-stamp.txt"), "w", encoding="utf8", newline="\n") as f:
-        f.write(stamp(src))
-    old = new + "-old"
+    """Bring the engine up to date the way PoB does: compare every file's hash with the manifest on its release branch."""
+    from concurrent.futures import ThreadPoolExecutor
+    os.makedirs(WORK, exist_ok=True)
+    src, have = os.path.abspath(a.pob), os.path.exists(ENGINE) and not a.force
+    if os.path.exists(ENGINE) and not os.path.exists(os.path.join(ENGINE, "Launch.lua")):
+        sys.exit(f"{ENGINE} exists but is not a PoB copy; move it or set POE2_LAB_DIR.")
+    installed = os.path.exists(os.path.join(src, "Launch.lua"))
+    if a.offline and not have and not installed:
+        sys.exit(f"No PoB2 install at {src}. Pass --pob FOLDER (the one holding Launch.lua), or drop --offline.")
+    if a.offline and have:
+        return print(f"Engine kept as it is: {ENGINE}")
+    text = None
+    if not a.offline:
+        try:
+            text = download(REMOTE.format(branch=a.branch) + "manifest.xml")
+        except OSError as e:
+            if have:
+                return print(f"Could not reach GitHub ({e}). Keeping the engine as it is, possibly out of date.")
+            if not installed:
+                sys.exit(f"Could not reach GitHub ({e}) and there is no PoB2 install to copy.")
+            print(f"Could not reach GitHub ({e}). Using the installed copy as it is.")
+    # work beside the live copy, then swap, so commands running meanwhile keep a whole engine
+    new = tempfile.mkdtemp(prefix="pob-new-", dir=WORK)
     try:
+        start = ENGINE if have else None
+        if not have and installed:
+            from_install(src, new)
+            start = new
+        n = 0
+        if text:
+            version, files = manifest(text)
+            files = {f: v for f, v in files.items() if not f.lower().endswith(PICTURES)}
+            stale = [f for f, (h, _) in files.items() if not (start and intact(os.path.join(start, f), h))]
+            old = manifest(open(os.path.join(start, "manifest.xml"), encoding="utf8").read())[1] if start else {}
+            gone = [f for f in old if f not in files and not f.lower().endswith(PICTURES)]
+            if have and not stale and not gone:
+                print(f"Engine is current: PoB2 {version}")
+                return
+            if have:
+                shutil.copytree(ENGINE, new, dirs_exist_ok=True)
+            folder = {"runtime": "runtime/", "program": "src/", "tree": "src/"}
+
+            def get(f):
+                h, part = files[f]
+                out = os.path.normpath(os.path.join(new, f))
+                if not out.startswith(new + os.sep):
+                    raise OSError(f"unexpected path {f}")
+                os.makedirs(os.path.dirname(out), exist_ok=True)
+                open(out, "wb").write(download(REMOTE.format(branch=a.branch) + folder.get(part, "") + urllib.parse.quote(f)))
+                if not intact(out, h):
+                    raise OSError(f"{f} does not match its hash; PoB may be publishing an update right now")
+            with ThreadPoolExecutor(16) as pool:
+                list(pool.map(get, stale))
+            for f in gone:
+                p = os.path.normpath(os.path.join(new, f))
+                if p.startswith(new + os.sep) and os.path.exists(p): os.remove(p)
+            open(os.path.join(new, "manifest.xml"), "wb").write(text)
+            n = len(stale) + len(gone)
+        old = new + "-old"
         if os.path.exists(ENGINE):
             os.rename(ENGINE, old)
         os.rename(new, ENGINE)
-    except OSError:
+        shutil.rmtree(old, ignore_errors=True)
+    except OSError as e:
+        sys.exit(f"The engine was not changed: {e}. Run setup again in a moment.")
+    finally:
         shutil.rmtree(new, ignore_errors=True)
-        sys.exit("The engine is in use by another pob.py command. Run setup again when it finishes.")
-    shutil.rmtree(old, ignore_errors=True)
-    v = re.search(r'<Version[^>]*number="([^"]+)"', open(os.path.join(ENGINE, "manifest.xml"), encoding="utf8").read())
-    print(f"Engine ready: PoB2 {v.group(1) if v else '?'} at {ENGINE} ({n} pending update files applied)")
+    v = manifest(open(os.path.join(ENGINE, "manifest.xml"), encoding="utf8").read())[0]
+    print(f"Engine ready: PoB2 {v} at {ENGINE} ({n} files updated from GitHub)")
 
 
 def fetch(a):
@@ -212,7 +287,7 @@ def main():
         return child(*sys.argv[2:])
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     s = p.add_subparsers(dest="cmd", required=True)
-    c = s.add_parser("setup"); c.add_argument("--pob", default=INSTALLED); c.add_argument("--force", action="store_true", help="rebuild even if current")
+    c = s.add_parser("setup"); c.add_argument("--pob", default=INSTALLED); c.add_argument("--force", action="store_true", help="start again from the installed copy"); c.add_argument("--offline", action="store_true", help="use only the installed copy"); c.add_argument("--branch", default="master", help="PoB's release branch")
     c = s.add_parser("fetch")
     for x in ("--url", "--account", "--name", "--overview", "--code"): c.add_argument(x)
     c.add_argument("-o", "--out", default="build.xml")

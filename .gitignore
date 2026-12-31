@@ -3,3 +3,4 @@ __pycache__/
 # a player's own files never belong here
 build.xml
 profile/
+/report.md
