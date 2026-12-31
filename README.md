@@ -52,3 +52,5 @@ Patches will date all of this. `patch-1.0.md` says what it was written against.
 Path of Building Community (PoE2), poe.ninja, the PoE2 Wiki, official patch notes through summaries, and several crafting and boss guides, in our own words. Crafting loops are credited to their video authors on the page that uses them.
 
 Unofficial. Not affiliated with or endorsed by Grinding Gear Games, Path of Building or poe.ninja.
+
+Licensed under [MIT](LICENSE). Path of Exile's own names and text belong to Grinding Gear Games.
