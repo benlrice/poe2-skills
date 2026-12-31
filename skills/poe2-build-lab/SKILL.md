@@ -9,14 +9,14 @@ compatibility: "Python 3.9+ and internet access for setup. On macOS and Linux, a
 
 Every PoE2 number you give is a **measurement**: this character, one named scenario, one change against a baseline. `scripts/pob.py` takes them. Run it with `--help` for the commands.
 
-Commands run on the player's own computer. If a sandbox stops one, ask them to allow it: `setup` downloads from `raw.githubusercontent.com`, `fetch` reads `poe.ninja`, and the engine lives in `%LOCALAPPDATA%\poe2-build-lab`, or `~/.local/share/poe2-build-lab` off Windows. Set `POE2_LAB_DIR` to keep it in a folder you may already write to.
+Commands run on the player's own computer. If a sandbox stops one, ask them to allow it: `setup` downloads from `raw.githubusercontent.com`, and the engine lives in `%LOCALAPPDATA%\poe2-build-lab`, or `~/.local/share/poe2-build-lab` off Windows. Set `POE2_LAB_DIR` to keep it in a folder you may already write to.
 
 On macOS and Linux, run `pob.py luajit` once after `setup`; it says what is missing. If the engine cannot run at all, `mods` still answers which affixes exist; for the rest, say the number is unmeasured and answer from the other skills.
 
 ## 1. Load the character
 
 - Run `pob.py setup` at the start of a session. The first run copies the user's own install, if there is one; every run then compares each file with Path of Building's release branch and downloads what changed. PoB ships data fixes without a new version number, and only looks for them while it is open. The user's own copy stays untouched.
-- Get the build: from the player's saved profile (`poe2-profile`) if there is one, otherwise `pob.py fetch --url` with their poe.ninja character page, or `--code` with an export they paste into a file. Fetching sends the account and character name to poe.ninja, so use it when they gave you the link or both names for this.
+- Get the build: from the player's saved profile (`poe2-profile`) if there is one, otherwise ask for an export code: the "Copy PoB code" button on their poe.ninja character page, or Export in Path of Building. Save it to a file and run `pob.py fetch --code`. The player presses the button, because poe.ninja closes its character and build addresses to tools.
 - **Minions and Squires**: check the summary includes what deals the damage. A Knight's Squire is missing entirely (`poe2-meta`).
 - poe.ninja exports lag the game. Ask what changed since, or read the user's screenshot, and put each change in a state file.
 
@@ -46,6 +46,7 @@ Done when each CONFIG line has a source on the character (a gem, item or passive
 | Which affixes exist, at what level, on what? | `mods TEXT --slot gloves` |
 | What exactly does this say? | `lookup NAME`, narrowed with `--kind` |
 | Will Trinity stay full? | `hits`, then `affinity` |
+| How much does boss armour matter here? | `armour`, for anything that hits with physical damage |
 | Several changes at once, gems, anoints | `run script.lua` |
 | A build that does not exist yet | `new plan.lua`, through `poe2-build-maker` |
 | Give the player something to import | `export` |

@@ -17,9 +17,9 @@ Done when the brief is one sentence.
 
 ## 2. See how it is really played
 
-Open the poe.ninja ladder for that skill with each likely ascendancy (`poe2-meta`), and note the share using each of these:
+Read the live ladder for that skill with each likely ascendancy (`poe2-meta`), and note the share using each of these:
 
-- **Delivery**: self-cast, triggered, totem, minion. Check this first. A legal, sensible self-cast Comet plan turned out to be a version almost nobody plays: 98% of its ladder peers trigger it.
+- **Delivery**: self-cast, triggered, totem, minion. Check this first. A legal, sensible self-cast Comet plan turned out to be a version almost nobody plays: nearly all its ladder peers trigger it.
 - keystones and ascendancy nodes, weapon type, linked supports, Spirit skills, uniques
 
 Take what the group does, never one player's character. Going against a pattern most of them share needs a reason you can state.

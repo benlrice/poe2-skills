@@ -14,26 +14,25 @@ Patch 1.0. The Squire comes from the Knight notable Esteemed Mentor.
 
 ## What Knights run
 
-22,610 characters, trade league, 30 December 2026.
+Common pieces in late December 2026; read the live page for current use.
 
-| Piece | Use | Link |
-|---|---|---|
-| Summon Squire | 98% | |
-| The Hallowed Monarch (you) | 87% | Grants Holyflame Link |
-| Holyflame Link | 87% | The linked Squire gains fire damage from **your maximum life** and takes about half the damage |
-| Gigantic Following, anointed | 65% | Gigantic: 20% more damage and 20% more life, for 25% reduced reservation efficiency |
-| The Fallen Formation (you) | 63% | Banners without planting them, and shares your armour and weapon damage with allies |
-| War, Defiance and Dread Banner | 93%, 66%, 62% | Different banners work together |
-| Bannerlord, Lead the Crusade | 82%, 84% | |
-| Astramentis | 49% | Attributes to pay for everything |
-| Sceptre and shield | 54% | Spirit for the banners |
+| Piece | Link |
+|---|---|
+| The Hallowed Monarch (you) | Grants Holyflame Link |
+| Holyflame Link | The linked Squire gains fire damage from **your maximum life** and takes about half the damage |
+| Gigantic Following, anointed | Gigantic: 20% more damage and 20% more life, for 25% reduced reservation efficiency |
+| The Fallen Formation (you) | Banners without planting them, and shares your armour and weapon damage with allies |
+| War, Defiance and Dread Banner | Different banners work together |
+| Bannerlord, Lead the Crusade | Banner passives |
+| Astramentis | Attributes to pay for everything |
+| Sceptre and shield | Spirit for the banners |
 
-On the Squire: Irongrasp 80%, Crown of Eyes 80%, Trampletoe 44%, The Master's Reach 37%, Pillar of the Caged God 17%, Wake of Destruction 12%, Brutus' Lead Sprinkler 12%.
+On the Squire: Irongrasp with Crown of Eyes most of all, then Trampletoe, The Master's Reach, Pillar of the Caged God, Wake of Destruction, Brutus' Lead Sprinkler.
 
-- **Irongrasp with Crown of Eyes** is one engine, which is why both sit at 80%. Irongrasp has 100 Strength and Iron Will (1% increased spell damage per 2 Strength); Crown of Eyes makes spell damage increases apply to attacks. So every 2 Strength on the Squire is 1% increased attack damage, and gems that need only Strength add 50 each.
+- **Irongrasp with Crown of Eyes** is one engine. Irongrasp has 100 Strength and Iron Will (1% increased spell damage per 2 Strength); Crown of Eyes makes spell damage increases apply to attacks. So every 2 Strength on the Squire is 1% increased attack damage, and gems that need only Strength add 50 each.
 - **Pillar of the Caged God** scales with all three attributes, and socketed gems give the Squire attributes.
 
-Two styles show up: **support Knight** (sceptre, banners, link; the Squire does the damage) and **duelling Knight** (dual swords, 19%; the Squire is a helper).
+Two styles show up: **support Knight** (sceptre, banners, link; the Squire does the damage) and **duelling Knight** (dual swords; the Squire is a helper).
 
 ## Working on one
 

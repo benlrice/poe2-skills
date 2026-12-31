@@ -8,17 +8,20 @@ license: MIT
 
 The ladder shows **what** people combine; game text shows **why**. Give both. Popularity alone also measures price, streamers and habit.
 
-## 1. Take the snapshot
+## 1. Read the ladder live
 
-[archetypes.md](references/archetypes.md) holds every ascendancy's most-used pieces with the reason they fit, from one dated snapshot. For a Knight or anything with a Squire, read [squire.md](references/squire.md) as well.
+Usage changes weekly, so take every percentage from the page, on the day:
 
-If the snapshot is over two weeks old, or the question is about something it lacks, read the live page in a browser:
+`https://poe.ninja/poe2/builds/<league>?class=<Ascendancy+Name>&skills=<Skill+Name>`
 
-- `https://poe.ninja/poe2/builds/<league>?class=<Ascendancy+Name>`. The usage lists are on the left: items, main skills, spirit skills, passives and keystones, all skills, anoints, weapon configuration, squire.
+Give the player the link and read the page once it is open in their browser, or ask for a screenshot of the lists on the left: items, main skills, spirit skills, passives and keystones, anoints, weapon configuration, squire. Keep to what the page shows. poe.ninja closes its build data to scripts, so its page is the only way in.
+
 - Leagues have separate pages. Solo self-found and hardcore ladders answer different questions from trade; use the one the player is in.
 - The page takes a few seconds to fill. An empty list means it has not loaded.
 
-Done when you have the sample size, league and date, and the usage of each piece in question.
+[archetypes.md](references/archetypes.md) explains the engine behind each ascendancy's common pieces, without figures. For a Knight or anything with a Squire, read [squire.md](references/squire.md) as well. If the live page is out of reach, answer from these and say that current popularity was not checked.
+
+Done when you have the sample size, league and date, and the usage of each piece in question, or have said it was not checked.
 
 ## 2. Explain the pairing
 

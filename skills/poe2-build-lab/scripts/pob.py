@@ -2,9 +2,7 @@
 
   pob.py setup                              fetch or update the engine, in a private work folder
   pob.py luajit                             macOS and Linux: build the LuaJIT the engine runs on
-  pob.py fetch --url https://poe.ninja/poe2/builds/LEAGUE/character/ACCOUNT/NAME -o build.xml
-  pob.py fetch --account A --name N --overview conquerors-of-wraeclast -o build.xml
-  pob.py fetch --code code.txt -o build.xml
+  pob.py fetch --code code.txt -o build.xml   open an export code (PoB, or poe.ninja's 'Copy PoB code' button)
   pob.py summary  -b build.xml [-s state.lua]
   pob.py read     -b build.xml               every item, passive and gem group with its text
   pob.py links    -b build.xml [-s state.lua] [--group N] [--skill K] [--hit]
@@ -15,6 +13,7 @@
   pob.py export   -b build.xml [-o code.txt] a code to paste into PoB's Import screen
   pob.py find TEXT -b build.xml [-s state.lua]
   pob.py item SLOT item.txt [more.txt ...] -b build.xml [-s state.lua]
+  pob.py armour   -b build.xml [-s state.lua]        damage against a range of enemy armour
   pob.py hits     -b build.xml [-s state.lua]        per-element hit ranges
   pob.py affinity Fire=118-193 Cold=69-196 Lightning=2-235   Trinity affinity those hits sustain
                                             (--gain: affinity per hit, from the gem at your level; 13 at 20)
@@ -31,9 +30,7 @@ import argparse, base64, os, re, shutil, subprocess, sys, tempfile, time, urllib
 HERE = os.path.dirname(os.path.abspath(__file__))
 WORK = os.environ.get("POE2_LAB_DIR") or os.path.join(os.environ.get("LOCALAPPDATA") or os.path.expanduser("~/.local/share"), "poe2-build-lab")
 ENGINE = os.path.join(WORK, "pob")
-# poe.ninja's address-bar league name -> the name its export endpoint wants
 LUAJIT = "b82d612fe6d4d9901e63cb9fb9d7ddd201b03180"  # the LuaJIT v2.1 commit `luajit` builds; on Windows PoB brings its own
-OVERVIEWS = {"conquerorsofwraeclast": "conquerors-of-wraeclast"}
 INSTALLED = os.path.join(os.environ.get("APPDATA", ""), "Path of Building Community (PoE2)")
 
 
@@ -164,25 +161,7 @@ def setup(a):
 
 
 def fetch(a):
-    if a.code:
-        code = open(a.code, encoding="utf8").read()
-    else:
-        if a.url:
-            m = re.search(r"/builds/([^/]+)/character/([^/]+)/([^/?#]+)", a.url)
-            if not m:
-                sys.exit("--url must be a poe.ninja character page: .../builds/LEAGUE/character/ACCOUNT/NAME")
-            a.account, a.name = urllib.parse.unquote(m.group(2)), urllib.parse.unquote(m.group(3))
-            a.overview = a.overview or OVERVIEWS.get(m.group(1), m.group(1))
-        if not (a.account and a.name and a.overview):
-            sys.exit("Give --code FILE, --url, or all of --account --name --overview.")
-        q = urllib.parse.urlencode({"account": a.account, "name": a.name, "overview": a.overview})
-        r = urllib.request.Request("https://poe.ninja/poe2/pob/raw/overview/code?" + q, headers={"User-Agent": "poe2-build-lab"})
-        try:
-            code = urllib.request.urlopen(r, timeout=40).read().decode()
-        except urllib.error.HTTPError as e:
-            sys.exit(f"poe.ninja answered {e.code} for overview '{a.overview}'. The overview is the hyphenated name in the "
-                     "page's own 'Open in PoB' link (conquerors-of-wraeclast), not the one in the address bar. Pass it with --overview, "
-                     "or use the page's 'Copy PoB code' button and --code FILE.")
+    code = open(a.code, encoding="utf8").read()
     code = code.strip()
     xml = zlib.decompress(base64.urlsafe_b64decode(code + "=" * (-len(code) % 4))).decode("utf8")
     open(a.out, "w", encoding="utf8", newline="\n").write(xml)
@@ -345,7 +324,7 @@ def main():
     c = s.add_parser("setup"); c.add_argument("--pob", default=INSTALLED); c.add_argument("--force", action="store_true", help="start again from the installed copy"); c.add_argument("--offline", action="store_true", help="use only the installed copy"); c.add_argument("--branch", default="master", help="PoB's release branch")
     c = s.add_parser("luajit"); c.add_argument("--force", action="store_true")
     c = s.add_parser("fetch")
-    for x in ("--url", "--account", "--name", "--overview", "--code"): c.add_argument(x)
+    c.add_argument("--code", required=True, help="a file holding the export code")
     c.add_argument("-o", "--out", default="build.xml")
     c = s.add_parser("mods"); c.add_argument("text"); c.add_argument("--slot"); c.add_argument("--file", default="ModItem.lua"); c.add_argument("--limit", type=int, default=60)
     def b(name):
@@ -353,7 +332,7 @@ def main():
     c = s.add_parser("lookup"); c.add_argument("text"); c.add_argument("--full", action="store_true"); c.add_argument("--limit", type=int, default=15)
     c.add_argument("--kind", default="any", choices="any gem support unique base rune essence emotion affinity charm passive keyword area quest".split())
     c = s.add_parser("affinity"); c.add_argument("ranges", nargs="+"); c.add_argument("--gain", type=float, default=14)
-    b("summary"); b("refunds"); b("hits"); b("read")
+    b("summary"); b("refunds"); b("hits"); b("read"); b("armour")
     c = b("links"); c.add_argument("--group", default=""); c.add_argument("--skill", default=""); c.add_argument("--hit", action="store_true")
     c = b("nodes"); c.add_argument("--points", type=int, default=3); c.add_argument("--top", type=int, default=12)
     c = s.add_parser("find"); c.add_argument("-b", "--build", default=os.path.join(HERE, "lua", "blank.xml")); c.add_argument("-s", "--state"); c.add_argument("text")

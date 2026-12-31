@@ -32,4 +32,4 @@ Done when someone reading only the folder could give the right next step.
 
 ## Private
 
-Profiles hold account names, gear and plans. Keep them out of this repository, shared files and web requests; the one exception is a poe.ninja fetch the player asked for.
+Profiles hold account names, gear and plans. Keep them out of this repository, shared files and web requests.

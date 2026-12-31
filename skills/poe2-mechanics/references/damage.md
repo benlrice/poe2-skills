@@ -38,7 +38,7 @@ Order of a hit · Conversion · Increased and more · Crit · Accuracy · Enemy 
 - An attack crit makes a second accuracy check. If it fails the hit still lands, without the crit.
 - **Lucky** chance: `1 − (1 − c)²`. **Inevitable** crits: reroll until a crit lands, each reroll costing 50% of the bonus (additive), so high base chance still matters.
 - **Critical Weakness**: +1% *total* chance per stack, up to 10. **Resolute Technique**: accuracy doubled, no crits.
-- In 1.0 most crit chance left the tree. 89% of ladder characters are listed as non-crit.
+- In 1.0 most crit chance left the tree.
 
 ## Accuracy
 

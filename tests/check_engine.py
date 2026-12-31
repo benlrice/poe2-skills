@@ -25,7 +25,9 @@ FACTS = [
     ("Dream Fragments stops chill and freeze", "immunities.md", ["lookup", "Dream Fragments", "--kind", "unique", "--full"], r"cannot be Chilled or Frozen"),
 ]
 # Path of Building gaps blind-spots.md warns about. If one disappears, the warning is out of date.
-GAPS = [("Impale chance is fixed at 0", os.path.join("Modules", "CalcOffence.lua"), r"output\.ImpaleChance\s*=\s*0\b")]
+GAPS = [("Impale chance is fixed at 0", os.path.join("Modules", "CalcOffence.lua"), r"output\.ImpaleChance\s*=\s*0\b"),
+        ("the Squire is not calculated", os.path.join("Data", "SkillStatMap.lua"), r"(?s)\A(?!.*tankiness)"),
+        ("boss armour comes from Path of Exile 1", os.path.join("Data", "Bosses.lua"), r"Venarius")]
 
 problems, notes, now = [], [], {}
 
@@ -87,7 +89,7 @@ with tempfile.TemporaryDirectory() as tmp, ThreadPoolExecutor(4) as pool:   # ea
     [j.result() for j in jobs]
     last = os.path.join(tmp, "90.xml")
     if os.path.exists(last):
-        cmds = (["links", "--group", "1", "--skill", "2", "--hit"], ["nodes", "--points", "2"], ["read"], ["refunds"], ["hits"])
+        cmds = (["links", "--group", "1", "--skill", "2", "--hit"], ["nodes", "--points", "2"], ["read"], ["refunds"], ["hits"], ["armour"])
         [j.result() for j in [pool.submit(command, last, *c) for c in cmds]]
 for what, file, want in GAPS:
     if not re.search(want, open(os.path.join(ENGINE, file), encoding="utf8").read()):

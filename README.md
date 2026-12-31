@@ -48,8 +48,8 @@ Install all ten together, because they call on each other. Pick one method per a
 | Look up which affixes exist (`mods`), open or export a build code | Python 3.9+ on any system, and internet for the first setup |
 | Measure items, gems and passives, search game text (`lookup`), create or check builds | The same, 64-bit. On macOS and Linux also [LuaJIT](https://luajit.org), see below |
 | Draw rings on a passive tree screenshot | Windows PowerShell (part of Windows) |
-| Read a poe.ninja character | Internet |
-| See the current ladder | An agent that can open web pages |
+| Open a character from poe.ninja | Its "Copy PoB code" button, pasted to your agent |
+| See what the ladder plays now | The poe.ninja page open in a browser your agent can read, or a screenshot |
 | Read your screenshots | An agent that accepts images |
 
 There are no Python packages to install, and Path of Building does not have to be installed.
@@ -68,7 +68,7 @@ Run it again any time. It checks every file against Path of Building's live vers
 python3 skills/poe2-build-lab/scripts/pob.py luajit
 ```
 
-**Agents that sandbox commands** may ask you to allow downloads from `raw.githubusercontent.com` (and `codeload.github.com` to build LuaJIT), reading `poe.ninja`, and writing to `%LOCALAPPDATA%\poe2-build-lab` (`~/.local/share/poe2-build-lab` elsewhere). Set `POE2_LAB_DIR` to use another folder.
+**Agents that sandbox commands** may ask you to allow downloads from `raw.githubusercontent.com` (and `codeload.github.com` to build LuaJIT) and writing to `%LOCALAPPDATA%\poe2-build-lab` (`~/.local/share/poe2-build-lab` elsewhere). Set `POE2_LAB_DIR` to use another folder.
 
 **Tested so far**: triggering and full answers in Claude Code. The calculations give the same results on Windows, Linux and macOS. For the other agents, the install and file format are tested, but not a conversation. Reports are welcome in [issues](https://github.com/benlrice/poe2-skills/issues).
 
@@ -79,7 +79,7 @@ python3 skills/poe2-build-lab/scripts/pob.py luajit
 - **Not modelled**: a Knight's Squire, some conditional effects, and real boss armour. `blind-spots.md` lists the known gaps.
 - **New builds** are checked for legality: points, attributes, resistances, item levels and which modifiers can roll. Nobody has played them. [An example guide](skills/poe2-build-maker/examples/comet-stormweaver/guide.md) shows what to expect.
 - **Drop rates**: none are published for bosses. The skills say so instead of guessing.
-- **Ladder figures** are a poe.ninja snapshot from 30 December 2026.
+- **Ladder figures** are read live from the poe.ninja page you open. None are stored, and nothing here calls poe.ninja: its [rules](https://poe.ninja/docs/api) close build and character data to other tools.
 
 A daily check runs the tools against the newest Path of Building and opens an issue when a number, a rule or a known gap changes.
 
