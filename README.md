@@ -104,7 +104,7 @@ Path of Building **has not reviewed or merged that code**. We read its changes i
 
 A daily check runs the tools against the newest Path of Building and opens an issue when a number, a rule or a known gap changes.
 
-Versions follow [semver](https://semver.org), and each [release](https://github.com/benlrice/poe2-skills/releases) is published only after the checks pass on Windows, Linux and macOS. [CHANGELOG.md](CHANGELOG.md) lists what changed.
+Each [release](https://github.com/benlrice/poe2-skills/releases) is named for the Path of Exile 2 patch it was written for, plus the commit: `1.0.1-c15522b` is for patch 1.0.1 and its hotfixes. It is published only after the checks pass on Windows, Linux and macOS. [CHANGELOG.md](CHANGELOG.md) lists what changed.
 
 Patches will date all of this. `patch-1.0.md` says what it was written against.
 

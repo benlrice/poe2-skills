@@ -1,8 +1,8 @@
 # Changelog
 
-Versions follow [semver](https://semver.org). GitHub releases start at 1.6.0.
+Releases are named for the Path of Exile 2 patch they were written for, plus the commit, such as `1.0.1-c15522b`. Hotfixes do not change the patch. Sections up to 1.6.0 used the skills' own numbers.
 
-## 1.7.0
+## Unreleased
 
 Knowledge checked against the game data and the calculator, starting from Ruetoo's videos:
 
@@ -10,6 +10,7 @@ Knowledge checked against the game data and the calculator, starting from Ruetoo
 - **Placed or worn banners**: The Fallen Formation halves banners, Subjugation and Refraction need a banner you place, and Inspiring Leader counts per banner.
 - **Squire**: which lines work on your gear and which on his, plus minion crit rings.
 - **Expedition**: how to survive a heavily stacked one.
+- **Releases are named for the game patch**, not for the skills' own version.
 - Known gaps added: Path of Building still caps Subjugation at 80% exposure instead of 50%, and needs its banner option on for The Fallen Formation.
 
 ## 1.6.0

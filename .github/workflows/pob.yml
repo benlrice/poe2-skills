@@ -102,11 +102,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           version=$(jq -r .version .claude-plugin/plugin.json)
-          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "$version is not semver"; exit 1; }
-          if gh release view "v$version" > /dev/null 2>&1; then echo "v$version is already out"; exit 0; fi
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+-[0-9a-f]{7}$ ]] || { echo "$version is not a game patch and a commit"; exit 1; }
+          if gh release view "$version" > /dev/null 2>&1; then echo "$version is already out"; exit 0; fi
           awk -v h="## $version" '$0 == h {on = 1; next} /^## / {on = 0} on' CHANGELOG.md > notes.md
           grep -q '[^[:space:]]' notes.md
-          gh release create "v$version" --target "$GITHUB_SHA" --title "v$version" --notes-file notes.md
+          # --latest, because GitHub would otherwise rank the old v1.6.0 above 1.0.1
+          gh release create "$version" --target "$GITHUB_SHA" --title "$version" --notes-file notes.md --latest
   # Kept apart so the job that runs Path of Building's code holds no write access.
   issue:
     needs: check
