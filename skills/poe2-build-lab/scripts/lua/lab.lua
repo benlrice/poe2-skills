@@ -10,6 +10,9 @@ function Out() return B.calcsTab.mainOutput end
 function Item(txt) local it = new("Item"):Item(txt) it:NormaliseQuality() return it end
 function Put(slot, txt) local s = assert(B.itemsTab.slots[slot], "no slot " .. slot) local it = Item(txt) assert(it.base, "unknown base in item for " .. slot) B.itemsTab:AddItem(it, true) s:SetSelItemId(it.id) end
 function Worn(slot) return B.itemsTab.items[B.itemsTab.slots[slot].selItemId] end
+-- Some names belong to a gem and to skills that items grant (Spark, Unleash). The gem wins; ties go to the lowest id, so every run agrees.
+function Gem(name) local best local function key(g) return (g.grantedEffect and g.grantedEffect.fromItem and "1" or "0") .. g.id end
+	for _, g in pairs(B.data.gems) do if g.name == name and (not best or key(g) < key(best)) then best = g end end return assert(best, "no gem " .. name) end
 function Desc(n) return (n.dn or n.name or "?") .. " [" .. table.concat(n.sd or {}, " ; ") .. "]" end
 -- true when PoB shows a line but calculates nothing from it
 function Unread(n) if n.unknown or n.extra then return true end for _, m in pairs(n.mods or {}) do if type(m) == "table" and m.extra and m.extra:find("%S") then return true end end return false end

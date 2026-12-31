@@ -22,7 +22,7 @@ function Path(list, set) for _, k in ipairs(type(list) == "table" and list or { 
 function Ascend(list) for _, k in ipairs(list) do local n for _, x in pairs(B.spec.nodes) do if x.dn == k and x.ascendancyName == B.spec.curAscendClassName then n = x end end
 	assert(n, "no ascendancy node " .. k) if not n.alloc then B.spec:AllocNode(n) Refresh() end assert(n.alloc, "could not reach " .. k) end end
 local function gem(name, level, quality)
-	local d for _, g in pairs(B.data.gems) do if g.name == name then d = g break end end assert(d, "no gem " .. name)
+	local d = Gem(name)
 	local support = d.grantedEffect and d.grantedEffect.support
 	if not level then level = 1 if not support then for l = 1, 20 do local x = d.grantedEffect.levels[l] if x and (x.levelRequirement or 0) <= B.characterLevel then level = l end end end end
 	return { nameSpec = d.name, gemId = d.id, gemData = d, level = level, quality = quality or 0, enabled = true, enableGlobal1 = true, enableGlobal2 = true, count = 1, corruptLevel = 0, corrupted = false }

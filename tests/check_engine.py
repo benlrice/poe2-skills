@@ -6,6 +6,7 @@
 Writes report.md next to where it is run. Exit code 1 means something needs a look.
 """
 import json, os, re, subprocess, sys, tempfile
+from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -41,30 +42,53 @@ def numbers(line):
 
 
 version = re.search(r'<Version[^>]*number="([^"]+)"', open(os.path.join(ENGINE, "manifest.xml"), encoding="utf8").read()).group(1)
-with tempfile.TemporaryDirectory() as tmp:
-    for level in ("45", "65", "90"):
-        xml = os.path.join(tmp, level + ".xml")
-        out = pob("new", PLAN, "-o", xml, "--level", level)
-        if not re.search(r"(?m)^LEGAL\t", out):
-            problems.append(f"The level {level} Comet example is no longer legal: " + "; ".join(re.findall(r"(?m)^PROBLEM\t(.*)$", out)))
-        if not os.path.exists(xml):
-            continue
-        now["comet " + level] = numbers(pob("summary", "-b", xml))
-        code, back = os.path.join(tmp, "code.txt"), os.path.join(tmp, "back.xml")
-        pob("export", "-b", xml, "-o", code)
-        pob("fetch", "--code", code, "-o", back)
-        if numbers(pob("summary", "-b", back)) != now["comet " + level]:
-            problems.append(f"The level {level} export code does not load back to the same build")
-    last = os.path.join(tmp, "90.xml")
-    if os.path.exists(last):
-        for cmd in (["read"], ["links", "--group", "1", "--skill", "2", "--hit"], ["nodes", "--points", "2"], ["refunds"], ["hits"]):
-            if not pob(cmd[0], "-b", last, *cmd[1:]).strip():
-                problems.append(f"`pob.py {cmd[0]}` printed nothing")
-if "19955" not in pob("find", "Endless Blizzard"):
-    problems.append("Endless Blizzard moved or was renamed: check the passive names in the notes")
-for what, where, cmd, want in FACTS:
+
+
+def level(tmp, n):
+    """Build one stage, read it back, and send it through an export code and back."""
+    xml, code, back = (os.path.join(tmp, n + x) for x in (".xml", ".txt", "-back.xml"))
+    out = pob("new", PLAN, "-o", xml, "--level", n)
+    if not re.search(r"(?m)^LEGAL\t", out):
+        problems.append(f"The level {n} Comet example is no longer legal: " + "; ".join(re.findall(r"(?m)^PROBLEM\t(.*)$", out)))
+    if not os.path.exists(xml):
+        return
+    now["comet " + n] = numbers(pob("summary", "-b", xml))
+    pob("export", "-b", xml, "-o", code)
+    pob("fetch", "--code", code, "-o", back)
+    if numbers(pob("summary", "-b", back)) != now["comet " + n]:
+        problems.append(f"The level {n} export code does not load back to the same build")
+
+
+def command(xml, *cmd):
+    if not pob(cmd[0], "-b", xml, *cmd[1:]).strip():
+        problems.append(f"`pob.py {cmd[0]}` printed nothing")
+
+
+def gems(tmp):
+    script = os.path.join(tmp, "gems.lua")
+    open(script, "w").write('for _, n in ipairs{"Spark", "Ember Fusillade", "Unleash"} do P(n, Gem(n).id, Gem(n).grantedEffect.fromItem) end')
+    if pob("run", script, "-b", os.path.join(os.path.dirname(POB), "lua", "blank.xml")).count("\tnil") != 3:
+        problems.append("Gem() picked an item's copy of a skill in place of the gem")
+
+
+def find():
+    if "19955" not in pob("find", "Endless Blizzard"):
+        problems.append("Endless Blizzard moved or was renamed: check the passive names in the notes")
+
+
+def fact(what, where, cmd, want):
     if not re.search(want, pob(*cmd)):
         problems.append(f"No longer found: {what} ({where})")
+
+
+with tempfile.TemporaryDirectory() as tmp, ThreadPoolExecutor(4) as pool:   # each task is its own process
+    jobs = [pool.submit(level, tmp, n) for n in ("90", "65", "45")]
+    jobs += [pool.submit(gems, tmp), pool.submit(find)] + [pool.submit(fact, *f) for f in FACTS]
+    [j.result() for j in jobs]
+    last = os.path.join(tmp, "90.xml")
+    if os.path.exists(last):
+        cmds = (["links", "--group", "1", "--skill", "2", "--hit"], ["nodes", "--points", "2"], ["read"], ["refunds"], ["hits"])
+        [j.result() for j in [pool.submit(command, last, *c) for c in cmds]]
 for what, file, want in GAPS:
     if not re.search(want, open(os.path.join(ENGINE, file), encoding="utf8").read()):
         problems.append(f"Path of Building may have fixed this: {what}. Update blind-spots.md")
@@ -78,7 +102,7 @@ for build, was in base["builds"].items():
         if new is None or abs(new - v) > TOLERANCE * max(1, abs(v)):
             problems.append(f"{build}: {k} was {v:.0f}, now {'missing' if new is None else format(new, '.0f')}")
 
-text = f"Path of Building 2 **{version}** (baseline {base['pob']}): " + ("everything agrees.\n" if not problems else f"{len(problems)} thing(s) to look at.\n\n" + "\n".join("- " + p for p in problems)
+text = f"Path of Building 2 **{version}** (baseline {base['pob']}): " + ("everything agrees.\n" if not problems else f"{len(problems)} thing(s) to look at.\n\n" + "\n".join("- " + p for p in sorted(problems))
     + "\n\nReview each one, correct the notes it touches, then run `python tests/check_engine.py --update`.\n")
 open("report.md", "w", encoding="utf8", newline="\n").write(text)
 print(text)

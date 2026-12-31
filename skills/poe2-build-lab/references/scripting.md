@@ -26,8 +26,7 @@ P("committed", Line(Out()))
 
 ```lua
 local g = B.skillsTab.socketGroupList[1].gemList[3]      -- group numbers: pob.py summary
-local new = nil
-for id, d in pairs(B.data.gems) do if d.name == "Concentrated Area" then new = d end end
+local new = Gem("Concentrated Area")                     -- the real gem, where an item grants a skill of the same name
 g.gemId, g.nameSpec, g.gemData = new.id, new.name, new
 B.skillsTab:ProcessSocketGroup(B.skillsTab.socketGroupList[1]) Settle()
 ```
