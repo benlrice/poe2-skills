@@ -71,7 +71,7 @@ end
 if want("base") then
 	for _, b in pairs(D.itemBases) do
 		local st = {}
-		for _, k in ipairs({ "weapon", "armour", "flask", "charm" }) do if b[k] then st[#st + 1] = flat(b[k]) end end
+		for _, k in ipairs({ "weapon", "armour", "flask", "charm" }) do if b[k] then st[#st + 1] = flat(b[k]) if b[k].buff then st[#st + 1] = "while active: " .. table.concat(b[k].buff, "; ") end end end
 		add("base", b.name or "?", (b.type or "") .. " | requires " .. flat(b.req) .. " | " .. table.concat(st, ", ") .. " | " .. lines(b.implicitLines) .. " | tags " .. keys(b.tags))
 	end
 end
@@ -102,7 +102,7 @@ if want("emotion") then
 end
 
 if want("affinity") then for n, x in pairs(D.affinities or {}) do add("affinity", n, lines(x)) end end
-if want("charm") then for n, x in pairs(D.charmEmpowerments or {}) do add("charm", n, lines(x)) end end
+if want("charm") then for n, x in pairs(D.charmEmpowerments or {}) do add("charm", n, "worn with Pragmatism, which disables the charm itself: " .. lines(x)) end end
 
 if want("passive") then
 	for _, n in pairs(B.spec.nodes) do

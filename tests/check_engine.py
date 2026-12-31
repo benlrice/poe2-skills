@@ -36,6 +36,8 @@ FACTS = [
     ("A misspelled name gets a suggestion", "lookup", ["lookup", "chaos innoculation"], r"did you mean: Chaos Inoculation"),
     ("Words in another order still match", "lookup", ["lookup", "Gain as Extra", "--kind", "affinity"], r"no exact match(?s:.*)as Extra"),
     ("A gem level that does not exist is refused", "lookup", ["lookup", "Glacial Lance", "--kind", "gem", "--level", "99"], r"no data for gem level 99"),
+    ("A used Thawing Charm is a full immunity", "minimums.md", ["lookup", "Thawing Charm", "--kind", "base"], r"chargesUsed 40.*while active: Immune to Freeze"),
+    ("Golden Charm gives item rarity", "minimums.md", ["lookup", "Golden Charm", "--kind", "base"], r"while active: 15% increased Rarity"),
     ("Forgemarks can be looked up", "currency.md", ["lookup", "Sovereign Iron"], r"currency\tSovereign Iron\t.*Weapon"),
 ]
 # Path of Building gaps blind-spots.md warns about. If one disappears, the warning is out of date.
@@ -118,6 +120,23 @@ def parts(tmp):
         problems.append(f"`pob.py summary` no longer lists the parts of Glacial Lance: {hits}")
 
 
+def floors(tmp):
+    """The minimums the command uses are the ones the page lists, and Chaos Inoculation skips the chaos rows."""
+    page = open(os.path.join(ROOT, "skills", "poe2-build-review", "references", "minimums.md"), encoding="utf8").read()
+    row = lambda name: [int(re.sub(r"\D", "", c)) for c in re.search(r"(?m)^\| " + name + r"[^|]*\| ([^|,%]*(?:,\d+)?)[^|]*\| ([^|,%]*(?:,\d+)?)", page).groups()]
+    names = {"fire resistance": "Fire, cold, lightning resistance", "physical max hit": "Physical max hit", "cold max hit": "Fire, cold, lightning max hit", "chaos max hit": "Chaos max hit",
+             "chaos resistance": "Chaos resistance", "movement speed %": "Movement speed", "damage per second": "Single-target"}
+    blank, state = os.path.join(os.path.dirname(POB), "lua", "blank.xml"), os.path.join(tmp, "ci.lua")
+    open(state, "w").write('APPLY = function() local n = Node("Chaos Inoculation") n.alloc = true B.spec.allocNodes[n.id] = n Refresh() end')
+    for i, out in enumerate((pob("floors", "-b", blank), pob("floors", "-b", blank, "-s", state, "--hardcore"))):
+        for stat, name in names.items():
+            m = re.search(r"(?m)^\w+\t" + re.escape(stat) + r"\t(\d+)", out)
+            if not m or int(m[1]) != row(name)[i]:
+                problems.append(f"`pob.py floors` and minimums.md disagree on {stat}: {m and m[1]} against {row(name)[i]}")
+        if len(re.findall(r"(?m)^SKIP\tchaos", out)) != 2 * i:
+            problems.append("`pob.py floors` handles Chaos Inoculation wrongly")
+
+
 def safety(tmp):
     """Text from strangers stays text: in an argument, in an item file, and as a build code."""
     import base64, zlib
@@ -147,7 +166,7 @@ def fact(what, where, cmd, want):
 
 with tempfile.TemporaryDirectory() as tmp, ThreadPoolExecutor(4) as pool:   # each task is its own process
     jobs = [pool.submit(level, tmp, n) for n in ("90", "65", "45")]
-    jobs += [pool.submit(gems, tmp), pool.submit(find), pool.submit(squire, tmp), pool.submit(safety, tmp), pool.submit(parts, tmp)] + [pool.submit(fact, *f) for f in FACTS]
+    jobs += [pool.submit(gems, tmp), pool.submit(find), pool.submit(squire, tmp), pool.submit(safety, tmp), pool.submit(parts, tmp), pool.submit(floors, tmp)] + [pool.submit(fact, *f) for f in FACTS]
     [j.result() for j in jobs]
     last = os.path.join(tmp, "90.xml")
     if os.path.exists(last):

@@ -2,6 +2,13 @@
 
 Releases are named for the Path of Exile 2 patch they were written for, plus a number that goes up by one: `1.0.1-1`, `1.0.1-2`. A new patch starts again at 1, and hotfixes do not count as one. Sections up to 1.6.0 used the skills' own numbers.
 
+## 1.0.1-8
+
+How much of each stat is enough, researched for softcore and hardcore.
+
+- **New**: `floors` checks a build against minimum resistances, max hits, movement speed and damage, for softcore or hardcore, with its buffs on and off. `minimums.md` says where each number comes from and covers charms, flasks, item rarity, and freeze and pin as defence.
+- **Corrected**: a used Thawing, Stone or other ailment charm gives full immunity while it lasts. The notes gave Pragmatism's weaker bonuses instead. `lookup` now shows what each charm does.
+
 ## 1.0.1-7
 
 Gaps found by using the skills to plan a real craft.

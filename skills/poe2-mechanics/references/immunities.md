@@ -33,7 +33,7 @@ Patch 1.0, from Path of Building's item, passive and modifier data. Confirm the 
 
 1. Ask what actually kills or stops the character. Freeze and stun-lock kill in maps; bleeding, poison and Corrupted Blood kill energy shield builds, because they skip it.
 2. Prefer a source already on the path: a colour of supports, an Archon buff, a corruption outcome.
-3. **Charms are not immunities.** Thawing, Dousing and Silver charms cut freeze, ignite and slow by 75%, and a Stone Charm adds 1,000 stun threshold, each for a few seconds per use. They run on charges, so check that those outlast the fight. `lookup "charm" --kind charm` lists them.
+3. **A charm is a short immunity that comes late.** Thawing gives full immunity to freeze and Stone stops all stuns, for 3 seconds, but only after the first one lands, and only while it has charges. `lookup "charm" --kind base` shows each effect; [minimums.md](../../poe2-build-review/references/minimums.md) says which to take first.
 4. Avoid paying twice. Chaos Inoculation already covers bleeding, chaos and poison damage.
 
 ## A trap in the data

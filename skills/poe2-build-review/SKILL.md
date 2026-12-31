@@ -1,6 +1,6 @@
 ---
 name: poe2-build-review
-description: Reviews a whole Path of Exile 2 build and produces a ranked upgrade plan. Use when asked to look over or improve a PoE2 character, to explain how someone's build works from a poe.ninja link, or to judge whether one of its gems or uniques is pulling its weight.
+description: Reviews a whole Path of Exile 2 build and produces a ranked upgrade plan. Use when asked to look over or improve a PoE2 character, to explain how someone's build works from a poe.ninja link, to judge whether one of its gems or uniques is pulling its weight, or to say how much max hit, speed, rarity or damage is enough and which charms and flasks to take.
 license: MIT
 ---
 
@@ -33,6 +33,7 @@ Done when every unique and keystone sits in the map and every link has a price o
 
 ## 3. Compare
 
+- **Minimums**: run `pob.py floors` (`--hardcore` if so). It checks resistances, every max hit, movement speed and damage, with the build's buffs and without. [minimums.md](references/minimums.md) has the sources, and what to take for charms, flasks, item rarity and control such as freeze and pin; read it when a line is below the minimum or the player asks how much of a stat is enough.
 - **Peers**: the ladder for the same skill, ascendancy and league type, through `poe2-meta`. Say how many there are.
 - **A guide**, if the user follows one. Check its assumptions before its numbers; showcase builds often assume a Rage or modifier total ordinary play never reaches.
 - **Sources**: PoB data, poe.ninja, poe2wiki.net, poe2db, Maxroll, the guide's author and official patch notes. Leave Fextralife out. Check that a page is about the current patch.
@@ -49,7 +50,7 @@ Done when each candidate has damage, effective health, cost and what it breaks.
 
 ## 5. Rank for this player
 
-Order by what they can get. Solo self-found: owned now, craftable from what they own, farmable at a known place, then lucky drops. Trade: gain per cost, with prices from poe.ninja or the player. Hand crafting steps to `poe2-crafting`, drops to `poe2-farming`, and anything that moves Spirit or attributes to `poe2-gear-fit`.
+A defence below its minimum goes ahead of any damage. Then order by what they can get. Solo self-found: owned now, craftable from what they own, farmable at a known place, then lucky drops. Trade: gain per cost, with prices from poe.ninja or the player. Hand crafting steps to `poe2-crafting`, drops to `poe2-farming`, and anything that moves Spirit or attributes to `poe2-gear-fit`.
 
 Lead with the one next action. Follow with the ranked list, then the assumptions. Charts earn their place for the priced links and the cumulative upgrade path.
 

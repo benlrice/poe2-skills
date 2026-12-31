@@ -438,6 +438,7 @@ def main():
     c.add_argument("--kind", default="any", choices="any gem support unique base rune essence emotion affinity charm passive keyword area quest currency".split())
     c = s.add_parser("affinity"); c.add_argument("ranges", nargs="+"); c.add_argument("--gain", type=float, default=14)
     b("summary"); b("refunds"); b("hits"); b("read"); b("armour"); b("squire")
+    c = b("floors"); c.add_argument("--hardcore", action="store_true")
     c = b("links"); c.add_argument("--group", default=""); c.add_argument("--skill", default=""); c.add_argument("--hit", action="store_true")
     c = b("nodes"); c.add_argument("--points", type=int, default=3); c.add_argument("--top", type=int, default=12)
     c = s.add_parser("find"); c.add_argument("-b", "--build", default=os.path.join(HERE, "lua", "blank.xml")); c.add_argument("-s", "--state"); c.add_argument("text")
@@ -468,7 +469,7 @@ def main():
         a.build, a.state = os.path.join(HERE, "lua", "blank.xml"), None
         page = open(CRAFTING, encoding="utf8").read() if a.kind in ("any", "currency") and os.path.exists(CRAFTING) else ""
         return lua(os.path.join(HERE, "lua", "cmd_lookup.lua"), a, [a.kind, a.text, "full" if a.full else "", a.limit, a.level, page])
-    extra = {"links": lambda: [a.group, a.skill, "hit" if a.hit else ""], "nodes": lambda: [a.points, a.top], "find": lambda: [a.text], "item": lambda: [a.slot] + [os.path.abspath(f) for f in a.files]}.get(a.cmd, lambda: [])()
+    extra = {"floors": lambda: ["hardcore" if a.hardcore else ""], "links": lambda: [a.group, a.skill, "hit" if a.hit else ""], "nodes": lambda: [a.points, a.top], "find": lambda: [a.text], "item": lambda: [a.slot] + [os.path.abspath(f) for f in a.files]}.get(a.cmd, lambda: [])()
     lua(os.path.join(HERE, "lua", f"cmd_{a.cmd}.lua"), a, extra)
 
 
