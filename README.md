@@ -100,6 +100,8 @@ Path of Building **has not reviewed or merged that code**. We read its changes i
 - **Claims are labelled**: game text, guide, single source, sampled, or inferred.
 - **Not modelled**: a Knight's Squire (unless you turn on the preview), some conditional effects, and real boss armour. `blind-spots.md` lists the known gaps.
 - **New builds** are checked for legality: points, attributes, resistances, item levels and which modifiers can roll. Nobody has played them. [An example guide](skills/poe2-build-maker/examples/comet-stormweaver/guide.md) shows what to expect.
+- **What runs on your computer.** Setup downloads Path of Building's current files from its GitHub, and the calculations run them with your own permissions, as the app would. The hash check catches a broken download, not a compromised Path of Building.
+- **Files from strangers.** A build code is only data. State files, plans and `run` scripts are code: read one before you run it.
 - **Crafting odds** use [Craft of Exile](https://beta.craftofexile.com/?game=poe2)'s weights, which are community estimates. They are read from the page you open; none are stored here. The link holds the item's text, without a rare's name or price note.
 - **Drop rates**: none are published for bosses. The skills say so instead of guessing.
 - **Ladder figures** are read live from the poe.ninja page you open. None are stored, and nothing here calls poe.ninja: its [rules](https://poe.ninja/docs/api) close build and character data to other tools.

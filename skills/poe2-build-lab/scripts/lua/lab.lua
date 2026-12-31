@@ -8,6 +8,9 @@ function SetConfig(t) local inp = B.configTab.input for k in pairs(inp) do inp[k
 function Settle() Refresh() if MAIN and MAIN.statSet then local g = B.skillsTab.socketGroupList[MAIN.group].gemList[1] g.statSet = g.statSet or {} g.statSet[MAIN.skill] = MAIN.statSet g.statSet.index = MAIN.statSet Refresh() end end
 function Out() return B.calcsTab.mainOutput end
 function Item(txt) local it = new("Item"):Item(txt) it:NormaliseQuality() return it end
+-- An item saved as text. The name is relative to the file that calls this. Keeps other people's item text out of Lua code.
+function File(name) if not name:match("^[/\\]") and not name:match("^%a:") then name = (debug.getinfo(2, "S").source:match("^@(.*[/\\])") or "") .. name end
+	local f = assert(io.open(name, "rb")) local txt = f:read("*a"):gsub("^\239\187\191", ""):gsub("\r", "") f:close() return txt end
 function Put(slot, txt) local s = assert(B.itemsTab.slots[slot], "no slot " .. slot) local it = Item(txt) assert(it.base, "unknown base in item for " .. slot) B.itemsTab:AddItem(it, true) s:SetSelItemId(it.id) end
 function Worn(slot) return B.itemsTab.items[B.itemsTab.slots[slot].selItemId] end
 -- Some names belong to a gem and to skills that items grant (Spark, Unleash). The gem wins; ties go to the lowest id, so every run agrees.

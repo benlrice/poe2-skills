@@ -19,5 +19,5 @@ CONFIG = {
 -- Changes made in game since the export. Remove them after a fresh export.
 function APPLY()
 	-- Take("Notable Name")  Refund(12345)
-	-- Put("Gloves", "Rarity: RARE\nName\nBase Type\nQuality: 20\nImplicits: 0\n+100 to maximum Life")
+	-- Put("Gloves", File("gloves.txt"))   -- item text saved beside this file: rarity, name, base, quality, Implicits: N, modifiers
 end

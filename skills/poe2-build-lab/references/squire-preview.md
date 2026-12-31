@@ -13,12 +13,13 @@ Then add `--preview squire` to any command. Every result opens with a `PREVIEW` 
 ## Load him
 
 1. Fetch the Knight's export code as usual. It holds the skills in Summon Squire but **not his gear**.
-2. Get his gear from the player, and add it in the state file as item text:
+2. Get his gear from the player, save each piece as a text file beside the state file, and load them there:
 
 ```lua
 CONFIG = { enemyIsBoss = "Pinnacle", linkedToMinion = true, squireSkillsUsed = 3 }
 APPLY = function()
-  SquireGear{ ["Weapon 1"] = [[...]], ["Weapon 2"] = [[...]], Helmet = [[...]], ["Body Armour"] = [[...]], Gloves = [[...]], Boots = [[...]] }
+  SquireGear{ ["Weapon 1"] = File("weapon1.txt"), ["Weapon 2"] = File("weapon2.txt"), Helmet = File("helmet.txt"),
+              ["Body Armour"] = File("body.txt"), Gloves = File("gloves.txt"), Boots = File("boots.txt") }
   B.mainSocketGroup = SquireGroup() Refresh()     -- so item, nodes and refunds count his damage
 end
 ```

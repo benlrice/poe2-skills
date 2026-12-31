@@ -43,6 +43,7 @@ INSTALLED = os.path.join(os.environ.get("APPDATA", ""), "Path of Building Commun
 # Unmerged Path of Building work this tool can run on request. Read the whole diff before moving a pin.
 PREVIEWS = {"squire": ("3009", "3bbbd44ada3f2b6961de205ada1ed659e2a57979")}
 PREVIEW = None
+BUILD_LIMIT = 20 << 20  # bytes; real builds are well under 1 MB
 
 REMOTE = "https://raw.githubusercontent.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/{branch}/"
 PICTURES = (".png", ".jpg", ".tga", ".tgf", ".dds", ".zst", ".webp", ".exe") + (() if os.name == "nt" else (".dll",))  # never needed without a window
@@ -232,7 +233,16 @@ def setup_preview(name):
 def fetch(a):
     code = open(a.code, encoding="utf8").read()
     code = code.strip()
-    xml = zlib.decompress(base64.urlsafe_b64decode(code + "=" * (-len(code) % 4))).decode("utf8")
+    try:
+        z = zlib.decompressobj()
+        data = z.decompress(base64.urlsafe_b64decode(code + "=" * (-len(code) % 4)), BUILD_LIMIT)
+        if z.unconsumed_tail:
+            sys.exit(f"This code unpacks to more than {BUILD_LIMIT >> 20} MB, so it is not a normal build. Nothing was written.")
+        if not z.eof:
+            raise ValueError
+        xml = data.decode("utf8")
+    except (ValueError, zlib.error):
+        sys.exit("This is not a complete Path of Building code. Copy it again, whole.")
     open(a.out, "w", encoding="utf8", newline="\n").write(xml)
     m = re.search(r'<Build[^>]*>', xml)
     print(f"Wrote {a.out} ({len(xml)} chars)\n{m.group(0) if m else ''}")
@@ -322,7 +332,8 @@ def child(script, build, state, *args):
     user = os.path.join(WORK, "user" + ("-" + PREVIEW if PREVIEW else ""))
     os.makedirs(user, exist_ok=True)
     os.chdir(ENGINE)
-    q = lambda s: "[==[" + (s.replace("\\", "/") if os.name == "nt" else s) + "]==]"
+    # every byte as an escape, so no text can end the string and run as Lua
+    q = lambda s: '"' + "".join(f"\\{b:03d}" for b in (s.replace("\\", "/") if os.name == "nt" else s).encode("utf8", "surrogateescape")) + '"'
     boot = f"""USERDIR={q(user + '/')} OUTFILE={q(out)} BUILD={q(build)} STATE={q(state)} ARGS={{{','.join(q(x) for x in args)}}}
 local ok,e=xpcall(function() dofile({q(HERE + '/lua/head.lua')}) dofile({q(HERE + '/lua/lab.lua')}) dofile({q(script)}) end, debug.traceback)
 if OUT then OUT:close() end

@@ -96,6 +96,28 @@ def squire(tmp):
         problems.append("`pob.py item` keeps the skill a swapped-out item granted")
 
 
+def safety(tmp):
+    """Text from strangers stays text: in an argument, in an item file, and as a build code."""
+    import base64, zlib
+    here = lambda f: os.path.join(tmp, f).replace("\\", "/")
+    def attack(close, reopen, mark):
+        return f"zz{close} (function() io.open('{here(mark)}','w'):close() return '' end)() {reopen}"
+    text = attack("]==],", ",[==[", "ran1")
+    if any(t.lower() not in pob("lookup", t).lower() for t in (text, "a\"b%d\u00e9")):
+        problems.append("`pob.py lookup` changed the text it was given")
+    open(here("odd item.txt"), "w").write("Rarity: RARE\nX\nLavish Crown\n+50 to maximum Life\n" + attack("]])", "print([[", "ran2"))
+    open(here("odd.lua"), "w").write('APPLY = function() Put("Helmet", File("odd item.txt")) end')
+    if "Lavish Crown" not in pob("read", "-b", os.path.join(os.path.dirname(POB), "lua", "blank.xml"), "-s", here("odd.lua")):
+        problems.append("File() did not load an item saved beside the state file")
+    if os.path.exists(here("ran1")) or os.path.exists(here("ran2")):
+        problems.append("Text from an argument or an item file ran as code")
+    for name, data, want in (("big", zlib.compress(b"A" * (21 << 20)), "more than 20 MB"), ("cut", zlib.compress(b"<Build/>" * 99)[:-9], "not a complete")):
+        open(here(name), "w").write(base64.urlsafe_b64encode(data).decode())
+        r = subprocess.run([sys.executable, POB, "fetch", "--code", here(name), "-o", here("out.xml")], capture_output=True, text=True, encoding="utf8")
+        if want not in r.stderr or os.path.exists(here("out.xml")):
+            problems.append(f"`pob.py fetch` accepted a {name} build code")
+
+
 def fact(what, where, cmd, want):
     if not re.search(want, pob(*cmd)):
         problems.append(f"No longer found: {what} ({where})")
@@ -103,7 +125,7 @@ def fact(what, where, cmd, want):
 
 with tempfile.TemporaryDirectory() as tmp, ThreadPoolExecutor(4) as pool:   # each task is its own process
     jobs = [pool.submit(level, tmp, n) for n in ("90", "65", "45")]
-    jobs += [pool.submit(gems, tmp), pool.submit(find), pool.submit(squire, tmp)] + [pool.submit(fact, *f) for f in FACTS]
+    jobs += [pool.submit(gems, tmp), pool.submit(find), pool.submit(squire, tmp), pool.submit(safety, tmp)] + [pool.submit(fact, *f) for f in FACTS]
     [j.result() for j in jobs]
     last = os.path.join(tmp, "90.xml")
     if os.path.exists(last):

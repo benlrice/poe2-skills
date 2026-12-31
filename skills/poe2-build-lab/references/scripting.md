@@ -2,6 +2,8 @@
 
 State files and `pob.py run` scripts are Lua 5.1 with PoB loaded. `scripts/lua/lab.lua` defines the helpers; read it, it is short. `B` is the open build, `P(...)` prints, `ARGS` holds extra arguments.
 
+**These files are code** and run with the player's full permissions. Write them yourself, or read one from anybody else in full before running it. Save item text in its own file and load it with `File("gloves.txt")`, which looks beside the script: text pasted into the Lua could end its quotes and run.
+
 ## A run script
 
 ```lua
@@ -9,11 +11,11 @@ local calc, base = Calc()                       -- after this, calc(change) retu
 P("base", Line(base))
 
 -- item and passives together, nothing committed
-local q = calc({ repSlotName = "Amulet", repItem = Item(TEXT), addNodes = { [Node("Honed Blade")] = true } })
+local q = calc({ repSlotName = "Amulet", repItem = Item(File("amulet.txt")), addNodes = { [Node("Honed Blade")] = true } })
 P("both", string.format("dps %+.1f%%  ehp %+.1f%%", Delta(q, base)))
 
 -- or commit changes and read the result
-Take("Honed Blade")  Refund(12345)  Put("Gloves", TEXT)  Settle()
+Take("Honed Blade")  Refund(12345)  Put("Gloves", File("gloves.txt"))  Settle()
 P("committed", Line(Out()))
 ```
 
@@ -42,7 +44,7 @@ Group numbers shift when an item that grants a skill changes. After swapping a s
 |---|---|
 | `Start(class, ascendancy)` | sets the class and takes the permanent campaign rewards for that level |
 | `Attribute("Int")` | what travel nodes become; `FitAttributes()` at the end turns some into whatever gear and gems lack |
-| `Put(slot, item text)` | equips an item |
+| `Put(slot, item text)` | equips an item; `File(name)` reads the text |
 | `Skill{ "Gem", "Support", ..., quality = 20, set = 1 }` | adds a group; levels default to the highest the character can use |
 | `Main("Gem", 2)` | the measured skill; the number picks one inside a meta gem |
 | `Ascend{...}`, `Path{...}` | takes named nodes in order by the shortest route |

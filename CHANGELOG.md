@@ -2,6 +2,15 @@
 
 Releases are named for the Path of Exile 2 patch they were written for, plus a number that goes up by one: `1.0.1-1`, `1.0.1-2`. A new patch starts again at 1, and hotfixes do not count as one. Sections up to 1.6.0 used the skills' own numbers.
 
+## 1.0.1-6
+
+Safety fixes from a review of the whole repository.
+
+- **Fixed**: text given to `pob.py`, such as a search, could be written so that it ran as code. It is now always treated as text.
+- **New**: `File("gloves.txt")` loads an item into a state file, plan or script. Use it in place of pasting item text into the Lua, which had the same problem.
+- **Build codes** that unpack to more than 20 MB are refused, and a broken code gets a plain message.
+- **Skill text**: names and notes in builds and pages are treated as data, and state files, plans and scripts as code.
+
 ## 1.0.1-5
 
 - **Crafting odds, with Craft of Exile.** `craft.py link` opens an item copied from the game on the site, and `craft.py odds` turns its weights into the chance per try, the average and the tries for 90%. A new page says which of its tools fits which craft, and where they stop.
