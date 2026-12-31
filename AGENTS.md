@@ -9,7 +9,8 @@ Ten [Agent Skills](https://agentskills.io/specification) for Path of Exile 2, on
 - `python skills/poe2-build-lab/scripts/pob.py setup --preview squire`, then `python tests/check_engine.py` (about 80 seconds; on macOS and Linux run `pob.py luajit` once first). It must end with "everything agrees".
 - `python tests/test_craft.py` checks the crafting link and odds commands.
 - `gh skill publish --dry-run` checks the format.
-- **Releasing**: set `version` in `.claude-plugin/plugin.json` to the live game patch plus the next number, `1.0.1-2`, and add a matching `## 1.0.1-2` section at the top of `CHANGELOG.md`, in the same push to `main`. A new patch starts again at 1. When every check passes, GitHub publishes that section as the release. Without a new version, nothing is released.
+- **`main` takes pull requests only**, and only once every check passes.
+- **Releasing**: set `version` in `.claude-plugin/plugin.json` to the live game patch plus the next number, `1.0.1-2`, and add a matching `## 1.0.1-2` section at the top of `CHANGELOG.md`, in the same pull request. A new patch starts again at 1. Once it is merged and every check passes, GitHub publishes that section as the release. Without a new version, nothing is released.
 - Leave hotfix letters out of the patch, and raise it only after checking the skills against that patch's notes.
 - Say so in the notes when a skill, command or plan verb is removed or renamed.
 - Before moving a pin in `PREVIEWS` (`pob.py`), read the pull request's whole diff.

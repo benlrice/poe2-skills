@@ -330,7 +330,8 @@ def child(script, build, state, *args):
     if os.environ.get("POE2_LAB_PREVIEW"):
         use_preview(os.environ["POE2_LAB_PREVIEW"])
         print("PREVIEW {}: unreviewed code from Path of Building pull request {}, commit {:.7}. Not a Path of Building result.".format(PREVIEW, *PREVIEWS[PREVIEW]), flush=True)
-    out = tempfile.mktemp(suffix=".txt", prefix="poe2lab_")
+    fd, out = tempfile.mkstemp(suffix=".txt", prefix="poe2lab_")  # made here, private to this user, so nobody can plant one
+    os.close(fd)
     user = os.path.join(WORK, "user" + ("-" + PREVIEW if PREVIEW else ""))
     os.makedirs(user, exist_ok=True)
     os.chdir(ENGINE)
