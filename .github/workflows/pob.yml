@@ -70,7 +70,7 @@ jobs:
           pob="python skills/poe2-build-lab/scripts/pob.py"
           $pob setup
           $pob mods "increased cast speed" --slot ring | grep -q "increased Cast Speed"
-          $pob fetch --code skills/poe2-build-maker/examples/comet-stormweaver/code-90.txt -o build.xml
+          $pob fetch --code tests/data/code-90.txt -o build.xml
           $pob export -b build.xml -o code.txt
           $pob affinity Fire=118-193 Cold=69-196 | grep -q "average total affinity"
           if $pob summary -b build.xml 2> why.txt; then exit 1; fi

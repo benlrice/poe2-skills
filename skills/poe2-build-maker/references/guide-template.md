@@ -1,6 +1,6 @@
-# Build guide
+# Writing a build up
 
-For a reader who has not seen the conversation. They want to know whether to play it, then what to do at the level they are now. [The Comet guide](../examples/comet-stormweaver/guide.md) follows this shape.
+For a reader who has not seen the conversation. They want to know whether to play it, then what to do at the level they are now.
 
 | Section | Holds | Comes from |
 |---|---|---|

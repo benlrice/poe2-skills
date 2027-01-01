@@ -11,17 +11,20 @@ from concurrent.futures import ThreadPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 POB = os.path.join(ROOT, "skills", "poe2-build-lab", "scripts", "pob.py")
-PLAN = os.path.join(ROOT, "skills", "poe2-build-maker", "examples", "comet-stormweaver", "plan.lua")
+PLAN = os.path.join(ROOT, "skills", "poe2-build-maker", "references", "example-plan.lua")
 BASE = os.path.join(HERE, "baseline.json")
 ENGINE = os.path.join(os.environ.get("POE2_LAB_DIR") or os.path.join(os.environ.get("LOCALAPPDATA") or os.path.expanduser("~/.local/share"), "poe2-build-lab"), "pob")
 TOLERANCE = 0.02
 
 # Facts the notes rely on. (what it is, where it is written down, command, text the output must hold)
 FACTS = [
-    ("Top cast speed on a ring needs item level 60", "guide.md", ["mods", "increased cast speed", "--slot", "ring"], r"(?m)^60\tSuffix\t\(19-20\)% increased Cast Speed"),
+    ("Top cast speed on a ring needs item level 60", "progression.md", ["mods", "increased cast speed", "--slot", "ring"], r"(?m)^60\tSuffix\t\(19-20\)% increased Cast Speed"),
     ("Exposure lowers resistances by 30%", "interactions.md", ["lookup", "Exposure", "--kind", "keyword", "--full"], r"30%"),
-    ("Energy is not gained from triggered skills", "comet guide", ["lookup", "Energy", "--kind", "keyword", "--full"], r"Energy cannot be gained from direct effects of Triggered Skills"),
-    ("Cast on Elemental Ailment reserves 100 Spirit", "comet guide", ["lookup", "Cast on Elemental Ailment", "--kind", "gem", "--full"], r"spiritReservationFlat 100"),
+    ("Energy is not gained from triggered skills", "interactions.md", ["lookup", "Energy", "--kind", "keyword", "--full"], r"Energy cannot be gained from direct effects of Triggered Skills"),
+    ("Cast on Elemental Ailment reserves 100 Spirit", "progression.md", ["lookup", "Cast on Elemental Ailment", "--kind", "gem", "--full"], r"spiritReservationFlat 100"),
+    ("The first +2 to minion levels needs item level 41", "progression.md", ["mods", "Level of all Minion Skills", "--slot", "amulet"], r"(?m)^41\tSuffix\t\+2 to Level of all Minion Skills"),
+    ("Flat Spirit starts at item level 16", "progression.md", ["mods", "to Spirit", "--slot", "amulet"], r"(?m)^16\tPrefix\t\+\(30-33\) to Spirit"),
+    ("The last campaign Spirit is 40 at area level 61", "progression.md", ["lookup", "Gemcrust Skull", "--kind", "quest"], r"\+40 to Spirit.*area level 61"),
     ("Dream Fragments stops chill and freeze", "immunities.md", ["lookup", "Dream Fragments", "--kind", "unique", "--full"], r"cannot be Chilled or Frozen"),
     ("The Hollowkeeper opens after two notables", "interactions.md", ["lookup", "The Hollowkeeper", "--kind", "passive", "--full"], r"50% reduced effect of Curses.*opens after: .* \+ "),
     ("Campaign Spirit comes from skulls", "gear-fit", ["lookup", "Spirit", "--kind", "quest"], r"Gemcrust Skull\t\+40 to Spirit \| Interlude 3, Kriar Village, area level 61"),
@@ -48,6 +51,7 @@ FACTS = [
     ("Architect's Orb works on corrupted items", "currency.md", ["lookup", "Architect's Orb"], r"changes it again or destroys it"),
     ("Vaal Infusers can be looked up", "currency.md", ["lookup", "Infuser"], r"10% past the maximum"),
     ("Sanctification can be looked up", "currency.md", ["lookup", "Omen of Sanctification"], r"78% to 122%"),
+    ("Spectres can be looked up, with their Spirit", "lookup", ["lookup", "Vaal Guard", "--kind", "spectre"], r"id VaalGuardMortarLiving \| 50 Spirit.*Explosive Grenade"),
     ("Forgemarks can be looked up", "currency.md", ["lookup", "Sovereign Iron"], r"currency\tSovereign Iron\t.*Weapon"),
 ]
 # Path of Building gaps blind-spots.md warns about. If one disappears, the warning is out of date.
@@ -145,6 +149,15 @@ def stacking(tmp):
     bench("lance", 'Start("Huntress", "Amazon") ' + weapon % ("Hardwood Spear", "Glacial Lance", "Glacial Lance"), "Lance()", 2)
     swap = ' Put("Weapon 1 Swap", "Rarity: RARE\\nTest\\nWooden Club\\nImplicits: 0\\n100% increased Damage\\n50% increased Curse Magnitudes") '
     bench("sets", 'Start("Warrior", "Titan")' + swap + (weapon % ("Wooden Club", "Boneshatter", "Boneshatter")).replace('Skill{ "Boneshatter" }', 'Skill{ "Boneshatter", set = 1 } Skill{ "Elemental Weakness" } Skill{ "Trinity", set = 2 }'), "Sets()", 7)
+    bench("counts", 'Start("Witch", "Lich") Skill{ "Essence Drain" } Skill{ "Summon Spectre", minion = "VaalGuardMortarLiving", count = 3 } Skill{ "Summon Spectre", minion = "Gargantuan Wasp" } Main("Essence Drain", 1, 2)',
+          "ARGS[4] = '90' dofile([[" + os.path.join(os.path.dirname(POB), "lua", "make.lua").replace("\\", "/") + "]]) Counts()", 9)
+    # a set's points may not run through the other set's branch: PoB refuses them, so Grow must not count them as spent
+    bow = "".join(f'Put("{s}", "Rarity: NORMAL\\nCrude Bow") ' for s in ("Weapon 1", "Weapon 1 Swap"))
+    p, x = os.path.join(tmp, "points.lua"), os.path.join(tmp, "points.xml")
+    open(p, "w").write('Start("Ranger", "Deadeye") ' + bow + 'Skill{ "Lightning Arrow", set = 1 } Skill{ "Lightning Rod", set = 2 } Main("Lightning Arrow") Grow(4, 1, { max = 2 }) '
+                       'local a = Grow(4, 1, { set = 1, max = 2 }) Main("Lightning Rod") local b = Grow(4, 1, { set = 2, max = 2 }) local _, _, _, _, x, y = B.spec:CountAllocNodes() P("SPENT", a == x and b == y and x == 4 and y > 0, x, y)')
+    if "SPENT\ttrue" not in pob("new", p, "-o", x, "--level", "90"):
+        problems.append("Grow miscounts weapon set points")
 
 
 def floors(tmp):

@@ -20,7 +20,7 @@
                                             (--gain: affinity per hit, from the gem at your level; 13 at 20)
   pob.py run script.lua -b build.xml [-s state.lua]
   pob.py lookup TEXT [--kind K] [--full]    any gem, support, unique, base, rune, essence, emotion,
-                                            affinity, charm, passive, keyword, area or quest
+                                            affinity, charm, passive, keyword, spectre, area or quest
   pob.py mods TEXT [--slot gloves] [--file ModItem.lua]
   pob.py squire   -b build.xml [-s state.lua] --preview squire   a Knight's Squire: his stats, skills and gear
 
@@ -435,7 +435,7 @@ def main():
         c = s.add_parser(name); c.add_argument("-b", "--build", required=True); c.add_argument("-s", "--state"); return c
     c = s.add_parser("lookup"); c.add_argument("text"); c.add_argument("--full", action="store_true"); c.add_argument("--limit", type=int, default=15)
     c.add_argument("--level", type=int, default=20, help="gem level to show")
-    c.add_argument("--kind", default="any", choices="any gem support unique base rune essence emotion affinity charm passive keyword area quest currency".split())
+    c.add_argument("--kind", default="any", choices="any gem support unique base rune essence emotion affinity charm passive keyword area quest currency spectre".split())
     c = s.add_parser("affinity"); c.add_argument("ranges", nargs="+"); c.add_argument("--gain", type=float, default=14)
     b("summary"); b("refunds"); b("hits"); b("read"); b("armour"); b("squire")
     c = b("floors"); c.add_argument("--hardcore", action="store_true")

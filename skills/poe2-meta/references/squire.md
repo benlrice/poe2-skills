@@ -12,9 +12,7 @@ Patch 1.0. The Squire comes from the Knight notable Esteemed Mentor.
 - Takes 80% less damage and has +30% to elemental resistances.
 - Increased maximum life becomes **Toughness** instead. 100% toughness is half the damage taken, 200% a third.
 
-## What Knights run
-
-Common pieces in late December 2026; read the live page for current use.
+## Pieces that link to him
 
 | Piece | Link |
 |---|---|
@@ -34,7 +32,11 @@ On the Squire: Irongrasp with Crown of Eyes most of all, then Trampletoe, The Ma
 - **Brutus' Lead Sprinkler** gets added fire damage and Molten Shower chance per 25 Strength. Zizaran gives him [two of them](https://www.youtube.com/watch?v=wCa9HD6rx64) with Irongrasp and Crown of Eyes.
 - **Pillar of the Caged God** scales with all three attributes, and socketed gems give the Squire attributes.
 
-Two styles show up: **support Knight** (sceptre, banners, link; the Squire does the damage) and **duelling Knight** (dual swords; the Squire is a helper).
+- **Greentusk in his off hand** makes his Engage apply Parried and then consume it, for Frenzy Charges without your help. Lochtonial Caress on him shares them with you *(player)*.
+- **Doryani's Prototype on him** gives enemies near him *his* lightning resistance, so make it low.
+- **His warcry** shatters Karui Standard's protrusions *(player)*.
+
+Decide first who deals the damage: he does (sceptre, banners and link on you), or you do and he applies debuffs and charges.
 
 ## Your gear or his
 
@@ -49,7 +51,7 @@ Two styles show up: **support Knight** (sceptre, banners, link; the Squire does 
 
 From [Ruetoo's Squire guide](https://www.youtube.com/watch?v=syL5cxlIqXc) (20 December 2026; one player's experience, not measured here):
 
-- Whirling Assault with a quarterstaff worked better for him than dual daggers. Sunder felt bad, because the Squire aims it poorly.
+- He aims placed slams such as Sunder poorly; skills that hit around him lose less.
 - The Squire's weak spot is getting to enemies. Movement speed (Defiance Banner) and a larger body and area (Gigantic, companion area passives) help more than their numbers suggest.
 - Rage on hit is a good line on his boots.
 - He parries with Greentusk so that the Squire hits Parried enemies.

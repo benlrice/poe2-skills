@@ -1,6 +1,6 @@
 -- Comet Stormweaver, three stages from one plan:
 --   pob.py new plan.lua -o 90.xml --level 90      (also 65 and 45)
--- guide.md explains the choices.
+-- It shows how to write a plan. It is not a recommended build.
 Start("Sorceress", "Stormweaver")
 Attribute("Int")
 local L = B.characterLevel

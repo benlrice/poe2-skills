@@ -103,6 +103,7 @@ An enemy that cannot act deals no damage. Count control as a layer, then ask wha
 | Chill, Maim, Hinder | yes, slower | |
 
 - **Pin** protects from melee monsters you stay away from. It does not stop archers, casters or a boss standing next to you.
+  A Tactician's Right Where We Want Them changes that: enemies they pin cannot act, so for them pin is as good as freeze.
 - **Bosses**: the threshold is several times higher and climbs after each success, so control comes in windows. One guide puts the reset at 13 to 17 seconds; that is not confirmed in game data. Between windows your max hit is all you have.
 - Damage already in flight, ground effects and explosions on death ignore control.
 - So control never lowers a minimum above, least of all in hardcore. It does decide between two builds that both pass.

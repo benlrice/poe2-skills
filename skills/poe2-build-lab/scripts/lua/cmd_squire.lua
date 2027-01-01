@@ -5,7 +5,7 @@ B.mainSocketGroup = group B.skillsTab.socketGroupList[group].mainActiveSkill = 1
 local SLOTS = { "Weapon 1", "Weapon 2", "Helmet", "Body Armour", "Gloves", "Boots" }
 local function squire() return B.calcsTab.mainEnv.minion end
 local function read(i) gem.skillMinionSkill = i Refresh() local s = squire() return s.output, s.mainSkill end
-local function dps(o) return math.max(Damage(o, "CombinedDPS"), Damage(o)) end
+local dps = Damage
 local s = squire() assert(s, "PoB did not build the Squire")
 local skills = {} for i, k in ipairs(s.activeSkillList) do skills[i] = k.activeEffect.grantedEffect.name end
 local o = read(1)
