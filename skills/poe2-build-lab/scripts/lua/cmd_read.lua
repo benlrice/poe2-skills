@@ -14,6 +14,6 @@ for _, name in ipairs(names) do local it = Worn(name) local node = name:match("^
 	if it and not (node and not B.spec.allocNodes[tonumber(node)]) then
 		P(name, it.rarity, it.name, it.quality and it.quality > 0 and "quality " .. it.quality or "")
 		for _, k in ipairs({ "enchantModLines", "runeModLines", "implicitModLines", "explicitModLines" }) do for _, l in ipairs(lines(it[k])) do P("", k == "explicitModLines" and "" or k:sub(1, -9) .. ":", l) end end end end
-P("\n== SKILLS (group, where, on/off, gems with level)")
-for i, g in ipairs(B.skillsTab.socketGroupList) do local t = {} for _, x in ipairs(g.gemList) do t[#t + 1] = (x.enabled and "" or "(off) ") .. x.nameSpec .. " " .. (x.level or "?") end P(i, g.source and "from item or passive" or g.slot or "-", g.enabled and "on" or "OFF", table.concat(t, " + ")) end
+P("\n== SKILLS (group, where, on/off, weapon sets, gems with level)")
+for i, g in ipairs(B.skillsTab.socketGroupList) do local t = {} for _, x in ipairs(g.gemList) do t[#t + 1] = (x.enabled and "" or "(off) ") .. x.nameSpec .. " " .. (x.level or "?") end P(i, g.source and "from item or passive" or g.slot or "-", g.enabled and "on" or "OFF", "set " .. SetsOf(g), table.concat(t, " + ")) end
 P("\nGem text: pob.py lookup NAME. A Squire's or tamed beast's gear is never in an export.")

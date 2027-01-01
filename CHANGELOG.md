@@ -2,6 +2,16 @@
 
 Releases are named for the Path of Exile 2 patch they were written for, plus a number that goes up by one: `1.0.1-1`, `1.0.1-2`. A new patch starts again at 1, and hotfixes do not count as one. Sections up to 1.6.0 used the skills' own numbers.
 
+## 1.0.1-11
+
+Weapon sets: how they work, what builds do with them, and how to play them.
+
+- **New**: `weapon-sets.md` covers what a swap changes, what carries over, splitting passives, ten jobs for the second set, setup, play and troubleshooting, from the game's text, GGG's patch notes and 57 build guides.
+- **New**: `summary` and `read` show which weapon set each skill is ticked for.
+- **Corrected**: Path of Building counts an aura that is only on in the other weapon set. `summary` now warns, and `ThisSetOnly()` gives the true figure.
+- **Corrected**: Blink and Sacrifice must also be active in every set. The notes named only Eternal Rage and Convalescence.
+- **Fixed**: a plan can put a skill in the third weapon set.
+
 ## 1.0.1-10
 
 The crafting notes compared with the tooltips of every orb, omen, bone, flux, alloy and forgemark.

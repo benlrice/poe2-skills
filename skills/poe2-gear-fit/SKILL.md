@@ -6,7 +6,7 @@ license: MIT
 
 # Gear fit
 
-Weapon sets are two separate characters sharing one body. Keep a **ledger per weapon set**, because a fix in one set often does nothing in the other.
+Weapon sets are two separate characters sharing one body. Keep a **ledger per weapon set**, because a fix in one set often does nothing in the other. What belongs to a set is listed in `weapon-sets.md` in `poe2-mechanics`.
 
 ## 1. Fill both ledgers
 

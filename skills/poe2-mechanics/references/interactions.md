@@ -3,7 +3,7 @@
 Patch 1.0. From game text unless marked *inferred*.
 
 ## Contents
-Stacks or not · Timing words · Triggers and energy · Charges, Rage and rivals · Keystones that rewrite rules · Uniques that grant skills · Exposure, Parried and banners · Pieces that need each other · Minions, companions, allies · Weapon sets · Supports · Passives · Finding combinations
+Stacks or not · Timing words · Triggers and energy · Charges, Rage and rivals · Keystones that rewrite rules · Uniques that grant skills · Exposure, Parried and banners · Pieces that need each other · Minions, companions, allies · Supports · Passives · Finding combinations
 
 ## Stacks or not
 
@@ -132,14 +132,6 @@ Sources: game text, [poe2db on Subjugation](https://poe2db.tw/us/Subjugation) an
 - One companion by default. Trusted Kinship allows two different types; Sylvan's Effigy any number of different types. A pack counts as one.
 - The Knight's Squire has its own gear and gems: see `squire.md` in `poe2-meta`.
 
-## Weapon sets
-
-- Each set has its own Spirit, attributes from weapons, and set-specific passives. An aura can be on in one and off in the other.
-- Combo is lost on a swap, and Elemental Surges stay with their weapon. Ground effects and debuffs you already placed appear to stay *(inferred; test it)*.
-- Buffs saying "Must be active in both Weapon Sets" (Eternal Rage, Convalescence) must be paid for twice.
-- A sceptre's Spirit and resistances leave with it on a swap. A life regeneration aura paid for that way can drop while Berserk is still draining you *(guide)*.
-- Common split: one set applies exposure, marks and charges; the other lands the hit.
-
 ## Supports
 
 - The same support can sit in several skills at once; ladder characters run one support in three or four groups. Lineage supports are the limited ones.
@@ -154,7 +146,6 @@ Sources: game text, [poe2db on Subjugation](https://poe2db.tw/us/Subjugation) an
 - Radius jewels read the notables in range, allocated ones only when the text says so.
 - An anoint gives any notable with a recipe, so use it for the one that is far away, not one you pass.
 - Zarokh's Gift is an anoint for a jewel socket: compare it with your best spare jewel.
-- Weapon-set passive points only work in their set.
 
 ## Finding combinations
 

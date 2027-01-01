@@ -8,6 +8,7 @@ if e and m and m.activeEffect.grantedEffect.id == e.id and #(e.statSets or {}) >
 	MAIN = keep gem.statSet = old Settle()
 	P("  the damage above is one part; choose with MAIN.statSet in a state file, or Main(name, 1, part) in a plan")
 end
-for i, g in ipairs(B.skillsTab.socketGroupList) do local t = {} for _, x in ipairs(g.gemList) do t[#t + 1] = x.nameSpec end P("GROUP", i, g.slot or "-", table.concat(t, ", ")) end
+for i, g in ipairs(B.skillsTab.socketGroupList) do local t = {} for _, x in ipairs(g.gemList) do t[#t + 1] = x.nameSpec end P("GROUP", i, g.slot or "-", "set " .. SetsOf(g), table.concat(t, ", ")) end
+for _, x in ipairs(OtherSetBuffs()) do P("OTHER SET", "group " .. x[1], x[2] .. " is off in the main skill's weapon set, yet PoB counts it. ThisSetOnly() in a state file removes it") end
 for name, s in pairs(B.itemsTab.slots) do local it = B.itemsTab.items[s.selItemId] if it then P("ITEM", name, it.name) for _, k in ipairs({ "implicitModLines", "explicitModLines" }) do for _, l in ipairs(it[k] or {}) do if l.extra and l.extra:find("%S") then P("  UNREAD", l.line) end end end end end
 for _, n in pairs(B.spec.allocNodes) do if Unread(n) then P("UNREAD PASSIVE", n.id, Desc(n)) end end

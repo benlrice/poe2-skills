@@ -143,6 +143,8 @@ def stacking(tmp):
     weapon = 'Put("Weapon 1", "Rarity: RARE\\nTest\\n%s\\nImplicits: 0\\nAdds 1000 to 1000 Physical Damage") Skill{ "%s" } Main("%s")'
     bench("club", 'Start("Warrior", "Titan") ' + weapon % ("Wooden Club", "Boneshatter", "Boneshatter"), "Club()", 20)
     bench("lance", 'Start("Huntress", "Amazon") ' + weapon % ("Hardwood Spear", "Glacial Lance", "Glacial Lance"), "Lance()", 2)
+    swap = ' Put("Weapon 1 Swap", "Rarity: RARE\\nTest\\nWooden Club\\nImplicits: 0\\n100% increased Damage\\n50% increased Curse Magnitudes") '
+    bench("sets", 'Start("Warrior", "Titan")' + swap + (weapon % ("Wooden Club", "Boneshatter", "Boneshatter")).replace('Skill{ "Boneshatter" }', 'Skill{ "Boneshatter", set = 1 } Skill{ "Elemental Weakness" } Skill{ "Trinity", set = 2 }'), "Sets()", 7)
 
 
 def floors(tmp):

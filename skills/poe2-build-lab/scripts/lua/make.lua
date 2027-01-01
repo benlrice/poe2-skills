@@ -14,7 +14,7 @@ end
 function Quests(choice) for id, n in pairs(B.spec.nodes) do if n.isQuestReward and QUESTS[n.dn] and QUESTS[n.dn][1] <= B.characterLevel then if not n.alloc then B.spec:AllocNode(n) end if choice and choice[n.dn] then B.spec:SwitchVariantNode(id, n.options[choice[n.dn]].effectId) end end end B.spec:BuildAllDependsAndPaths() Refresh() end
 local ATTR = { Str = 1, Dex = 2, Int = 3 }
 function Attribute(name) B.spec.attributeIndex = assert(ATTR[name], "Str, Dex or Int") end
--- shortest path to each notable, keystone, or node id, in order; set = 1 or 2 spends weapon-set points
+-- shortest path to each notable, keystone, or node id, in order; set = 1, 2 or 3 spends weapon set points
 function Path(list, set) for _, k in ipairs(type(list) == "table" and list or { list }) do
 	local n = Node(k) B.spec.allocMode = set or 0 local before = Used() if not n.alloc then assert(n.path, "no path to " .. tostring(k)) B.spec:AllocNode(n) end B.spec.allocMode = 0 Refresh() P("path", k, (Used() - before) .. " points") took(n) end end
 function Ascend(list) for _, k in ipairs(list) do local n for _, x in pairs(B.spec.nodes) do if x.dn == k and x.ascendancyName == B.spec.curAscendClassName then n = x end end
@@ -26,7 +26,7 @@ local function gem(name, level, quality)
 	return { nameSpec = d.name, gemId = d.id, gemData = d, level = level, quality = quality or 0, enabled = true, enableGlobal1 = true, enableGlobal2 = true, count = 1, corruptLevel = 0, corrupted = false }
 end
 -- Skill{ "Comet", "Support", ..., level = 19, quality = 20, set = 1 }: returns the group number
-function Skill(t) local g = { label = t.label or "", enabled = true, gemList = {}, set1 = t.set ~= 2, set2 = t.set ~= 1, mainActiveSkill = 1, mainActiveSkillCalcs = 1 }
+function Skill(t) local g = { label = t.label or "", enabled = true, gemList = {}, set1 = (t.set or 1) == 1, set2 = (t.set or 2) == 2, set3 = (t.set or 3) == 3, mainActiveSkill = 1, mainActiveSkillCalcs = 1 }
 	for i, name in ipairs(t) do g.gemList[i] = gem(name, i == 1 and t.level or nil, i == 1 and t.quality or 0) end
 	table.insert(B.skillsTab.socketGroupList, g) B.skillsTab:ProcessSocketGroup(g) Refresh() return #B.skillsTab.socketGroupList end
 function Group(name) if name == "Summon Squire" and SquireGroup() then return (SquireGroup()) end for i, g in ipairs(B.skillsTab.socketGroupList) do if g.gemList[1] and g.gemList[1].nameSpec == name then return i end end error("no group " .. name) end
