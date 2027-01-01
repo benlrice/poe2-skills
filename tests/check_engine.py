@@ -43,6 +43,8 @@ FACTS = [
     ("Golden Charm gives item rarity", "minimums.md", ["lookup", "Golden Charm", "--kind", "base"], r"while active: 15% increased Rarity"),
     ("Leopold's Applause lets penetration pass 0", "damage.md", ["lookup", "Leopold's Applause", "--kind", "unique", "--full"], r"Penetrate Elemental Resistances down to a minimum of -50%"),
     ("Burning Strikes counts physical damage only", "damage.md", ["lookup", "Burning Strikes", "--kind", "passive", "--full"], r"Gain 12% of Physical Damage as Extra Fire"),
+    ("A hit that can impale cannot extract", "interactions.md", ["lookup", "Impale", "--kind", "keyword", "--full"], r"Hits that can inflict Impale cannot Extract"),
+    ("Armour below 0 is about physical hits", "building-blocks.md", ["lookup", "Armour Break below 0", "--kind", "keyword", "--full"], r"more Physical damage from Hits"),
     ("Impale on a poisoned target erupts", "ailments.md", ["lookup", "Impale", "--kind", "keyword", "--full"], r"Poisoned target.*erupt"),
     ("Gain and conversion share the same two steps", "damage.md", ["lookup", "Damage Gained as extra", "--kind", "keyword", "--full"], r"same two step process"),
     ("Essence of the Breach fractures the item", "currency.md", ["lookup", "Essence of the Breach"], r"crafted and fractured"),
@@ -143,9 +145,11 @@ def stacking(tmp):
         pob("new", p, "-o", x, "--level", "90")
         out = pob("run", s, "-b", x)
         if out.count("OK\t") != rows or "WRONG" in out:
-            problems.append(f"damage.md disagrees on stacking ({out.count('OK')} of {rows} right): " + " / ".join(l for l in out.splitlines() if l.startswith("WRONG")))
+            problems.append(f"the mechanics notes disagree on {name} ({out.count('OK')} of {rows} right): " + " / ".join(l for l in out.splitlines() if l.startswith("WRONG")))
     weapon = 'Put("Weapon 1", "Rarity: RARE\\nTest\\n%s\\nImplicits: 0\\nAdds 1000 to 1000 Physical Damage") Skill{ "%s" } Main("%s")'
     bench("club", 'Start("Warrior", "Titan") ' + weapon % ("Wooden Club", "Boneshatter", "Boneshatter"), "Club()", 20)
+    bench("rules", 'Start("Warrior", "Titan") ' + weapon % ("Wooden Club", "Boneshatter", "Boneshatter"), "Rules()", 19)
+    bench("fuse", 'Start("Warrior", "Titan") ' + weapon % ("Wooden Club", "Earthquake", "Earthquake"), "Fuse()", 2)
     bench("lance", 'Start("Huntress", "Amazon") ' + weapon % ("Hardwood Spear", "Glacial Lance", "Glacial Lance"), "Lance()", 2)
     swap = ' Put("Weapon 1 Swap", "Rarity: RARE\\nTest\\nWooden Club\\nImplicits: 0\\n100% increased Damage\\n50% increased Curse Magnitudes") '
     bench("sets", 'Start("Warrior", "Titan")' + swap + (weapon % ("Wooden Club", "Boneshatter", "Boneshatter")).replace('Skill{ "Boneshatter" }', 'Skill{ "Boneshatter", set = 1 } Skill{ "Elemental Weakness" } Skill{ "Trinity", set = 2 }'), "Sets()", 7)

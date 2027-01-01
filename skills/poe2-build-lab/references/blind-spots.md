@@ -13,6 +13,7 @@ Observed on PoB2 0.28.1, patch 1.0. `UNREAD` in the tool's output marks a line P
 | Uses the Rage number you type in | A maximum Rage change shows nothing until you change `multiplierRage` too |
 | Has no Squire: no gear, skills or damage | A support Knight's number is only the Knight. The opt-in [preview](squire-preview.md) calculates him; otherwise judge by hand with `squire.md` in `poe2-meta` |
 | Has Iron Will and Iron Grip swapped: Will boosts projectile attacks, Grip boosts spells | A piece with both, like Irongrasp, comes out right. With only one, test it with the other's name |
+| Ignores the exposure and Withered settings when nothing in the build applies them, without a warning | Name the source first: a skill such as Frost Bomb, or a line such as `Inflict Lightning Exposure on Hit`. The Withered line needs its duration: `100% chance to inflict Withered for 8 seconds on Hit` |
 | Caps Subjugation's exposure at 80%, the limit before 1.0 | The game stops at 50%. Above 25,000 armour the number is too high: use `CONFIG` or a test item to bring armour to 25,000 for the damage figure |
 | Turns banner effects off unless `bannerPlanted` is set, including for The Fallen Formation, which never plants them | Set it for that armour too. Inspiring Leader reads 0 without it |
 | Removes Aspect of the Sisters when one of its three notables is refunded | A guide says the game keeps it. Check in game |

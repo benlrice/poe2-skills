@@ -58,9 +58,9 @@ Stacks or not · Timing words · Triggers and energy · Charges, Rage and rivals
 | Iron Reflexes | All evasion becomes armour. Evasion gear and evasion auras now feed armour; evade chance is gone |
 | Avatar of Fire | 75% of damage becomes fire and the rest is *lost* unless already fire. Convert the remaining 25% first, or start from fire. Damage gained as extra fire is kept; gained as any other type is lost ✓ |
 | Blood Magic | No mana. Anything reading maximum mana reads 0; reserving life lowers your pool |
-| Mind Over Matter + Eldritch Battery | Energy shield and mana become one pool in front of life. Pays twice the mana cost |
+| Mind Over Matter + Eldritch Battery | Energy shield and mana become one pool in front of life. Pays twice the mana cost and recovers mana at half the rate ✓, so plan recovery before the pool |
 | Chaos Inoculation | 1 life. Life-based effects (Holyflame Link, stun threshold in game) collapse; energy shield is everything |
-| Withering Disintegration | Withered boosts chaos *hits*; all damage over time is off |
+| Withering Disintegration | Withered boosts chaos *hits*, 50% increased damage taken at 10 stacks ✓, which adds to shock; all damage over time is off |
 | Resolute Technique | No crits, so crit supports, crit-triggered metas and "on crit" uniques are dead |
 | Elemental Equilibrium | Infusion remnants you create change element: fire to lightning, lightning to cold, cold to fire |
 | Whispers of Doom | Second curse, doubled activation delay. Aura curses (Blasphemy) hide the delay |
@@ -117,7 +117,7 @@ Sources: game text, [poe2db on Subjugation](https://poe2db.tw/us/Subjugation) an
 - **The Honoured Dead**: enemies you fully armour break count as on full life, and your crits break 500 to 750 armour. So "against full life" bonuses last the whole fight. Hinekora's Sight supplies the crits. [Palsteron](https://www.youtube.com/watch?v=JGaysvDCncw) levels warriors on the pair.
 - **Herald of Chayula**: every *non-herald attack hit* adds the same flat Decay (108 at gem level 20), whatever its damage. Fast, many-hit attacks feed it best. With Threads of Chaos (Weaving Fire), its chaos explosions also ignite.
 - **Impale on Herald of Chayula**: the explosions impale, but they ignore your weapon, so the impales need flat physical damage from elsewhere, such as gloves and rings *([CaptainLance9](https://www.youtube.com/watch?v=JxOu0RJJbfM), one source)*.
-- **Shadow Assault with Ancestral Crescendo**: the final strike is Boosted, so also Empowered. With "Hits with Empowered Attacks Impale" (an Assassin coin, or Weapon Mastery: Malice) each one leaves an impale for the next to extract, which feeds Jagged Edge.
+- **Shadow Assault with Ancestral Crescendo**: the final strike is Boosted, so also Empowered. With "Hits with Empowered Attacks Impale" (an Assassin coin, or Weapon Mastery: Malice) each one leaves an impale. The combo's ordinary strikes extract them, because a hit that can inflict Impale cannot extract one, and that feeds Jagged Edge.
 - **Winter's Bite**: its Opening Blow freezes, once per enemy and at 40 to 50% less duration. The text makes no exception for bosses, and [Zizaran's editor](https://www.youtube.com/watch?v=jv05etNesQM) freezes pinnacle bosses with it from the second weapon set, expecting a fix.
 - **Uruk's Smelting**: 70% more armour break, and each full break adds a permanent 5% physical damage taken, up to 20%. A Mail Breaker breaks 400 to 500 armour on every ambushing hit.
 - **Lundara's Gale**: cooldown recovery on the storm it supports also speeds up the Gale.
