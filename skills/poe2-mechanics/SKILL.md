@@ -16,6 +16,8 @@ pob.py lookup NAME [--kind gem|support|unique|passive|keyword|base|rune|essence|
 
 `pob.py` lives in `poe2-build-lab/scripts`. `lookup` searches names and text, so it also answers reverse questions: `lookup "Grants Skill" --kind unique --limit 250`, `lookup "consumed a" --kind support`. Look up every keyword the text uses, too; most "does it work with" questions are settled by a keyword definition.
 
+For what makes, spends or pairs with something across the whole game, ask `pob.py graph term NAME` or `graph ask NAME`, after reading `knowledge-graph.md` in `poe2-build-lab`.
+
 Without Path of Building installed, use poe2db.tw or poe2wiki.net and check the page's patch.
 
 Done when you hold the exact wording of every piece in the question.

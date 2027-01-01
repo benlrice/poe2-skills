@@ -7,6 +7,8 @@ Ten [Agent Skills](https://agentskills.io/specification) for Path of Exile 2, on
 **Changing the skills**:
 
 - `python skills/poe2-build-lab/scripts/pob.py setup --preview squire`, then `python tests/check_engine.py` (about 80 seconds; on macOS and Linux run `pob.py luajit` once first). It must end with "everything agrees".
+- `python tests/test_switchboard.py` checks the switchboard, and that the pinned knowledge graph answers through it.
+- The knowledge graph lives in [poe2-knowledge-graph](https://github.com/benlrice/poe2-knowledge-graph). Change it there, then run `python tests/pin_graph.py COMMIT` here. To try a local copy first, set `POE2_GRAPH_DIR` to its folder. If you change a name or row it uses in `switchboard.py`, raise `API` in both.
 - `python tests/test_craft.py` checks the crafting link and odds commands.
 - `gh skill publish --dry-run` checks the format.
 - **`main` takes pull requests only**, and only once every check passes.

@@ -25,6 +25,8 @@ For every debuff, charge or infusion in the loop, answer four questions. They ar
 - **Whose hit is it?** Your global stats reach your own skills, and usually miss minions.
 - **What is each weapon set for?** A second set often exists to cast one long buff, or to keep a harmful modifier away from a skill. Check each skill's set, the split passives and auras against `weapon-sets.md` in `poe2-mechanics`; an empty second set is usually the cheapest upgrade.
 
+`pob.py graph check -b build.xml -s state.lua` drafts this map: what is needed with no maker, what is made with no user, and each setting that is off while the build has a source for it. Read the text behind a line before reporting it (`knowledge-graph.md` in `poe2-build-lab`).
+
 Then price each link with `pob.py links`. If it calls the main skill's damage tiny, check `blind-spots.md` before believing it.
 
 When you were only asked how the build works, stop here: explain the loop, and say which parts are read from text and which are your inference.
@@ -43,6 +45,8 @@ Done when each gap to the peers is either an upgrade candidate or explained.
 ## 4. Test the candidates
 
 Run each through `poe2-build-lab`. Judge a piece on every job it does before calling it weak: clear as well as bosses, area as well as damage, gem colour, recovery, the ally or armour half of an aura.
+
+`pob.py toggle on --kind unique,support,notable` finds candidates you would not have thought of; each is measured free of its cost, so build the good ones properly.
 
 Items to look at first because they are cheap: gem swaps, refunded dead nodes, anoints, resistances over cap, omens and currency already owned.
 

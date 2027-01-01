@@ -28,7 +28,7 @@ Done when every common choice is either adopted or refused with a reason, and yo
 
 ## 3. Write the engine
 
-Choose the parts from `building-blocks.md` in `poe2-mechanics`: a maker, a spender and a multiplier, with every joint checked. Then write, in order: what builds each resource, what spends it, what must be up when the main hit lands, and what keeps the player alive and supplied with mana. Read the game text of every gem and node in it with `lookup` in `poe2-build-lab`; the four questions in `poe2-build-review` step 2 catch the usual mistakes.
+Choose the parts from `building-blocks.md` in `poe2-mechanics`: a maker, a spender and a multiplier, with every joint checked. Widen the search with `pob.py graph term` on the resource and `graph pairs` on the test character closest to your idea (`knowledge-graph.md` in `poe2-build-lab`). Then write, in order: what builds each resource, what spends it, what must be up when the main hit lands, and what keeps the player alive and supplied with mana. Read the game text of every gem and node in it with `lookup` in `poe2-build-lab`; the four questions in `poe2-build-review` step 2 catch the usual mistakes.
 
 Done when each piece has a job and each thing spent has a source.
 
@@ -42,7 +42,9 @@ Copy [plan-skeleton.lua](references/plan-skeleton.lua), fill in its `BUILD` tabl
 - **Uniques**: a finished build usually wears about two, each doing a job no rare can. See step 5.
 - **Ascendancy**: if more than one fits, run the same plan with each and compare. Work out by hand what PoB reads as nothing.
 
-Done when the plan prints `LEGAL` and `summary` on the saved file agrees, run with a state file holding the same `CYCLE` and `MANA`.
+- **Joints**: run `pob.py graph check` on the saved file with that state. Give every "needed" line a source, and set each condition marked `SOURCE` that the engine really keeps up.
+
+Done when the plan prints `LEGAL`, every joint has two sides, and `summary` on the saved file agrees, run with a state file holding the same `CYCLE` and `MANA`.
 
 ## 5. Drive it to finished
 
