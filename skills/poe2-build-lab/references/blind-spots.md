@@ -6,6 +6,7 @@ Observed on PoB2 0.28.1, patch 1.0. `UNREAD` in the tool's output marks a line P
 |---|---|
 | Ignores "Inflict Elemental Exposure on Hit while you have X socketed" | Replace the line with `Inflict Elemental Exposure on Hit, lowering total Elemental Resistances by N%` |
 | Ignores "Skills that have consumed a Frenzy Charge Gain 15% of Damage as Extra ..." | The notable reads 0% and is real damage. Keep it; estimate separately |
+| Applies all conversion, then every "gain as extra" | "Gain X% of Physical" reads 0 once gear or supports convert all physical. The game's text leaves that order open, so call the figure unconfirmed. "Gain X% of Damage" is not affected |
 | Trusts the Trinity affinity you type in | Changing weapon or gloves can starve an element. Check with `hits` and `affinity` |
 | Treats charms and "when Stunned" effects as always on | Quote effective health with and without. A single stone charm can move it by a quarter |
 | Uses the Rage number you type in | A maximum Rage change shows nothing until you change `multiplierRage` too |

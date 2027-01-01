@@ -9,17 +9,18 @@ Order of a hit · Conversion · Increased and more · Crit · Accuracy · Enemy 
 
 1. **Base**: weapon damage (attacks) or the gem's own (spells), times the skill's damage percentage.
 2. **Added damage**, scaled by the skill's effectiveness. A slow skill with 300% gets three times the flat roll a 100% skill does.
-3. **Conversion**, skill's own first, then everything else.
-4. **Gained as extra**.
-5. **Increased**, then **more**, for the final type.
-6. **Crit**.
-7. **Enemy**: hit chance, resistance or armour, then damage taken.
+3. **Conversion and "gained as extra"**, the skill's own first, then everything else.
+4. **Increased**, then **more**, for the final type.
+5. **Crit**.
+6. **Enemy**: hit chance, resistance or armour, then damage taken.
 
 ## Conversion and gain
 
 - Each of the two conversion steps caps at 100%; above that, every part is scaled down to fit.
 - Converted damage uses modifiers of the **new type only**. This is unlike Path of Exile 1.
-- "Gain X% as extra Y" adds Y without removing anything, computed after conversion, from what remains plus what was converted in.
+- "Gain X% as extra Y" adds Y without removing anything. Two gains do not feed each other ✓.
+- **Read what the gain counts.** "Gain X% of **Damage**" reads the whole hit, so conversion never hurts it. "Gain X% of **Physical** Damage" reads only physical, and a skill's own conversion has already taken its share. On Glacial Lance (80% cold by itself), 12% of Damage as extra fire adds 12%, and 12% of Physical adds 2.4% ✓. Burning Strikes, Unquenchable Iron and Electrocuting Exposure are of the Physical kind.
+- **Unsettled**: the same physical gain when *gear or supports* do the converting. Path of Building converts first, so at 100% converted the gain is worth 0. The game's text puts both in the same step without giving an order, and guides disagree. Test it: with everything converted, take the gain off and see whether its damage type leaves the skill's tooltip.
 - Damage over time can be neither converted nor gained.
 - **Consequence**: converting everything to one type makes one penetration, exposure and increased-damage line cover the whole hit. Splitting types feeds effects that count elements, and costs that focus.
 
@@ -48,11 +49,11 @@ Order of a hit · Conversion · Increased and more · Crit · Accuracy · Enemy 
 
 ## Enemy mitigation
 
-- **Resistance**: `× (1 − resistance)`. Curses and exposure can take it below 0. **Penetration stops at 0** ✓: against an enemy already at 0 or lower it does nothing.
+- **Resistance**: `× (1 − resistance)`. Curses and exposure can take it below 0. **Penetration stops at 0** ✓: against an enemy already at 0 or lower it does nothing. Leopold's Applause (gloves) moves that stop to −50%, so with them penetration keeps its value under curses and exposure ✓.
 - So lower resistance first, then count penetration only on what is left. Quote penetration with your exposure and curses on; without them it looks two or three times better than it is.
 - **Armour** (physical hits): `reduction = armour / (armour + 10 × hit)` ✓, enemies capped at 75%. Big hits ignore most of it.
 - **Armour Break** at 0 removes it and adds 25% increased physical damage taken from hits, for 15 s. You break 3× against normal and 2× against magic monsters.
-- **Damage taken** (shock, Parried, Intimidate) multiplies the result.
+- **Damage taken** multiplies the result, in two buckets. Every *increased* source adds up first ✓: shock 20%, Intimidate 10% and fully broken armour 25% (physical hits) make +55%, not 1.2 × 1.1 × 1.25 = +65%. *More*, such as Parried, multiplies separately. A second increased source is worth less than it says: Intimidate adds 8.3% to a shocked enemy.
 - Debuffs weaken on tougher monsters. Curses, exposure and slows: 15% less on magic, 30% less on rare, **50% less on unique**.
 
 ## Speed and DPS
