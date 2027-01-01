@@ -1,6 +1,6 @@
 ---
 name: poe2-mechanics
-description: Rules and maths of Path of Exile 2. Use for how damage, mitigation, ailments, immunities or stacking work, or what a gem, unique, passive or keyword does and what it interacts with.
+description: Rules and maths of Path of Exile 2. Use for how damage, mitigation, ailments, immunities or stacking work, or what a gem, unique, passive or keyword does and what it interacts with, or how weapon sets and swapping work.
 license: MIT
 ---
 
@@ -29,6 +29,7 @@ Done when you hold the exact wording of every piece in the question.
 | Ignite, shock, chill, freeze, bleed, poison, stun, slow: chance, magnitude, buildup | [ailments.md](references/ailments.md) |
 | "How do I stop X happening to me" | [immunities.md](references/immunities.md) |
 | Whether two things stack, override, trigger or enable each other, scaling exposure or Parried, banners | [interactions.md](references/interactions.md) |
+| Weapon sets: what swaps, what carries over, splitting passives, what to put in the second set | [weapon-sets.md](references/weapon-sets.md) |
 | Whether advice or a guide predates 1.0 | [patch-1.0.md](references/patch-1.0.md) |
 
 ## 3. Reason in the game's order

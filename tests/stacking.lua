@@ -45,3 +45,21 @@ function Lance()
 		{ "gain of Damage sees it all", 1.12, "Gain 12% of Damage as Extra Fire Damage" },
 	})
 end
+-- Weapon sets (weapon-sets.md, blind-spots.md). g: 1 is the set I attack, 2 the curse, 3 the aura.
+function Sets()
+	local base, g, names = nil, {}, { Boneshatter = 1, ["Elemental Weakness"] = 2, Trinity = 3 }
+	for _, x in ipairs(B.skillsTab.socketGroupList) do local i = x.gemList[1] and names[x.gemList[1].nameSpec] if i then g[i] = x end end
+	local function hit(curse, aura) g[2].enabled, g[3].enabled = curse ~= nil, aura ~= nil g[2].set1 = curse ~= 2 g[3].set1 = aura ~= 2 return read("100% of Physical Damage Converted to Fire Damage", { configResonanceCount = 300 }).AverageHit end
+	local function row(name, ok) P(ok and "OK" or "WRONG", name) end
+	base = hit() row("swap weapon's damage stays in its set", math.abs(Out().MainHand.AverageHit - base) < 1 and Out().WeaponSwapSpeed == 0)
+	local both, own = hit(1), hit(2) row("curse from set II uses set II's magnitude", both > base * 1.1 and (own / base - 1) / (both / base - 1) > 1.4)
+	local aura = hit(nil, 2) row("PoB counts the other set's aura", aura > base * 1.3 and #OtherSetBuffs() == 1)
+	ThisSetOnly() row("ThisSetOnly removes it", math.abs(Out().MainHand.AverageHit - base) < 1)
+	row("SetsOf", SetsOf(g[1]) == "I" and SetsOf(g[2]) == "I+II")
+	local near = {} for _, n in pairs(B.spec.nodes) do if n.type == "Notable" and OnTree(n) and n.path then near[#near + 1] = n end end
+	table.sort(near, function(a, b) return #a.path < #b.path or #a.path == #b.path and a.id < b.id end)
+	for set = 1, 2 do B.spec.allocMode = set B.spec:AllocNode(near[set]) end
+	local _, _, _, _, a, b = B.spec:CountAllocNodes() row("each set spends the same points", a > 0 and b > 0)
+	local keys = 0 for _, n in pairs(B.spec.nodes) do if n.type == "Keystone" and OnTree(n) and n.path and #n.path < 12 then B.spec:AllocNode(n) if n.allocMode ~= 0 then keys = keys + 1 end end end
+	row("no keystone in a set", keys == 0)
+end

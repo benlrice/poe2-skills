@@ -46,6 +46,7 @@ Group numbers shift when an item that grants a skill changes. After swapping a s
 | `Attribute("Int")` | what travel nodes become; `FitAttributes()` at the end turns some into whatever gear and gems lack |
 | `Put(slot, item text)` | equips an item; `File(name)` reads the text |
 | `Skill{ "Gem", "Support", ..., quality = 20, set = 1 }` | adds a group; levels default to the highest the character can use |
+| `Put("Weapon 1 Swap", ...)`, `set = 2` | the second weapon set: its weapon (`Weapon 2 Swap` for the off hand, `Weapon 1 Set 3` for the third set) and the skills ticked for it. `Path({...}, 2)` and `Grow(n, w, { set = 2 })` spend weapon set points there |
 | `Main("Gem", 2)` | the measured skill; the number picks one inside a meta gem. `Main("Gem", 1, 2)` picks part 2 of a skill with several, such as an explosion |
 | `Ascend{...}`, `Path{...}` | takes named nodes in order by the shortest route |
 | `Grow(points, weight, { avoid = {"life cost"}, max = 4 })` | spends points on the best gain each; weight 1 is all damage, 0 all health |
@@ -53,6 +54,8 @@ Group numbers shift when an item that grants a skill changes. After swapping a s
 | `METRIC = "AverageDamage"` | makes both of those judge one hit instead of damage per second |
 
 `Grow` only sees what PoB can calculate. Name the pieces that make the build work with `Path`, then let it fill the rest, and read each notable it bought: it will happily pay with a downside PoB ignores.
+
+`ThisSetOnly()` turns off persistent buffs the main skill's weapon set does not have; PoB counts them otherwise.
 
 `CONFIG` in a state file or plan replaces the whole scenario; anything you leave out goes back to PoB's default.
 

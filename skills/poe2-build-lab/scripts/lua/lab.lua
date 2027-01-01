@@ -34,6 +34,13 @@ function OnTree(n) return n.x and n.linked and #n.linked > 0 and not n.ascendanc
 function Node(key) if type(key) == "number" then return assert(B.spec.nodes[key], "no node " .. key) end local best for _, n in pairs(B.spec.nodes) do if n.dn == key and OnTree(n) and (not best or n.alloc or (not best.alloc and (n.pathDist or 999) < (best.pathDist or 999))) then best = n end end return assert(best, "no node " .. key) end
 function Take(key) local n = Node(key) if not n.alloc then B.spec:AllocNode(n) Refresh() end end
 function Refund(key) local n = Node(key) if n.alloc then assert(#n.depends == 1, Desc(n) .. " has " .. (#n.depends - 1) .. " node(s) hanging off it") B.spec:DeallocNode(n) Refresh() end end
+-- The weapon sets a skill group is ticked for, such as "I+II".
+function SetsOf(g) local t, all = {}, B.itemsTab:GetWeaponSetCount() for i = 1, all do if g["set" .. i] ~= false then t[#t + 1] = ("I"):rep(i) end end return table.concat(t, "+") end
+-- Persistent buffs ticked only for a set the main skill does not use. PoB adds their bonus anyway; the game does not.
+function OtherSetBuffs() local now, t = B.calcsTab.mainEnv.weaponSet, {} for i, g in ipairs(B.skillsTab.socketGroupList) do local e = g.gemList[1] and g.gemList[1].gemData and g.gemList[1].gemData.grantedEffect
+	if g.enabled and g["set" .. now] == false and e and e.skillTypes and e.skillTypes[SkillType.HasReservation] then t[#t + 1] = { i, e.name, g } end end return t end
+-- Turns those off, for a true figure. Put it in a state file's APPLY.
+function ThisSetOnly() for _, x in ipairs(OtherSetBuffs()) do x[3].enabled = false end Settle() end
 function Calc() Settle() local c = B.calcsTab:GetMiscCalculator() return c, c({}) end
 -- Damage of the chosen skill. When you only summon, it is the minion's: PoB reports yours as 0. key picks another figure, such as AverageDamage.
 function Damage(o, key) key = key or "TotalDPS" local v = o[key] or 0 return v > 0 and v or o.Minion and o.Minion[key] or 0 end

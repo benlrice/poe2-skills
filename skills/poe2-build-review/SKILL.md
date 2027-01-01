@@ -23,7 +23,7 @@ For every debuff, charge or infusion in the loop, answer four questions. They ar
 - **Who applies it, who spends it, and which skills can never do both?** A hit that inflicts Impale cannot extract one.
 - **Does a tag trigger it without the damage?** A skill tagged chaos can set off "on Hit with Chaos Skills" while dealing none.
 - **Whose hit is it?** Your global stats reach your own skills, and usually miss minions.
-- **What is each weapon set for?** A second set often exists to cast one long buff, or to keep a harmful modifier away from a skill.
+- **What is each weapon set for?** A second set often exists to cast one long buff, or to keep a harmful modifier away from a skill. Check each skill's set, the split passives and auras against `weapon-sets.md` in `poe2-mechanics`; an empty second set is usually the cheapest upgrade.
 
 Then price each link with `pob.py links`. If it calls the main skill's damage tiny, check `blind-spots.md` before believing it.
 
