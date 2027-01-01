@@ -21,7 +21,8 @@ Row = collections.namedtuple("Row", "side kind place name dps ehp how waits unre
 
 def run(script, build, state, *args, timeout=900):
     """One engine process. Returns its lines, split on tabs."""
-    cmd = [sys.executable, POB, "run", script, "-b", build] + (["-s", state] if state else []) + [str(a) for a in args]
+    # options first: Python 3.9 rejects them between the script and its arguments
+    cmd = [sys.executable, POB, "run", "-b", build] + (["-s", state] if state else []) + [script] + [str(a) for a in args]
     with ENGINES:
         r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf8", errors="replace", timeout=timeout)
     if r.returncode:
