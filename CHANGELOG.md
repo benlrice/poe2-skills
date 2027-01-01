@@ -4,7 +4,7 @@ Releases are named for the Path of Exile 2 patch they were written for, plus a n
 
 ## 1.0.1-12
 
-Four very different builds taken through the lab: a damage over time caster, a minion army, a two-set archer and the common guides the notes never mentioned.
+Four very different builds taken through the lab: a damage over time caster, a minion army, a two-set archer, and the mechanics that common guides rely on. The notes now hold parts to build with, not builds to copy.
 
 - **Fixed**: damage over time counts. For a skill like Essence Drain, `item` and `nodes` called every option a 100% loss, `refunds` could not rank by damage, and `floors` read 0. Ailment damage now counts in all of them too.
 - **Fixed**: `Grow` with weapon set points could report 4 spent and take 14, by routing around the other set's branch.
@@ -12,7 +12,9 @@ Four very different builds taken through the lab: a damage over time caster, a m
 - **Fixed**: `Grow` stopped with points unspent when nothing useful was within 4 steps. It now looks up to 8 away.
 - **New**: spectres and tamed beasts. `lookup --kind spectre` shows their Spirit cost and skills, and a plan can summon them.
 - **New**: `links` and `summary` list every part of a skill and every skill of a minion, and say when a figure is one minion's.
-- **New**: a dozen build engines, such as Thorns, Shield Wall, Stormblast Bolts, Walking Calamity, Essence Drain and minion armies.
+- **New**: `building-blocks.md` sorts pieces by what they do: what multiplies a hit, what sets up what, what makes and spends each resource, which stat turns into which, and what each ascendancy changes.
+- **New**: `progression.md` covers each stage from Act 1 to five endgame tiers ranked by how hard pieces are to get, with a solo self-found order and a checklist for switching.
+- **Removed**: the build recipes, the worked Comet guide and the leveling walkthrough. Their mechanics moved into the two files above and `early-pieces.md`.
 - **Corrected**: enemies pinned by a Tactician with Right Where We Want Them cannot act. The notes said pinned enemies always can.
 
 ## 1.0.1-11

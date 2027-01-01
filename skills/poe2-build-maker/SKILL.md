@@ -1,6 +1,6 @@
 ---
 name: poe2-build-maker
-description: Designs a new Path of Exile 2 build from scratch, or writes a full build guide. Use when asked for a PoE2 build around a skill, class, unique or budget with no character yet, for a league starter, for leveling gear and skills, or to turn a build into a guide others can follow.
+description: Designs a new Path of Exile 2 build from scratch, or writes one up. Use when asked for a PoE2 build around a skill, class, unique or budget with no character yet, for a league starter, for leveling gear and skills, for what to aim at in each act, in maps or at an endgame budget, or to turn a build into a guide others can follow.
 license: MIT
 compatibility: "Needs the poe2-build-lab skill, with Python 3.9+, to build and check a plan."
 ---
@@ -28,18 +28,18 @@ Done when every common choice is either adopted or refused with a reason, and yo
 
 ## 3. Write the engine
 
-In order: what builds each resource, what spends it, what must be up when the main hit lands, and what keeps the player alive and supplied with mana. Read the game text of every gem and node in it with `lookup` in `poe2-build-lab`; the four questions in `poe2-build-review` step 2 catch the usual mistakes.
+Choose the parts from `building-blocks.md` in `poe2-mechanics`: a maker, a spender and a multiplier, with every joint checked. Then write, in order: what builds each resource, what spends it, what must be up when the main hit lands, and what keeps the player alive and supplied with mana. Read the game text of every gem and node in it with `lookup` in `poe2-build-lab`; the four questions in `poe2-build-review` step 2 catch the usual mistakes.
 
 Done when each piece has a job and each thing spent has a source.
 
 ## 4. Build it in the lab
 
-Write a plan file with the verbs in `poe2-build-lab`'s `scripting.md`, and run `pob.py new`. [The Comet example](examples/comet-stormweaver/plan.lua) covers three levels from one file.
+Write a plan file with the verbs in `poe2-build-lab`'s `scripting.md`, and run `pob.py new`. [example-plan.lua](references/example-plan.lua) shows the verbs, with three levels from one file.
 
 - **Gear**: rares with rolls from the middle tiers, looked up with `mods`. The check refuses anything that cannot roll. Uniques only if the brief allows them.
 - **Tree**: `Path` to what the engine needs, then `Grow` for the rest. Read every notable it buys and block the harmful ones with `avoid`.
 - **Supports**: run `BestSupports` on the finished character, since results change with gear, then remove any that break the engine or the mana.
-- **Stages**: leveling, early maps, finished. Where the engine needs a gem or Spirit the character does not have yet, plan a different, simpler skill set for that stage. For a second character, or any question about leveling gear, read [leveling.md](references/leveling.md).
+- **Stages**: read [progression.md](references/progression.md) for what each act, maps and the endgame tiers make possible, and plan one state per stage with its switch condition. Where the engine needs a gem or Spirit the character does not have yet, plan a simpler skill set for that stage. For low-level uniques, read [early-pieces.md](references/early-pieces.md).
 
 Done when every stage prints `LEGAL`, each `note` line has an answer, and `summary` on the saved file matches.
 

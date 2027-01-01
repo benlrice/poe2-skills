@@ -19,7 +19,7 @@ Give the player the link and read the page once it is open in their browser, or 
 - Leagues have separate pages. Solo self-found and hardcore ladders answer different questions from trade; use the one the player is in.
 - The page takes a few seconds to fill. An empty list means it has not loaded.
 
-[archetypes.md](references/archetypes.md) explains the engine behind each ascendancy's common pieces, without figures. For a Knight or anything with a Squire, read [squire.md](references/squire.md) as well. If the live page is out of reach, answer from these and say that current popularity was not checked.
+`building-blocks.md` in `poe2-mechanics` explains why pieces work together and what each ascendancy changes, without figures. For a Knight or anything with a Squire, read [squire.md](references/squire.md) as well. If the live page is out of reach, answer from these and say that current popularity was not checked.
 
 Done when you have the sample size, league and date, and the usage of each piece in question, or have said it was not checked.
 

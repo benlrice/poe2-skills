@@ -11,17 +11,20 @@ from concurrent.futures import ThreadPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 POB = os.path.join(ROOT, "skills", "poe2-build-lab", "scripts", "pob.py")
-PLAN = os.path.join(ROOT, "skills", "poe2-build-maker", "examples", "comet-stormweaver", "plan.lua")
+PLAN = os.path.join(ROOT, "skills", "poe2-build-maker", "references", "example-plan.lua")
 BASE = os.path.join(HERE, "baseline.json")
 ENGINE = os.path.join(os.environ.get("POE2_LAB_DIR") or os.path.join(os.environ.get("LOCALAPPDATA") or os.path.expanduser("~/.local/share"), "poe2-build-lab"), "pob")
 TOLERANCE = 0.02
 
 # Facts the notes rely on. (what it is, where it is written down, command, text the output must hold)
 FACTS = [
-    ("Top cast speed on a ring needs item level 60", "guide.md", ["mods", "increased cast speed", "--slot", "ring"], r"(?m)^60\tSuffix\t\(19-20\)% increased Cast Speed"),
+    ("Top cast speed on a ring needs item level 60", "progression.md", ["mods", "increased cast speed", "--slot", "ring"], r"(?m)^60\tSuffix\t\(19-20\)% increased Cast Speed"),
     ("Exposure lowers resistances by 30%", "interactions.md", ["lookup", "Exposure", "--kind", "keyword", "--full"], r"30%"),
-    ("Energy is not gained from triggered skills", "comet guide", ["lookup", "Energy", "--kind", "keyword", "--full"], r"Energy cannot be gained from direct effects of Triggered Skills"),
-    ("Cast on Elemental Ailment reserves 100 Spirit", "comet guide", ["lookup", "Cast on Elemental Ailment", "--kind", "gem", "--full"], r"spiritReservationFlat 100"),
+    ("Energy is not gained from triggered skills", "interactions.md", ["lookup", "Energy", "--kind", "keyword", "--full"], r"Energy cannot be gained from direct effects of Triggered Skills"),
+    ("Cast on Elemental Ailment reserves 100 Spirit", "progression.md", ["lookup", "Cast on Elemental Ailment", "--kind", "gem", "--full"], r"spiritReservationFlat 100"),
+    ("The first +2 to minion levels needs item level 41", "progression.md", ["mods", "Level of all Minion Skills", "--slot", "amulet"], r"(?m)^41\tSuffix\t\+2 to Level of all Minion Skills"),
+    ("Flat Spirit starts at item level 16", "progression.md", ["mods", "to Spirit", "--slot", "amulet"], r"(?m)^16\tPrefix\t\+\(30-33\) to Spirit"),
+    ("The last campaign Spirit is 40 at area level 61", "progression.md", ["lookup", "Gemcrust Skull", "--kind", "quest"], r"\+40 to Spirit.*area level 61"),
     ("Dream Fragments stops chill and freeze", "immunities.md", ["lookup", "Dream Fragments", "--kind", "unique", "--full"], r"cannot be Chilled or Frozen"),
     ("The Hollowkeeper opens after two notables", "interactions.md", ["lookup", "The Hollowkeeper", "--kind", "passive", "--full"], r"50% reduced effect of Curses.*opens after: .* \+ "),
     ("Campaign Spirit comes from skulls", "gear-fit", ["lookup", "Spirit", "--kind", "quest"], r"Gemcrust Skull\t\+40 to Spirit \| Interlude 3, Kriar Village, area level 61"),

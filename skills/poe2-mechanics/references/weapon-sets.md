@@ -46,26 +46,24 @@ Blink, Convalescence, Sacrifice and Eternal Rage must be active in **every** set
 
 What is worth splitting: single-target against area; attack speed for a builder against damage for the spender; and for a utility set, curse magnitude, warcry speed, skill duration, Glory or movement. Keep life, resistances and Spirit shared.
 
-## What builds use the second set for
+## Jobs for the second set
 
-Of 57 [Maxroll](https://maxroll.gg/poe2/category/build-guides) build guides read on 1 January 2027, 46 mention weapon sets. The jobs:
-
-| Job | Second set | Example |
+| Job | Second set | Suits |
 |---|---|---|
-| Movement | Talisman for Pounce; dagger for Shroud, whose cooldown resets on a kill. Attack speed is the stat | [Knight](https://maxroll.gg/poe2/build-guides/charged-slash-eviscerate-knight-build-guide), casters, archers |
-| Curse or mark | Any weapon, plus curse passives | [Essence Drain Lich](https://maxroll.gg/poe2/build-guides/essence-drain-lich-build-guide) |
-| Warcries | Warcry passives; Redblade Banner doubles enemy Power | [Earthshatter Titan](https://maxroll.gg/poe2/build-guides/earthshatter-titan-build-guide) |
-| Buff before a fight | Chiming Staff for Sigil of Power | Minion Lich, Shaman, Infernalist |
-| Builder and spender | Fast spear for Whirling Slash, strong one for Twister | [Storm Wave Martial Artist](https://maxroll.gg/poe2/build-guides/hollow-focus-storm-wave-martial-artist-build-guide) |
+| Movement | Talisman for Pounce; dagger for Shroud, whose cooldown resets on a kill. Attack speed is the stat | melee without a dash, casters, archers |
+| Curse or mark | Any weapon, plus curse passives | damage over time, which keeps running through a swap |
+| Warcries | Warcry passives; Redblade Banner doubles enemy Power | slams and warcry payoffs |
+| Buff before a fight | Chiming Staff for Sigil of Power | casters and minion builds |
+| Builder and spender | Fast spear for Whirling Slash, strong one for Twister | any skill pair where one sets up the other |
 | A second damage skill | Different weapon, element or passives | Entangle with one staff, Thunderstorm with another |
-| No reloading | Same crossbow in both, a different ammunition ticked in each: both stay loaded | [Permafrost Witchhunter](https://maxroll.gg/poe2/build-guides/permafrost-bolt-witchhunter-build-guide) |
-| Two auras for one price | Each ticked only where its skill is used: 30 Spirit runs two 30-Spirit buffs | [Galvanic Rounds Deadeye](https://maxroll.gg/poe2/build-guides/galvanic-rounds-deadeye) |
+| No reloading | Same crossbow in both, a different ammunition ticked in each: both stay loaded | crossbows that freeze, then consume it |
+| Two auras for one price | Each ticked only where its skill is used: 30 Spirit runs two 30-Spirit buffs | two main skills, each with its own buff |
 | Same weapon, two trees | Locked weapon, passives split | Clear and boss versions of one skill |
 | Keeping a rule away | A unique with a drawback sits in the set that does not mind it | Avatar of Fire from The Flame of Hope |
 
 - **Rigwald's Ferocity** rewards the split by itself: 30% attack speed for 15% less damage in set I, 30% more damage for 10% less attack speed in set II. Fast skills go in I, slow hits in II.
 - Concoctions need an **unarmed** set, so leave one empty.
-- **Snapshots**: one guide enters each area in a set full of Remnant passives, then swaps, and [keeps their benefit](https://maxroll.gg/poe2/build-guides/lightning-minion-acolyte-of-chayula-build-guide) until the next area or level *(guide, one source)*. Forgetting costs it half its damage, and GGG may remove it, so never build a plan on it alone.
+- **Snapshots**: one player enters each area in a set full of Remnant passives, then swaps, and [keeps their benefit](https://maxroll.gg/poe2/build-guides/lightning-minion-acolyte-of-chayula-build-guide) until the next area or level *(guide, one source)*. Forgetting costs it half its damage, and GGG may remove it, so never build a plan on it alone.
 
 ## Setting it up
 
