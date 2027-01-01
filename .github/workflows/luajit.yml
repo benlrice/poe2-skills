@@ -1,0 +1,68 @@
+name: LuaJIT
+# Builds the one program the lab needs, from LuaJIT's own source, and runs the lab with it.
+on:
+  push:
+    branches: [lua]
+permissions:
+  contents: read
+env:
+  LUAJIT: b82d612fe6d4d9901e63cb9fb9d7ddd201b03180
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: windows-latest, name: windows-x64}
+          - {os: ubuntu-22.04, name: linux-x64}
+          - {os: ubuntu-22.04-arm, name: linux-arm64}
+          - {os: macos-15, name: macos-arm64}
+          - {os: macos-15-intel, name: macos-x64}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Source
+        shell: bash
+        run: |
+          curl -fsSL "https://codeload.github.com/LuaJIT/LuaJIT/tar.gz/$LUAJIT" | tar xz
+          mv "LuaJIT-$LUAJIT" luajit-src
+      - name: Build on Windows
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: |
+          for /f "delims=" %%i in ('"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath') do call "%%i\VC\Auxiliary\Build\vcvars64.bat"
+          cd luajit-src\src
+          call msvcbuild.bat static
+          copy luajit.exe ..\..\luajit-windows-x64.exe
+      - name: Build elsewhere
+        if: runner.os != 'Windows'
+        env:
+          MACOSX_DEPLOYMENT_TARGET: "11.0"
+        run: |
+          make -C luajit-src -j4 > /dev/null
+          cp luajit-src/src/luajit luajit-${{ matrix.name }}
+          strip luajit-${{ matrix.name }} || true
+      - name: It runs, and knows Path of Building's syntax
+        shell: bash
+        run: |
+          ls -l luajit-${{ matrix.name }}*
+          ./luajit-${{ matrix.name }}* -e 'local a, b = 1 a += 1 b = b?.c print(jit.version, jit.os, jit.arch, a)'
+          if command -v ldd > /dev/null && [ "$RUNNER_OS" = Linux ]; then ldd luajit-${{ matrix.name }}; fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: luajit-${{ matrix.name }}
+          path: luajit-${{ matrix.name }}*
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: The same answers as Python
+        shell: bash
+        env:
+          PYTHONUTF8: "1"
+        run: |
+          export POE2_LUAJIT="$(ls $PWD/luajit-${{ matrix.name }}*)"
+          python skills/poe2-build-lab/scripts/pob.py setup
+          python tests/same_as_python.py

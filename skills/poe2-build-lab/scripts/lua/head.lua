@@ -43,8 +43,8 @@ function PLoadModule(f,...) if not f:match("%.lua") then f=f..".lua" end local f
 local req=require
 -- lua-utf8 ships as a Windows DLL. PoB only uses it to put separators in numbers and to edit text boxes, where plain strings do.
 local u8=setmetatable({next=function(s,i,n) i=(i or 0)+(n or 1) if i>=1 and i<=#s then return i,s:byte(i) end end},{__index=string})
-function require(n) if n=="lcurl.safe" or n=="lcurl" then return {} end if n=="lua-utf8" and package.config:sub(1,1)=="/" then return u8 end return req(n) end
-OUT=io.open(OUTFILE,"w")
+function require(n) if n=="lcurl.safe" or n=="lcurl" then return {} end if n=="lua-utf8" and not (OUTFILE and package.config:sub(1,1)=="\\") then return u8 end return req(n) end
+OUT=OUT or io.open(OUTFILE,"w")
 function P(...) local t={...} for i=1,select("#",...) do t[i]=tostring(t[i]) end OUT:write(table.concat(t,"\t"),"\n") OUT:flush() end
 -- its first line is a "#@" marker for PoB's own window, which the newest LuaJIT refuses
 do local f=assert(io.open("Launch.lua","rb")) local x=f:read("*a") f:close() assert(loadstring((x:gsub("^#[^\n]*","")),"@Launch.lua"))() end
