@@ -1,5 +1,7 @@
 -- Verbs for writing a build from nothing. `pob.py new plan.lua` loads this, runs the plan, checks it and saves it.
 LEVEL = tonumber(ARGS[4] ~= "" and ARGS[4]) TAKEN = {}   -- LEVEL comes from --level; TAKEN records the order points were spent
+-- The scenario a plan sets is also the one it is checked and saved with.
+local setConfig = SetConfig function SetConfig(t) CONFIG = t setConfig(t) end
 local function took(n) if n.type ~= "Normal" then TAKEN[#TAKEN + 1] = n.dn .. " (" .. Used() .. ")" end end
 function Budget() local quest = 0 for _, a in ipairs(B.acts) do if B.characterLevel >= a.level then quest = a.questPoints end end return B.characterLevel - 1 + quest + (Out().ExtraPoints or 0) end
 function Used() local n, asc, _, _, a, b, c = B.spec:CountAllocNodes() return n - (a + b + c - math.max(a, b, c)), asc end
@@ -47,7 +49,7 @@ local function worth(o, b, w) return w * math.log(math.max(1, dmg(o)) / math.max
 function BestSupports(name, total, opt) opt = opt or {} local part = MAIN and MAIN.statSet
 	local function dmg(o) if not opt.parts then return Damage(o, METRIC) * (METRIC and 1 or Uptime(o)) end local s = 0 for _, p in ipairs(opt.parts) do MAIN.statSet = p Settle() s = s + Damage(Out(), METRIC) end MAIN.statSet = part Settle() return s end
 	local g, avoid, old = B.skillsTab.socketGroupList[Group(name)], {}, B.mainSocketGroup for _, k in ipairs(opt.avoid or {}) do avoid[k] = true end
-	local fam = function(n) return (n:gsub(" [IVX]+$", "")) end local pool = {} for _, d in pairs(B.data.gems) do local e = d.grantedEffect if e and e.support and not avoid[d.name] and not avoid[fam(d.name)] and (opt.lineage or not e.isLineage and not (d.tags and d.tags.lineage)) then if not opt.tier or (d.Tier or 0) <= opt.tier then pool[#pool + 1] = d.name end end end
+	local fam = function(n) return (n:gsub(" [IVX]+$", "")) end local pool = {} for _, d in pairs(B.data.gems) do local e = d.grantedEffect if e and e.support and not avoid[d.name] and not avoid[fam(d.name)] and (opt.lineage or not e.isLineage and not (d.tags and d.tags.lineage)) then local alone = (e.description or ""):find("no other Support") if (not opt.tier or (d.Tier or 0) <= opt.tier) and not (alone and total > 1) then pool[#pool + 1] = d.name end end end
 	-- PoB pretends the last critical hit was 10 s ago, which maxes Inexorable Critical. Use this skill's own gap between them.
 	Settle() local o, input = Out(), B.configTab.input if (input.SecondsSinceInevitableCrit or 10) == 10 and (o.CritChance or 0) > 0 and (o.Speed or 0) > 0 then input.SecondsSinceInevitableCrit = math.min(10, math.floor(100 / o.CritChance / o.Speed + 0.5)) B.configTab:BuildModList() end
 	-- measure only supports that can attach to one of the group's skills
@@ -74,6 +76,11 @@ function BestBuffs(spirit) Settle() local o = Out() local d0, e0, m0, list, have
 			if ok then local a, b = (Damage(q) / math.max(1, d0) - 1) * 100, ((q.TotalEHP or 0) / math.max(1, e0) - 1) * 100 if a > 0.5 or b > 0.5 then list[#list + 1] = { math.max(a, b), d.name, cost, a, b, (q.ManaPerSecondCost or 0) - m0 } end end
 			L[n] = nil Refresh() end end end
 	Settle() table.sort(list, function(a, b) return a[1] > b[1] end) for i = 1, math.min(10, #list) do local r = list[i] P("buff", r[2], r[3] .. " Spirit", string.format("dps %+.0f%%  ehp %+.0f%%", r[4], r[5]), r[6] > 1 and string.format("costs %.0f more mana a second", r[6]) or "") end end
+-- Damage that rests on a condition in a passive's text, biggest first. PoB may assume it is met: read each, and refuse those the build breaks.
+function Assumed() Settle() local calc, base = Calc() local r = {}
+	for _, n in pairs(B.spec.allocNodes) do local txt = table.concat(n.sd or {}, " ; ") local low = txt:lower() if low:find(" if ") or low:find(" while ") or low:find("recently") or low:find(" within ") or low:find(" against ") or low:find(" per ") or low:find("for each") or low:find(" when ") then
+		local ok, q = pcall(calc, { removeNodes = { [n] = true } }) if ok and q.TotalEHP then local d = (Damage(base) / math.max(1, Damage(q)) - 1) * 100 if d > 0.3 then r[#r + 1] = { d, n.dn, txt } end end end end
+	table.sort(r, function(a, b) return a[1] > b[1] end) for _, x in ipairs(r) do P("assumed", x[2], string.format("%+.0f%%", x[1]), x[3]) end end
 -- Spend points greedily on the best gain per point. weight 1 = damage only, 0 = effective health only.
 -- Returns the points it spent. opt: max = longest step (4, widened to 8 when nothing nearer helps), set = weapon set, keystones = true, avoid = { words in a node's name or text }
 function Grow(points, weight, opt) opt = opt or {} local max, left = opt.max or 4, points
@@ -117,6 +124,48 @@ function Rollable(it) local lines, side, need, bad, pool = {}, { Prefix = 0, Suf
 	for _, m in ipairs(pool) do if #m > 0 and not groups[m.group] then local at = {} for i = 1, #m do for j, l in ipairs(lines) do if not used[j] and tier(l, m[i]) then at[i] = j break end end end
 		if #at == #m then for _, j in ipairs(at) do used[j] = true end groups[m.group] = true side[m.type] = side[m.type] + 1 need = math.max(need, m.level) end end end
 	for j, l in ipairs(lines) do if not used[j] then bad[#bad + 1] = l end end return side, need, bad end
+-- What one more modifier would add to the item in `slot`, best first: every kind it can roll up to item level `level`, at the middle of its best tier.
+-- "have" marks a kind already on it. Works on jewels too. Look here before deciding what a slot is for.
+local function plain(l) return (l:gsub("[%d%.%(%)%-]+", "#")) end
+local function ranked(slot, level, roll) local it = assert(Worn(slot), "nothing in " .. slot) local raw, calc, base = it:BuildRaw(), Calc() local best, list, taken = {}, {}, {}
+	for _, m in pairs(it.affixes or {}) do if (m.type == "Prefix" or m.type == "Suffix") and m[1] then for _, l in ipairs(it.explicitModLines) do if plain(l.line) == plain(m[1]) and not (m[2] and #it.explicitModLines == 1) then taken[m.group or ""] = true end end
+		if (m.level or 0) <= level then local w = 0 for i, k in ipairs(m.weightKey or {}) do if it.base.tags[k] or k == "default" then w = m.weightVal[i] break end end
+			local key = (m.group or "") .. plain(m[1]) if w > 0 and (not best[key] or m.level > best[key].level) then best[key] = m end end end end
+	for _, m in pairs(best) do local lines = {} for i = 1, 4 do if m[i] then lines[#lines + 1] = itemLib.applyRange(m[i], roll) end end
+		local ok, q = pcall(function() return calc({ repSlotName = slot, repItem = Item(raw .. "\n" .. table.concat(lines, "\n")) }) end)
+		if ok and q and q.TotalEHP then local d, e = Delta(q, base) if d > 0.3 or e > 0.3 then list[#list + 1] = { math.max(d, e), m, lines, d, e, taken[m.group or ""] } end end end
+	table.sort(list, function(a, b) if a[1] == b[1] then return a[2][1] < b[2][1] end return a[1] > b[1] end) return list, raw end
+function BestMods(slot, level, n) local list = ranked(slot, level, 0.5)
+	for i = 1, math.min(n or 12, #list) do local r = list[i] P("mod", slot, r[2].type, "level " .. r[2].level, string.format("dps %+.0f%%  ehp %+.0f%%", r[4], r[5]), table.concat(r[3], " / "), r[6] and "have" or "") end end
+-- Fill an item's open prefixes and suffixes with what helps most. Write resistances, Spirit and attributes on it first; they are needs, not gains.
+-- weight is how much damage counts against effective health, 0 to 1. roll is where in the tier it lands, 0.5 by default.
+function Fill(slot, level, opt) opt = opt or {} local w, most = opt.weight or 0.7, Worn(slot).type == "Jewel" and 2 or 3
+	for _ = 1, 6 do local side = Rollable(Worn(slot)) local list, raw = ranked(slot, level, opt.roll or 0.5) local best, score = nil, 0.2
+		for _, r in ipairs(list) do local v = r[4] * w + r[5] * (1 - w) if not r[6] and side[r[2].type] < most and v > score then best, score = r, v end end
+		if not best then break end Put(slot, raw .. "\n" .. table.concat(best[3], "\n")) Settle() P("fill", slot, string.format("dps %+.0f%%  ehp %+.0f%%", best[4], best[5]), table.concat(best[3], " / ")) end end
+-- Spend up to `points` on the nearest jewel sockets and fill each with a rare jewel made by Fill. base is Ruby, Emerald or Sapphire.
+function Jewels(points, base, opt) local stop, text = Used() + points, nil
+	while true do local best for _, n in pairs(B.spec.nodes) do if n.type == "Socket" and OnTree(n) and not n.alloc and n.path and B.itemsTab.slots["Jewel " .. n.id] and #n.path <= math.min(stop, Budget()) - Used() and (not best or #n.path < #best.path or #n.path == #best.path and n.id < best.id) then best = n end end
+		if not best then return end Path{ best.id } local slot = "Jewel " .. best.id
+		if text then Put(slot, text) else Put(slot, "Rarity: RARE\nPlan Jewel\n" .. base .. "\nImplicits: 0") Settle() Fill(slot, 82, opt) text = Worn(slot):BuildRaw() end end end
+-- Anoint the amulet with the notable that helps most, of those not taken. Pass avoid as for Grow.
+function Anoint(opt) opt = opt or {} local w, calc, base, r = opt.weight or 0.7, nil, nil, {} Settle() calc, base = Calc()
+	for _, n in pairs(B.spec.nodes) do if n.type == "Notable" and OnTree(n) and not n.alloc and n.recipe then local no, txt = false, (n.dn .. " " .. table.concat(n.sd or {}, " ")):lower() for _, a in ipairs(opt.avoid or {}) do no = no or txt:find(a:lower(), 1, true) end
+		if not no then local ok, q = pcall(calc, { addNodes = { [n] = true } }) if ok and q.TotalEHP then local d, e = Delta(q, base) r[#r + 1] = { d * w + e * (1 - w), n.dn, d, e } end end end end
+	table.sort(r, function(a, b) if a[1] == b[1] then return a[2] < b[2] end return a[1] > b[1] end) for i = 1, math.min(5, #r) do P("anoint", r[i][2], string.format("dps %+.0f%%  ehp %+.0f%%", r[i][3], r[i][4])) end
+	if r[1] then Put("Amulet", (Worn("Amulet"):BuildRaw():gsub("Implicits: (%d+)", function(n) return "Implicits: " .. (n + 1) .. "\n{enchant}Allocates " .. r[1][2] end, 1))) Settle() end end
+-- Endgame pieces a plan tends to forget. Called by Check from level 80.
+local function unfinished(o) local function todo(...) P("unfinished", ...) end
+	for _, k in ipairs{ "Weapon 1", "Weapon 2", "Helmet", "Body Armour", "Gloves", "Boots", "Amulet", "Ring 1", "Ring 2", "Belt" } do local it = Worn(k) if not it then if k ~= "Weapon 2" then todo(k, "empty") end
+		elseif it.rarity == "RARE" and it.affixes and it.base then local side = Rollable(it) local p, x = 3 - side.Prefix, 3 - side.Suffix if p > 0 or x > 0 then todo(k, "open prefixes " .. math.max(p, 0) .. ", open suffixes " .. math.max(x, 0)) end
+			if (it.base.weapon or it.base.armour) and #(it.runeModLines or {}) == 0 then todo(k, "no runes") end end end
+	local am = Worn("Amulet") if am and not am:BuildRaw():find("Allocates") then todo("Amulet", "no anoint") end
+	local jewels = 0 for id in pairs(B.spec.allocNodes) do if B.spec.nodes[id] and B.spec.nodes[id].type == "Socket" then jewels = jewels + 1 if not Worn("Jewel " .. id) then todo("Jewel " .. id, "empty socket") end end end if jewels == 0 then todo("jewels", "no sockets taken") end
+	local m = B.skillsTab.socketGroupList[B.mainSocketGroup] if m then if (m.gemList[1].quality or 0) < 20 then todo(m.gemList[1].nameSpec, "no gem quality") end if #m.gemList < 6 then todo(m.gemList[1].nameSpec, 6 - #m.gemList .. " support slots free") end end
+	if (o.SpiritUnreserved or 0) >= 30 then todo("Spirit", o.SpiritUnreserved .. " spare: try BestBuffs") end
+	if (o.CritChance or 0) >= 15 and not B.configTab.input.conditionCritRecently then todo("config", "crits often, but conditionCritRecently is off, so PoB pays for bonuses that need no recent crit") end
+	if not MANA and (o.ManaPerSecondCost or 0) > 2 * (o.ManaRegenRecovery or 0) then todo("mana", "no MANA set, so damage assumes casts nobody can pay for") elseif MANA and Fuel(o) < 0.99 then P("note", string.format("mana pays for %.0f%% of the casts, and the damage is cut to match", Fuel(o) * 100)) end
+	if not CYCLE then P("note", "no CYCLE set: right only if the main skill is used nonstop") end end
 function Check() Settle() local o, bad = Out(), 0 local function no(...) bad = bad + 1 P("PROBLEM", ...) end
 	local used, asc = Used() P("points", used .. " of " .. Budget(), "ascendancy " .. asc .. " of 8")
 	if used > Budget() then no("too many passive points", used - Budget()) elseif used < Budget() then P("note", Budget() - used .. " passive points unspent") end
@@ -131,6 +180,7 @@ function Check() Settle() local o, bad = Out(), 0 local function no(...) bad = b
 		local d = x.gemData if d and not d.grantedEffect.support and not g.source and (d.Tier or 0) > (x.level or 0) then no(x.nameSpec .. " is a tier " .. d.Tier .. " gem, so level " .. x.level .. " of it does not exist") end
 		if x.gemData and x.gemData.grantedEffect.support and x.displayEffect == nil and x.supportEffect and x.supportEffect.isSupporting and next(x.supportEffect.isSupporting) == nil then no("group " .. i .. ": " .. x.nameSpec .. " supports nothing here") end end end
 	local w = B.controls.warnings and B.controls.warnings.lines or {} for _, l in ipairs(w) do no("PoB: " .. StripEscapes(tostring(l))) end
+	if B.characterLevel >= 80 then unfinished(o) end
 	local cost, back = o.ManaPerSecondCost or 0, o.ManaRegenRecovery or 0 if CYCLE and (o.Speed or 0) > 0 then cost = cost * CYCLE.uses / (CYCLE.uses + (CYCLE.pause or 0) * o.Speed) end if cost > back then P("note", string.format("mana: costs %.0f a second, regenerates %.0f, so a full pool lasts %.1f s. Remnants, leech, flasks and pauses must cover the rest", cost, back, (o.Mana or 0) / (cost - back))) end
 	if #TAKEN > 0 then P("order (points spent)", table.concat(TAKEN, " > ")) end
 	local e = B.calcsTab.mainEnv.player.mainSkill if not e or dmg(o) == 0 then no("the main skill does no damage: wrong weapon, or PoB cannot model it") else for _, k in ipairs({ "disableReason" }) do if e[k] then no(e[k]) end end end

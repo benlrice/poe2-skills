@@ -55,3 +55,5 @@ Done when the item is finished, or every remaining step risks more than it gains
 ## 5. Finish
 
 Quality, sockets, rune, then anoint. Check wearability with `poe2-gear-fit` before the anoint. Corruption ends crafting, so keep it for spares.
+
+Done when every socket, the quality and the anoint are filled, and the item is worn with nothing switched off.

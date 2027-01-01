@@ -2,6 +2,9 @@
 
 Regular rank, patch 1.0.1. Numbers from [poe2db](https://poe2db.tw/us/Conquerors_of_Wraeclast#Troops), identical in the troop file of [Deathloom's Awakened PoE Trade fork](https://github.com/Deathloom/awakened-poe-trade), which reads the game's own tables. How to use them: [conquerors.md](conquerors.md).
 
+## Contents
+Reading it · What to bring against · Ezomyte · Maraketh · Karui · No faction · Sanguar · Enemies only
+
 ## Reading it
 
 - **P / Life / Dmg**: Power, life and damage of one unit. **L/P**: life per Power, how long your Power lasts.

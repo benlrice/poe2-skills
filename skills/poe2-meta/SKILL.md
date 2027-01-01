@@ -36,6 +36,8 @@ Done when every recommended piece has a link or is marked unexplained.
 - Usage among 445 characters is weaker evidence than among 57,000.
 - Things under 5% are not bad, only rare. For a solo self-found player a cheap 5% choice can beat a popular unique they cannot farm.
 
+Done when every percentage you quote names its filter and sample size.
+
 ## 4. Turn it into advice
 
 Compare options by what the player has and can get, then take the winner to `poe2-build-lab`. Describe archetypes, not individuals: leave player names and copied builds out of the answer.

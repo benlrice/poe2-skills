@@ -78,6 +78,10 @@ function Counts()
 	local cd = { TotalDPS = 0, TotalDot = 10, TotalDotInstance = 10, Duration = 5, Speed = 0.1 } row("a cooldown longer than the debuff halves it", Uptime(cd) == 0.5 and Uptime(part(2)) == 1 and Uptime(part(1)) == 1)
 	local hits = { TotalDPS = 100, CombinedDPS = 100, AverageDamage = 50, Speed = 2 } CYCLE = { uses = 10, pause = 5 } local slow = Damage(hits) CYCLE.ramp = 5 local ramped = Damage(hits) local one = Damage(hits, "AverageDamage") CYCLE = nil
 	row("a cycle counts the pause and the ramp", math.abs(slow - 50) < 0.01 and math.abs(ramped - 61.25) < 0.01 and one == 50 and Damage(hits) == 100)
+	local dry = { TotalDPS = 100, CombinedDPS = 100, AverageDamage = 50, Speed = 2, ManaPerSecondCost = 100, ManaRegenRecovery = 20, Mana = 200 } MANA = { seconds = 10, extra = 10 } local paid = Damage(dry) local use = Damage(dry, "AverageDamage") MANA = nil
+	row("damage counts only the casts mana pays for", math.abs(paid - 50) < 0.01 and use == 50 and Damage(dry) == 100)
+	part(2) Put("Ring 1", "Rarity: RARE\nTest\nSapphire Ring\nImplicits: 0\n+30 to Intelligence") Settle() local before = Damage(Out()) Fill("Ring 1", 75) local side, need, odd = Rollable(Worn("Ring 1"))
+	row("Fill makes a ring that can exist, and it helps", side.Prefix <= 3 and side.Suffix <= 3 and side.Prefix + side.Suffix >= 4 and need <= 75 and #odd == 0 and Damage(Out()) > before)
 	local function guard(n) MAIN = { group = sp, minionSkill = n } B.mainSocketGroup = sp Settle() return Damage(Out()) end
 	local plain = guard(1) row("a spectre's grenade is not its plain attack", MinionSkills()[2] == "Explosive Grenade" and guard(2) > plain * 2)
 	row("the gem's count is the number of minions", Minions() == 3 and MainName() == "Spectre: Vaal Guard")

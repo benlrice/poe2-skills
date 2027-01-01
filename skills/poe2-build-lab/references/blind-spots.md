@@ -20,6 +20,8 @@ Observed on PoB2 0.28.1, patch 1.0. `UNREAD` in the tool's output marks a line P
 | Uses Path of Exile 1 bosses for boss armour and its named boss skills | Nobody publishes the real values. Run `armour` and quote the range for physical hits; elemental and chaos hits ignore armour. Resistance, penetration and level are the useful parts of the preset |
 | Fixes Impale chance at 0 | Any Impale build reads far too low. Compare one hit of the extracting skill instead, and say the total is unknown |
 | Guesses how often energy triggers fire (Cast on Elemental Ailment and its family) | Judge one hit: `links --hit`, or `METRIC` in a plan. Chasing the damage-per-second number buys ailment passives for a rate PoB made up |
+| Assumes you can always pay the mana | Added gem levels raise the cost as well as the damage. One finished plan emptied its pool in 1.7 s, and nothing in the damage figure showed it. Set `MANA` |
+| Assumes no recent crit until told otherwise | A build that crits often gets paid for "if you haven't dealt a Critical Hit Recently" and nothing for the opposite, and `Grow` buys the wrong passives. Set `conditionCritRecently` |
 | Assumes nonstop use | Skills that build up and release (Ember Fusillade, channels with a wait, anything placed and then set off) read too high, and cast speed looks better than it is. An Ember volley really did about two thirds of the figure. Set `CYCLE` |
 | Ignores "more damage for each previous Ember" and similar ramps | `ramp` in `CYCLE` |
 | Rates a support that costs something you lack, such as Runic Ward for Scouring Flame | `new` reports it as a problem; `BestSupports` skips it |

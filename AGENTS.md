@@ -15,4 +15,6 @@ Ten [Agent Skills](https://agentskills.io/specification) for Path of Exile 2, on
 - Say so in the notes when a skill, command or plan verb is removed or renamed.
 - Before moving a pin in `PREVIEWS` (`pob.py`), read the pull request's whole diff.
 - Write for any agent: name the action ("read the page in a browser"), not one product's tool.
+- Keep mechanics, interactions and process here. A finished build, however good, stays out: save what it taught.
+- Write each step with a checkable "Done when", state what to do in place of what to avoid, and keep each fact in one file.
 - Label each game claim with how it is known, in our own words. Keep account names, characters and players' builds out.

@@ -2,6 +2,18 @@
 
 Releases are named for the Path of Exile 2 patch they were written for, plus a number that goes up by one: `1.0.1-1`, `1.0.1-2`. A new patch starts again at 1, and hotfixes do not count as one. Sections up to 1.6.0 used the skills' own numbers.
 
+## 1.0.1-14
+
+Building the same engine out to a real endgame showed that the plan was unfinished, not the engine weak. The process now catches that.
+
+- **New workflow** in `poe2-build-maker`: a build must be legal *and* finished, with a fill-in plan (`plan-skeleton.lua`), a table of lines to answer, and a yardstick to compare with.
+- **New lab verbs**: `BestMods` and `Fill` choose modifiers for a slot, `Jewels` and `Anoint` spend the pieces plans forget, `Assumed` lists damage that rests on conditions.
+- **New**: `MANA` counts only the casts the character can pay for. Plans used to chase damage that emptied the pool in two seconds.
+- **New**: from level 80, `new` prints an `unfinished` line for open modifiers, empty sockets, missing runes, quality, anoint and supports, and spare Spirit.
+- **Fixed**: `BestSupports` could pick a support that works only alone, and then stop.
+- **Fixed**: a plan that called `SetConfig` was checked and saved with a different scenario.
+- **Skills**: every step now has a checkable finish, and the longest references open with their contents.
+
 ## 1.0.1-13
 
 An original caster designed from the skill's own notes, at four levels from Act 2 to endgame. These are the gaps it ran into.
