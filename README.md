@@ -9,7 +9,7 @@ Skills for Path of Exile 2, patch 1.0, for Claude Code, Codex, Cursor, Copilot, 
 |---|---|
 | `poe2-mechanics` | "Does exposure stack?" "How big a hit can I take?" "How do I get freeze immunity?" |
 | `poe2-meta` | "What makes this ascendancy work?" "What do people pair with this unique?" Knight and Squire builds |
-| `poe2-build-lab` | "Is this amulet better?" Runs Path of Building's own engine and searches its data |
+| `poe2-build-lab` | "Is this amulet better?" "What feeds Rage?" Runs Path of Building's own engine, searches its data, and maps what affects what |
 | `poe2-build-review` | "Look over my build and tell me what to improve", "how does this poe.ninja build work?" |
 | `poe2-build-maker` | "Make me a Comet build from scratch", "what could feed this skill?" |
 | `poe2-crafting` | "What do I do next with this item?" |
@@ -89,6 +89,8 @@ python skills/poe2-build-lab/scripts/pob.py setup --preview squire
 ```
 
 Path of Building **has not reviewed or merged that code**. We read its changes in full and pinned that exact version. It lives in its own folder, runs only when asked for, and labels every result. Leave it off and nothing changes.
+
+**The knowledge graph** behind questions like "what feeds Rage?" is a project of its own, [poe2-knowledge-graph](https://github.com/benlrice/poe2-knowledge-graph). The lab downloads one fixed version the first time it is needed and builds the graph on your computer in about three minutes. It can also draw it as a page with a 3D map: ask your agent for the knowledge graph view.
 
 **Agents that sandbox commands** may ask you to allow downloads from `raw.githubusercontent.com` (also `codeload.github.com` to build LuaJIT, and `api.github.com` for the Squire preview) and writing to `%LOCALAPPDATA%\poe2-build-lab` (`~/.local/share/poe2-build-lab` elsewhere). Set `POE2_LAB_DIR` to use another folder.
 

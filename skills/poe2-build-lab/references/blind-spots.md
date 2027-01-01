@@ -24,6 +24,7 @@ Observed on PoB2 0.28.1, patch 1.0. `UNREAD` in the tool's output marks a line P
 | Ignores stacks a unique builds during the fight, such as the Dark Whispers of Veilpiercer (4% curse magnitude each, up to 10) | Add the stacks the fight really reaches with `customMods`, and say so |
 | Assumes you can always pay the mana | Added gem levels raise the cost as well as the damage. One finished plan emptied its pool in 1.7 s, and nothing in the damage figure showed it. Set `MANA` |
 | Assumes no recent crit until told otherwise | A build that crits often gets paid for "if you haven't dealt a Critical Hit Recently" and nothing for the opposite, and `Grow` buys the wrong passives. Set `conditionCritRecently` |
+| Assumes a full ten flames for Into the Breach | Added 85% damage to a bare character by itself. Set `purpleFlameStacks` to what is really picked up in a fight |
 | Assumes nonstop use | Skills that build up and release (Ember Fusillade, channels with a wait, anything placed and then set off) read too high, and cast speed looks better than it is. An Ember volley really did about two thirds of the figure. Set `CYCLE` |
 | Ignores "more damage for each previous Ember" and similar ramps | `ramp` in `CYCLE` |
 | Rates a support that costs something you lack, such as Runic Ward for Scouring Flame | `new` reports it as a problem; `BestSupports` skips it |

@@ -1,6 +1,6 @@
 ---
 name: poe2-build-lab
-description: Measures Path of Exile 2 builds with the real Path of Building 2 engine and searches its game data, without opening the app. Use when a PoE2 answer needs a number for an item, gem, passive or anoint swap, an affix's level or slot, exact game text, or a poe.ninja character or PoB code opened.
+description: Measures Path of Exile 2 builds with the real Path of Building 2 engine and searches its game data, without opening the app. Use when a PoE2 answer needs a number for an item, gem, passive or anoint swap, an affix's level or slot, what affects what and by how much, exact game text, or a poe.ninja character or PoB code opened.
 license: MIT
 compatibility: "Python 3.9+ and internet access for setup. On macOS and Linux, also a recent LuaJIT, which `pob.py luajit` builds with make and a C compiler."
 ---
@@ -42,6 +42,9 @@ Done when each CONFIG line has a source on the character (a gem, item or passive
 |---|---|
 | What is this build made of? | `read`: ascendancy, notables, items with their real rolls, gems |
 | Which pieces carry it? | `links`: the damage and health lost when each is removed |
+| What does every piece do here, or what could be added? | `toggle off` and `toggle on`; `toggle explain NAME` shows why |
+| Does everything in this build have what it needs? | `graph check`: missing makers, unused resources, settings left off |
+| What feeds, spends or pairs with this, in the whole game? | `graph term`, `graph ask`, `graph pairs`; `graph view` to browse. Read [knowledge-graph.md](references/knowledge-graph.md) before quoting either tool |
 | Is this item better? | `item SLOT a.txt b.txt` |
 | Where do my next points go? | `nodes --points 3` |
 | What can I refund? | `refunds` |

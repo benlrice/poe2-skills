@@ -2,6 +2,18 @@
 
 Releases are named for the Path of Exile 2 patch they were written for, plus a number that goes up by one: `1.0.1-1`, `1.0.1-2`. A new patch starts again at 1, and hotfixes do not count as one. Sections up to 1.6.0 used the skills' own numbers.
 
+## 1.0.1-17
+
+Which pieces affect what, by how much, and how: now measured for the whole game instead of looked up one at a time.
+
+- **New, `pob.py toggle`**: switches off every piece of a build, or tries every unique, support, skill, passive, ascendancy node, rune, modifier and base it could have, one at a time. Each row gives the damage, the effective health and what moved. `--by "mana regen"` ranks by one stat; `explain NAME` shows the factors and the modifiers behind a number.
+- **New, `pob.py graph`**: a knowledge graph built on your computer from Path of Building's data. It is a project of its own, [poe2-knowledge-graph](https://github.com/benlrice/poe2-knowledge-graph); the lab downloads one fixed version of it, checked file by file, the first time you use the command. Every piece is linked to what it makes, spends and needs, with its impact measured on eleven test characters, one per way of dealing damage. Pairs are measured together, so it shows which do more than their parts.
+- **New, `graph check`**: reads a whole build and lists what it needs with no source, what it makes with no use, and each setting that is off although the build can cause it. The review and build workflows now run it.
+- **Ask it**: `graph term Rage`, `graph ask NAME`, `graph pairs`, `graph path A --to B`. `graph view` writes a page to search and click through, with a 3D map: fly around one piece, or see the strongest pieces placed by damage, health and how many characters they help. `graph export` writes a file for Gephi.
+- **Honest gaps**: text Path of Building cannot read is marked unknown, never zero. Known mistakes and settings it assumes are shown beside the number.
+- **Found with it**: Predator's Mark grows with every minion near the target, for any main skill.
+- **Tests**: the quick measurement is compared with a full recalculation on every run.
+
 ## 1.0.1-16
 
 The interaction notes were checked against game text, and their maths against Path of Building.

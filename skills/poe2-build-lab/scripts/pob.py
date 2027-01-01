@@ -22,6 +22,9 @@
   pob.py lookup TEXT [--kind K] [--full]    any gem, support, unique, base, rune, essence, emotion,
                                             affinity, charm, passive, keyword, spectre, area or quest
   pob.py mods TEXT [--slot gloves] [--file ModItem.lua]
+  pob.py toggle off|on -b build.xml [-s state.lua] [--kind K] [--by STAT]   what each piece is worth, one switch at a time
+  pob.py toggle explain NAME -b build.xml [-s state.lua]    why a piece moves the numbers
+  pob.py graph --help                       what makes, spends and needs what, across the whole game (fetched on first use)
   pob.py squire   -b build.xml [-s state.lua] --preview squire   a Knight's Squire: his stats, skills and gear
 
 `--preview squire` runs a command on a second engine that can calculate a Knight's Squire. That code is an open
@@ -44,6 +47,14 @@ INSTALLED = os.path.join(os.environ.get("APPDATA", ""), "Path of Building Commun
 # Unmerged Path of Building work this tool can run on request. Read the whole diff before moving a pin.
 PREVIEWS = {"squire": ("3009", "3bbbd44ada3f2b6961de205ada1ed659e2a57979")}
 PREVIEW = None
+# The knowledge graph is a project of its own. One commit of it is fetched, and each file must match its fingerprint (sha256).
+# `python tests/pin_graph.py` rewrites these lines; read the change you are moving to first.
+GRAPH = "47e9665dfa3f4f71fbc91c2baf1feeddb3de88f2"
+GRAPH_FILES = {"graph.py": "ef254f2ded232bcaca45185e842329972d45d5543169898202d4bec757d18bc2",
+               "entities.lua": "4afff29e118355250303cc9eb729d3a9b34fe60f794e349adc9bbd2bf582c5cd",
+               "benches.lua": "339625d60167587988ca05e8632fba17d0ea1ff4108f3de180eb65ebcf022b78",
+               "graph.html": "6df602a68891a1f8a3709ddd85499debe4e0c82d08902a1446f10361d1a2d19a",
+               "docs/reading.md": "3239f012879b04fa914fc35c2074e840c5fcb8b109fbf46dcc13e5bbc3c5ef0c"}
 BUILD_LIMIT = 20 << 20  # bytes; real builds are well under 1 MB
 
 REMOTE = "https://raw.githubusercontent.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/{branch}/"
@@ -231,6 +242,32 @@ def setup_preview(name):
         shutil.rmtree(new, ignore_errors=True)
     print(f"Preview ready: {name}, pull request {pr} at {commit[:7]} ({n} files differ from the normal engine).\n"
           "Path of Building has not reviewed this code. It is used only by commands given --preview " + name + ".")
+
+
+def knowledge_graph(args):
+    """Run the pinned knowledge graph on this lab, fetching it the first time. POE2_GRAPH_DIR runs a local copy in its place."""
+    folder = os.environ.get("POE2_GRAPH_DIR")
+    if not folder:
+        import hashlib
+        folder = os.path.join(WORK, "graph-" + GRAPH[:12])
+        same = lambda data, name: hashlib.sha256(data).hexdigest() == GRAPH_FILES[name]
+        for name in GRAPH_FILES:
+            out = os.path.join(folder, *name.split("/"))
+            if os.path.exists(out) and same(open(out, "rb").read(), name):
+                continue
+            try:
+                data = download(f"https://raw.githubusercontent.com/benlrice/poe2-knowledge-graph/{GRAPH}/{name}")
+            except OSError as e:
+                sys.exit(f"The knowledge graph could not be fetched: {e}. Everything else in the lab works without it.")
+            if not same(data, name):
+                sys.exit(f"The knowledge graph was not installed: {name} does not match its fingerprint.")
+            os.makedirs(os.path.dirname(out), exist_ok=True)
+            part = out + f".{os.getpid()}"
+            open(part, "wb").write(data)
+            os.replace(part, out)
+    sys.path.insert(0, folder)
+    import graph
+    return graph.main(args, lab=HERE, work=WORK)
 
 
 def fetch(a):
@@ -423,6 +460,8 @@ def run_dll(boot):
 def main():
     if len(sys.argv) > 4 and sys.argv[1] == "_child" and os.environ.get("POE2_LAB_CHILD"):
         return child(*sys.argv[2:])
+    if sys.argv[1:2] == ["graph"]:
+        return knowledge_graph(sys.argv[2:])
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     s = p.add_subparsers(dest="cmd", required=True)
     c = s.add_parser("setup"); c.add_argument("--pob", default=INSTALLED); c.add_argument("--force", action="store_true", help="start again from the installed copy"); c.add_argument("--offline", action="store_true", help="use only the installed copy"); c.add_argument("--branch", default="master", help="PoB's release branch")
@@ -445,6 +484,8 @@ def main():
     c = b("item"); c.add_argument("slot"); c.add_argument("files", nargs="+")
     c = b("run"); c.add_argument("script"); c.add_argument("args", nargs="*")
     c = b("export"); c.add_argument("-o", "--out")
+    c = b("toggle"); c.add_argument("what", choices=["off", "on", "explain"], help="remove each piece, try each piece it lacks, or trace one"); c.add_argument("name", nargs="?"); c.add_argument("--side", choices=["off", "on"], default="on"); c.add_argument("--kind", help="comma separated, such as unique,support"); c.add_argument("--by", help="rank by what moves this, such as 'mana regen'"); c.add_argument("--top", type=int, default=15)
+    s.add_parser("graph", help="the knowledge graph, a project of its own: `graph --help`")
     c = s.add_parser("new"); c.add_argument("plan"); c.add_argument("-o", "--out", default="build.xml"); c.add_argument("--level", default="")
     for name, c in s.choices.items():
         if name not in ("luajit", "fetch", "affinity", "export"):
@@ -460,6 +501,11 @@ def main():
         use_preview(a.preview)
     if a.cmd in ("luajit", "fetch", "mods", "affinity", "export"):
         return globals()[a.cmd](a)
+    if a.cmd == "toggle":
+        import switchboard
+        if a.what == "explain" and not a.name:
+            sys.exit("toggle explain needs the name of a piece")
+        return switchboard.toggle(a)
     if a.cmd == "run":
         return lua(a.script, a, a.args)
     if a.cmd == "new":
