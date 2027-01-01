@@ -12,7 +12,8 @@ local BUILD = {
 	config = { resistancePenalty = -60, enemyIsBoss = "Pinnacle", -- then only what the engine really keeps up
 		conditionCritRecently = true },
 	avoid = { "life cost", "cost life", "bypasses energy shield" }, -- passive text that breaks the build
-	supports = { avoid = { "Elemental Focus" } },        -- supports that break it
+	supports = { keep = {}, avoid = { "Elemental Focus", "Concentrated Area" } }, -- keep: chosen by hand, such as what clears. avoid: breaks the engine or the clear
+	uniques = {},                                        -- { Gloves = "Name" }: pieces that do a job no rare can. BestUniques finds candidates
 	jewel = "Sapphire", jewelPoints = 18,
 	weapon = { "Chiming Staff", "{enchant}{rune}+1 to Level of all Spell Skills\n{enchant}{rune}60% increased Spell Damage" },
 	armourRune = "{enchant}{rune}20% increased Armour, Evasion and Energy Shield",
@@ -34,8 +35,8 @@ Start(BUILD.class, BUILD.ascendancy) Attribute(BUILD.attribute)
 local function rare(slot, base, needs, runes) Put(slot, "Rarity: RARE\nPlan " .. slot .. "\n" .. base .. "\nQuality: 20\nImplicits: " .. (runes and select(2, runes:gsub("{enchant}", "")) or 0) .. (runes and "\n" .. runes or "") .. (needs and "\n" .. needs or "")) end
 rare("Weapon 1", BUILD.weapon[1], nil, BUILD.weapon[2])
 local order = { "Helmet", "Body Armour", "Gloves", "Boots", "Belt", "Amulet", "Ring 1", "Ring 2" }
-for _, s in ipairs(order) do rare(s, BUILD.gear[s][1], BUILD.gear[s][2], (s == "Helmet" or s == "Body Armour" or s == "Gloves" or s == "Boots") and BUILD.armourRune or nil) end
-Skill{ BUILD.main, quality = 20 } for _, k in ipairs(BUILD.helpers) do Skill{ k } end for _, k in ipairs(BUILD.buffs) do Skill{ k } end
+for _, s in ipairs(order) do if BUILD.uniques[s] then Unique(s, BUILD.uniques[s]) else rare(s, BUILD.gear[s][1], BUILD.gear[s][2], (s == "Helmet" or s == "Body Armour" or s == "Gloves" or s == "Boots") and (BUILD.gear[s][3] or BUILD.armourRune) or nil) end end
+Skill{ BUILD.main, quality = 20 } Supports(BUILD.main, BUILD.supports.keep) for _, k in ipairs(BUILD.helpers) do Skill{ k } end for _, k in ipairs(BUILD.buffs) do Skill{ k } end
 Main(BUILD.main, 1, BUILD.part) CYCLE, MANA = BUILD.cycle, BUILD.mana
 SetConfig(BUILD.config)
 Ascend(BUILD.ascend)
@@ -45,12 +46,12 @@ local how = { roll = BUILD.roll } step("bare")
 -- Weapon first: every later choice is judged against its modifiers.
 Fill("Weapon 1", BUILD.itemLevel, how) step("weapon")
 Grow(math.floor((Budget() - Used() - BUILD.jewelPoints) * 0.5), 0.7, { avoid = BUILD.avoid }) step("half the tree")
-for _, s in ipairs(order) do Fill(s, BUILD.itemLevel, how) end step("gear")
+for _, s in ipairs(order) do if not BUILD.uniques[s] then Fill(s, BUILD.itemLevel, how) end end step("gear")
 Grow(Budget() - Used() - BUILD.jewelPoints, 0.6, { avoid = BUILD.avoid }) step("tree")
 Jewels(BUILD.jewelPoints, BUILD.jewel, how) step("jewels")
 Anoint{ avoid = BUILD.avoid } step("anoint")
 if Budget() > Used() then Grow(Budget() - Used(), 0.6, { avoid = BUILD.avoid }) end
 BUILD.supports.parts = BUILD.parts BestSupports(BUILD.main, 5, BUILD.supports) step("supports")
-FitAttributes() Settle() Assumed()
+FitAttributes() Settle() Assumed() BestUniques(nil, 3)
 if (Out().SpiritUnreserved or 0) >= 30 then BestBuffs(Out().SpiritUnreserved) end
 for _, p in ipairs(BUILD.parts or {}) do Main(BUILD.main, 1, p) step("part " .. p) end Main(BUILD.main, 1, BUILD.part)

@@ -57,6 +57,8 @@ Group numbers shift when an item that grants a skill changes. After swapping a s
 | `CYCLE = { uses = 10, ramp = 5, pause = 1.6 }` | for a skill that builds up and then waits: 10 uses, each 5% stronger, then 1.6 seconds of pause and helper casts. Every damage figure then uses the real rate. Works in a state file too |
 | `BestMods("Ring 1", 80)` | every modifier that slot could roll up to item level 80, by what one more would add |
 | `Fill("Ring 1", 80, { roll = 0.5, weight = 0.7 })` | fills the open prefixes and suffixes with the best of those. Write needs on the item first. `roll` is the position inside the tier |
+| `BestUniques({"Gloves"}, 5)` | tries every unique in those slots, or in all of them, and shows the resistance each swap leaves short. Names under `text` have effects PoB does not read |
+| `Unique("Gloves", "Name")`, `Supports("Gem", {...})` | wears a unique at middle rolls; links more supports to a group that exists |
 | `Jewels(18, "Sapphire")` | spends up to 18 points on the nearest sockets and fills them |
 | `Anoint{ avoid = {...} }` | adds the best notable not yet taken to the amulet |
 | `Assumed()` | the damage resting on passives with a condition in their text |
@@ -69,7 +71,7 @@ Weapon set points cannot pass through the other set's branch. If `Grow` says not
 
 `ThisSetOnly()` turns off persistent buffs the main skill's weapon set does not have; PoB counts them otherwise.
 
-From level 80, `new` also prints an `unfinished` line for each open modifier, empty socket, missing rune, quality, anoint or support, and spare Spirit.
+From level 80, `new` also prints a `clear` line with the main part's radius, chains, how many ordinary monsters one use could kill and the length of a cycle, and an `unfinished` line for each open modifier, empty socket, missing rune, quality, anoint or support, and spare Spirit.
 
 `CONFIG` in a state file, or `SetConfig{...}` in a plan, replaces the whole scenario; anything you leave out goes back to PoB's default.
 

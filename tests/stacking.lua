@@ -82,6 +82,7 @@ function Counts()
 	row("damage counts only the casts mana pays for", math.abs(paid - 50) < 0.01 and use == 50 and Damage(dry) == 100)
 	part(2) Put("Ring 1", "Rarity: RARE\nTest\nSapphire Ring\nImplicits: 0\n+30 to Intelligence") Settle() local before = Damage(Out()) Fill("Ring 1", 75) local side, need, odd = Rollable(Worn("Ring 1"))
 	row("Fill makes a ring that can exist, and it helps", side.Prefix <= 3 and side.Suffix <= 3 and side.Prefix + side.Suffix >= 4 and need <= 75 and #odd == 0 and Damage(Out()) > before)
+	Unique("Gloves", "Leopold's Applause") Settle() row("a unique is worn by name", Worn("Gloves").rarity == "UNIQUE" and Worn("Gloves"):BuildRaw():find("minimum of %-50%%") ~= nil and not pcall(Unique, "Gloves", "No Such Item"))
 	local function guard(n) MAIN = { group = sp, minionSkill = n } B.mainSocketGroup = sp Settle() return Damage(Out()) end
 	local plain = guard(1) row("a spectre's grenade is not its plain attack", MinionSkills()[2] == "Explosive Grenade" and guard(2) > plain * 2)
 	row("the gem's count is the number of minions", Minions() == 3 and MainName() == "Spectre: Vaal Guard")

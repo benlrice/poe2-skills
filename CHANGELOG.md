@@ -2,6 +2,15 @@
 
 Releases are named for the Path of Exile 2 patch they were written for, plus a number that goes up by one: `1.0.1-1`, `1.0.1-2`. A new patch starts again at 1, and hotfixes do not count as one. Sections up to 1.6.0 used the skills' own numbers.
 
+## 1.0.1-15
+
+A plan could win on bosses with gems nobody would map with, and it wore only rares.
+
+- **Workflow**: one set of gems has to clear maps and kill bosses, and a finished build fills about two slots with uniques that do a job no rare can.
+- **New lab verbs**: `BestUniques` tries every unique in each slot, shows the resistance a swap leaves short, and names the ones with effects Path of Building does not read. `Unique` wears one; `Supports` links supports chosen by hand.
+- **New**: from level 80, `new` prints a `clear` line with radius, chains, overkill and the length of a cycle.
+- **Notes**: spending overkill on reach, shorter waits, resistance pushed below zero, curses that travel.
+
 ## 1.0.1-14
 
 Building the same engine out to a real endgame showed that the plan was unfinished, not the engine weak. The process now catches that.
