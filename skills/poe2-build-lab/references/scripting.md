@@ -22,7 +22,7 @@ P("committed", Line(Out()))
 - `Settle()` before every `Out()`. PoB silently resets the chosen skill part on some edits.
 - `calc` with `addNodes` needs every node on the path, not just the last one: `Node(x).path`.
 - `Node("name")` picks the allocated or nearest match. Small passives share names, so use ids from `pob.py find`.
-- `Damage(o)` is the damage in an output table: yours, or your minion's when you only summon.
+- `Damage(o)` is the damage per second in an output table, with ailments and damage over time: yours, or **one** minion's when you only summon. `Damage(o, "AverageDamage")` is one use.
 - Compare within one run. After a committed change, call `Calc()` again for a new baseline.
 
 ## Gems
@@ -48,10 +48,13 @@ Group numbers shift when an item that grants a skill changes. After swapping a s
 | `Skill{ "Gem", "Support", ..., quality = 20, set = 1 }` | adds a group; levels default to the highest the character can use |
 | `Put("Weapon 1 Swap", ...)`, `set = 2` | the second weapon set: its weapon (`Weapon 2 Swap` for the off hand, `Weapon 1 Set 3` for the third set) and the skills ticked for it. `Path({...}, 2)` and `Grow(n, w, { set = 2 })` spend weapon set points there |
 | `Main("Gem", 2)` | the measured skill; the number picks one inside a meta gem. `Main("Gem", 1, 2)` picks part 2 of a skill with several, such as an explosion |
+| `Skill{ "Summon Spectre", minion = "VaalGuardMortarLiving", count = 3 }` | a monster, by the id `lookup --kind spectre` shows, and how many are out. Tamed Companion works the same way. `Main("Spectre: Vaal Guard", 1, nil, 2)` measures its second skill |
 | `Ascend{...}`, `Path{...}` | takes named nodes in order by the shortest route |
 | `Grow(points, weight, { avoid = {"life cost"}, max = 4 })` | spends points on the best gain each; weight 1 is all damage, 0 all health |
 | `BestSupports("Gem", 4, { avoid = {...} })` | tries every support that fits and prints the runners-up. A `note` marks one that needs a condition, such as moving 10 metres first |
 | `METRIC = "AverageDamage"` | makes both of those judge one hit instead of damage per second |
+
+Weapon set points cannot pass through the other set's branch. If `Grow` says nothing within reach helps, give that set its own branch with `Path`, or raise `max`.
 
 `Grow` only sees what PoB can calculate. Name the pieces that make the build work with `Path`, then let it fill the rest, and read each notable it bought: it will happily pay with a downside PoB ignores.
 

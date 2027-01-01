@@ -16,7 +16,7 @@ local ATTR = { Str = 1, Dex = 2, Int = 3 }
 function Attribute(name) B.spec.attributeIndex = assert(ATTR[name], "Str, Dex or Int") end
 -- shortest path to each notable, keystone, or node id, in order; set = 1, 2 or 3 spends weapon set points
 function Path(list, set) for _, k in ipairs(type(list) == "table" and list or { list }) do
-	local n = Node(k) B.spec.allocMode = set or 0 local before = Used() if not n.alloc then assert(n.path, "no path to " .. tostring(k)) B.spec:AllocNode(n) end B.spec.allocMode = 0 Refresh() P("path", k, (Used() - before) .. " points") took(n) end end
+	local n = Node(k) B.spec.allocMode = set or 0 local before = Used() if not n.alloc then assert(n.path, "no path to " .. tostring(k)) B.spec:AllocNode(n) end B.spec.allocMode = 0 Refresh() assert(n.alloc, "no route to " .. tostring(k) .. (set and " for weapon set " .. set .. ": it cannot pass the other set's nodes, keystones or sockets" or "")) P("path", k, (Used() - before) .. " points") took(n) end end
 function Ascend(list) for _, k in ipairs(list) do local n for _, x in pairs(B.spec.nodes) do if x.dn == k and x.ascendancyName == B.spec.curAscendClassName then n = x end end
 	assert(n, "no ascendancy node " .. k) if not n.alloc then B.spec:AllocNode(n) Refresh() end assert(n.alloc, "could not reach " .. k) end end
 local function gem(name, level, quality)
@@ -26,15 +26,20 @@ local function gem(name, level, quality)
 	return { nameSpec = d.name, gemId = d.id, gemData = d, level = level, quality = quality or 0, enabled = true, enableGlobal1 = true, enableGlobal2 = true, count = 1, corruptLevel = 0, corrupted = false }
 end
 -- Skill{ "Comet", "Support", ..., level = 19, quality = 20, set = 1 }: returns the group number
+-- minion = a monster name or id for Summon Spectre and Tamed Companion; count = how many of the minion are out
 function Skill(t) local g = { label = t.label or "", enabled = true, gemList = {}, set1 = (t.set or 1) == 1, set2 = (t.set or 2) == 2, set3 = (t.set or 3) == 3, mainActiveSkill = 1, mainActiveSkillCalcs = 1 }
 	for i, name in ipairs(t) do g.gemList[i] = gem(name, i == 1 and t.level or nil, i == 1 and t.quality or 0) end
+	g.gemList[1].count = t.count or 1
+	if t.minion then local id = Monster(t.minion) local list = t[1] == "Summon Spectre" and B.spectreList or B.beastList if not isValueInArray(list, id) then table.insert(list, id) end g.gemList[1].skillMinion = id end
 	table.insert(B.skillsTab.socketGroupList, g) B.skillsTab:ProcessSocketGroup(g) Refresh() return #B.skillsTab.socketGroupList end
-function Group(name) if name == "Summon Squire" and SquireGroup() then return (SquireGroup()) end for i, g in ipairs(B.skillsTab.socketGroupList) do if g.gemList[1] and g.gemList[1].nameSpec == name then return i end end error("no group " .. name) end
--- part picks one part of a skill that has several, such as an explosion: `pob.py summary` lists them
-function Main(name, skill, part) local i = Group(name) B.mainSocketGroup = i B.skillsTab.socketGroupList[i].mainActiveSkill = skill or 1
-	MAIN = nil if part then local e = B.skillsTab.socketGroupList[i].gemList[1].gemData.grantedEffect assert(e.statSets and e.statSets[part], name .. " has no part " .. part) MAIN = { group = i, skill = e.id, statSet = part } end Settle() end
+-- by gem name, or by the number Skill returned. A spectre's group is renamed after its monster: "Spectre: Vaal Guard"
+function Group(name) if type(name) == "number" then return name end if name == "Summon Squire" and SquireGroup() then return (SquireGroup()) end for i, g in ipairs(B.skillsTab.socketGroupList) do if g.gemList[1] and (g.gemList[1].nameSpec == name or g.gemList[1].gemData and g.gemList[1].gemData.name == name) then return i end end error("no group " .. name) end
+-- part picks one part of a skill that has several, such as an explosion; minionSkill picks which of a minion's skills. `pob.py summary` lists both
+function Main(name, skill, part, minionSkill) local i = Group(name) B.mainSocketGroup = i B.skillsTab.socketGroupList[i].mainActiveSkill = skill or 1
+	MAIN = nil if part then local e = B.skillsTab.socketGroupList[i].gemList[1].gemData.grantedEffect assert(e.statSets and e.statSets[part], name .. " has no part " .. part) MAIN = { group = i, skill = e.id, statSet = part } end
+	if minionSkill then MAIN = MAIN or { group = i } MAIN.minionSkill = minionSkill end Settle() end
 -- METRIC = "AverageDamage" makes Grow and BestSupports judge one hit: use it when PoB cannot know the rate (triggered skills, long cooldowns)
-local function dmg(o) if METRIC then return Damage(o, METRIC) end return math.max(Damage(o, "CombinedDPS"), Damage(o)) end
+local function dmg(o) return Damage(o, METRIC) * (METRIC and 1 or Uptime(o)) end
 local function worth(o, b, w) return w * math.log(math.max(1, dmg(o)) / math.max(1, dmg(b))) + (1 - w) * math.log(math.max(1, o.TotalEHP or 1) / math.max(1, b.TotalEHP or 1)) end
 -- Try every support in one group and keep the best until it holds `total` supports. Judges PoB damage only.
 function BestSupports(name, total, opt) opt = opt or {} local g, avoid, old = B.skillsTab.socketGroupList[Group(name)], {}, B.mainSocketGroup for _, k in ipairs(opt.avoid or {}) do avoid[k] = true end
@@ -46,20 +51,23 @@ function BestSupports(name, total, opt) opt = opt or {} local g, avoid, old = B.
 		if Gem(rank[1][2]).tags.conditional then P("note", rank[1][2] .. " only works under a condition PoB assumes is met: " .. (Gem(rank[1][2]).grantedEffect.description or "read its text")) end
 		P("support", rank[1][2], string.format("%+.0f%%", rank[1][1]), "next: " .. table.concat(alt, ", ")) end end
 -- Spend points greedily on the best gain per point. weight 1 = damage only, 0 = effective health only.
--- opt: max = longest step, set = weapon set, keystones = true, avoid = { words in a node's name or text }
+-- Returns the points it spent. opt: max = longest step (4, widened to 8 when nothing nearer helps), set = weapon set, keystones = true, avoid = { words in a node's name or text }
 function Grow(points, weight, opt) opt = opt or {} local max, left = opt.max or 4, points
 	local function banned(n) local d = Desc(n):lower() for _, k in ipairs(opt.avoid or {}) do if d:find(k:lower(), 1, true) then return true end end end
 	local guess, turn = {}, 0 B.spec.allocMode = opt.set or 0
-	while left > 0 do Settle() local calc, base = Calc() local list, best, score = {}, nil, 1e-6 turn = turn + 1
-		for _, n in pairs(B.spec.nodes) do if OnTree(n) and not n.alloc and n.type ~= "Socket" and (n.type ~= "Keystone" or opt.keystones) and n.path and #n.path <= math.min(max, left) then
-			local through = false for _, q in ipairs(n.path) do through = through or q.type == "Keystone" and q ~= n or banned(q) end if not through then list[#list + 1] = n end end end
+	-- a set's points may not pass the other set's nodes, so its route can be longer than n.path, or missing
+	local route = function(n) return n.path and (opt.set and B.spec:GetEffectiveAllocationPath(n) or not opt.set and n.path) or nil end local way = {}
+	while left > 0 do way = {} Settle() local calc, base = Calc() local list, best, score = {}, nil, 1e-6 turn = turn + 1
+		for _, n in pairs(B.spec.nodes) do if OnTree(n) and not n.alloc and n.type ~= "Socket" and (n.type ~= "Keystone" or opt.keystones) and n.path and #n.path <= math.min(max, left) then way[n] = route(n) end if way[n] and #way[n] <= math.min(max, left) then
+			local through = false for _, q in ipairs(way[n]) do through = through or q.type == "Keystone" and q ~= n or banned(q) end if not through then list[#list + 1] = n end end end
 		-- gains change slowly, so most turns only re-measure the front runners and anything new
-		if turn % 5 ~= 1 then local old, new = {}, {} for _, n in ipairs(list) do if guess[n.id] then old[#old + 1] = n else new[#new + 1] = n end end table.sort(old, function(x, y) return guess[x.id] / #x.path > guess[y.id] / #y.path end) for i = 1, math.min(25, #old) do new[#new + 1] = old[i] end list = new end
-		for _, n in ipairs(list) do local s = {} for _, q in ipairs(n.path) do s[q] = true end local ok, o = pcall(calc, { addNodes = s })
-			if ok and o.TotalEHP then local v = worth(o, base, weight) guess[n.id] = v if v / #n.path > score then best, score = n, v / #n.path end end end
-		if not best and turn % 5 ~= 1 then turn = 0 elseif not best then P("grow", "nothing within " .. max .. " points helps; " .. left .. " left") break
-		else local c = #best.path B.spec:AllocNode(best) Refresh() left = left - c took(best) if best.type ~= "Normal" or opt.verbose then P("grow", c .. " pt", string.format("%.2f%% per point", score * 100), Desc(best)) end end
-	end B.spec.allocMode = 0 end
+		if turn % 5 ~= 1 then local old, new = {}, {} for _, n in ipairs(list) do if guess[n.id] then old[#old + 1] = n else new[#new + 1] = n end end table.sort(old, function(x, y) return guess[x.id] / #way[x] > guess[y.id] / #way[y] end) for i = 1, math.min(25, #old) do new[#new + 1] = old[i] end list = new end
+		for _, n in ipairs(list) do local s = {} for _, q in ipairs(way[n]) do s[q] = true end local ok, o = pcall(calc, { addNodes = s })
+			if ok and o.TotalEHP then local v = worth(o, base, weight) guess[n.id] = v if v / #way[n] > score then best, score = n, v / #way[n] end end end
+		if not best and turn % 5 ~= 1 then turn = 0 elseif not best and not opt.max and max < math.min(8, left) then max, turn = max + 2, 0 P("grow", "looking up to " .. max .. " points away")
+		elseif not best then P("grow", "nothing within " .. max .. " points helps; " .. left .. " left") break
+		else local c = #way[best] B.spec:AllocNode(best) assert(best.alloc, "could not take " .. best.dn) Refresh() left = left - c took(best) if best.type ~= "Normal" or opt.verbose then P("grow", c .. " pt", string.format("%.2f%% per point", score * 100), Desc(best)) end end
+	end B.spec.allocMode = 0 return points - left end
 -- Turn travel attribute nodes to whatever gems and gear still lack.
 function FitAttributes() local names = { "Str", "Dex", "Int" }
 	for _ = 1, 60 do Refresh() local o, need, spare = Out(), nil, nil

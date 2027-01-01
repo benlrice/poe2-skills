@@ -63,3 +63,21 @@ function Sets()
 	local keys = 0 for _, n in pairs(B.spec.nodes) do if n.type == "Keystone" and OnTree(n) and n.path and #n.path < 12 then B.spec:AllocNode(n) if n.allocMode ~= 0 then keys = keys + 1 end end end
 	row("no keystone in a set", keys == 0)
 end
+-- Who deals the damage, and how it is counted (blind-spots.md). Essence Drain is one hit plus a debuff; a spectre has several skills.
+function Counts()
+	local function row(name, ok) P(ok and "OK" or "WRONG", name) end
+	local ed, sp, drain = Group("Essence Drain"), Group("Spectre: Vaal Guard")
+	drain = B.skillsTab.socketGroupList[ed].gemList[1].gemData.grantedEffect.id
+	local function part(n) B.mainSocketGroup = ed MAIN = { group = ed, skill = drain, statSet = n } Settle() return Out() end
+	row("the projectile is counted by its hit", part(1).AverageDamage > 0 and Damage(Out(), "AverageDamage") == Out().AverageDamage)
+	local o = part(2) row("the debuff has no hit, and still counts", o.TotalDPS == 0 and o.TotalDot > 0 and math.abs(Damage(o) - o.TotalDot) < 1)
+	row("one use is the whole debuff", math.abs(Damage(o, "AverageDamage") - o.TotalDotInstance * o.Duration) < 1)
+	row("your own damage is not a minion's", Minions(o) == nil)
+	local calc, base = Calc() local wand = Item("Rarity: RARE\nTest\nWithered Wand\nImplicits: 0\n100% increased Spell Damage")
+	row("a swap is judged by the debuff", (Delta(calc({ repSlotName = "Weapon 1", repItem = wand }), base)) > 50)
+	local cd = { TotalDPS = 0, TotalDot = 10, TotalDotInstance = 10, Duration = 5, Speed = 0.1 } row("a cooldown longer than the debuff halves it", Uptime(cd) == 0.5 and Uptime(part(2)) == 1 and Uptime(part(1)) == 1)
+	local function guard(n) MAIN = { group = sp, minionSkill = n } B.mainSocketGroup = sp Settle() return Damage(Out()) end
+	local plain = guard(1) row("a spectre's grenade is not its plain attack", MinionSkills()[2] == "Explosive Grenade" and guard(2) > plain * 2)
+	row("the gem's count is the number of minions", Minions() == 3 and MainName() == "Spectre: Vaal Guard")
+	row("a shared monster name is refused", not pcall(Monster, "Vaal Guard") and pcall(Monster, "VaalGuardMortarLiving"))
+end

@@ -23,6 +23,10 @@ Observed on PoB2 0.28.1, patch 1.0. `UNREAD` in the tool's output marks a line P
 | Assumes 10 seconds since the last crit for Inexorable Critical, which is its full bonus all the time | Set `SecondsSinceInevitableCrit` to the real gap between crits. A support that read +25% was worth +6% |
 | Miscounts Spirit reserved | Total Spirit is right. Read reservations in game (`poe2-gear-fit`) |
 | Reports single-target damage | A radius support reads 0%. Report the radius in metres next to it |
+| Reports a hit and its debuff as separate parts | Essence Drain's own damage over time is part 2 and its projectile part 1. `links` lists every part; pick the one that matters and add the other by hand |
+| Assumes a debuff is always up | With Hourglass, Essence Drain lasted 8.8 s on a 10 s cooldown, so its 30% more was really 14%. `summary` prints `UPTIME` when that happens, and `BestSupports` and `Grow` allow for it. Longer cooldowns also ruin clear, which no figure shows |
+| Reports **one** minion, and the first of its skills, usually a plain attack | `links` and `summary` list each skill. One spectre's grenade was 318 a second against 47 for its attack. Pick it with `minionSkill`, and multiply by how many are out: `floors` uses the gem's count, which is 1 until someone sets it |
+| Reads Eldritch Empowerment as nothing | Add `customMods = "30% more Spell Damage"` while energy shield covers the cost |
 | Reports one part of a multi-part skill (`MAIN.statSet`) | Measure every part that hits the target and add them when a change affects parts differently. An area support read +30.5% on a spear skill's explosion but +21% overall, because the thrown spear's own hit is not area damage |
 | Ignores what a sceptre's aura magnitude does for some auras | A sceptre reading 0% damage may still matter |
 | Averages effective health over damage types | Keystones that trade evasion for armour can read a few percent wrong for a given threat. Look at armour and resistances before advising a keystone change |

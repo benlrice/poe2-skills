@@ -15,6 +15,7 @@ CONFIG = {
 -- The headline skill. Group numbers come from `pob.py summary`.
 -- statSet picks a part of a multi-part skill; leave MAIN out to use the export's choice.
 -- MAIN = { group = 1, skill = "SkillIdPlayer", statSet = 1 }
+-- For a minion, minionSkill picks which of its skills: MAIN = { group = 1, minionSkill = 2 }
 
 -- Changes made in game since the export. Remove them after a fresh export.
 function APPLY()

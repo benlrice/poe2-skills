@@ -48,6 +48,7 @@ FACTS = [
     ("Architect's Orb works on corrupted items", "currency.md", ["lookup", "Architect's Orb"], r"changes it again or destroys it"),
     ("Vaal Infusers can be looked up", "currency.md", ["lookup", "Infuser"], r"10% past the maximum"),
     ("Sanctification can be looked up", "currency.md", ["lookup", "Omen of Sanctification"], r"78% to 122%"),
+    ("Spectres can be looked up, with their Spirit", "lookup", ["lookup", "Vaal Guard", "--kind", "spectre"], r"id VaalGuardMortarLiving \| 50 Spirit.*Explosive Grenade"),
     ("Forgemarks can be looked up", "currency.md", ["lookup", "Sovereign Iron"], r"currency\tSovereign Iron\t.*Weapon"),
 ]
 # Path of Building gaps blind-spots.md warns about. If one disappears, the warning is out of date.
@@ -145,6 +146,15 @@ def stacking(tmp):
     bench("lance", 'Start("Huntress", "Amazon") ' + weapon % ("Hardwood Spear", "Glacial Lance", "Glacial Lance"), "Lance()", 2)
     swap = ' Put("Weapon 1 Swap", "Rarity: RARE\\nTest\\nWooden Club\\nImplicits: 0\\n100% increased Damage\\n50% increased Curse Magnitudes") '
     bench("sets", 'Start("Warrior", "Titan")' + swap + (weapon % ("Wooden Club", "Boneshatter", "Boneshatter")).replace('Skill{ "Boneshatter" }', 'Skill{ "Boneshatter", set = 1 } Skill{ "Elemental Weakness" } Skill{ "Trinity", set = 2 }'), "Sets()", 7)
+    bench("counts", 'Start("Witch", "Lich") Skill{ "Essence Drain" } Skill{ "Summon Spectre", minion = "VaalGuardMortarLiving", count = 3 } Skill{ "Summon Spectre", minion = "Gargantuan Wasp" } Main("Essence Drain", 1, 2)',
+          "ARGS[4] = '90' dofile([[" + os.path.join(os.path.dirname(POB), "lua", "make.lua").replace("\\", "/") + "]]) Counts()", 9)
+    # a set's points may not run through the other set's branch: PoB refuses them, so Grow must not count them as spent
+    bow = "".join(f'Put("{s}", "Rarity: NORMAL\\nCrude Bow") ' for s in ("Weapon 1", "Weapon 1 Swap"))
+    p, x = os.path.join(tmp, "points.lua"), os.path.join(tmp, "points.xml")
+    open(p, "w").write('Start("Ranger", "Deadeye") ' + bow + 'Skill{ "Lightning Arrow", set = 1 } Skill{ "Lightning Rod", set = 2 } Main("Lightning Arrow") Grow(4, 1, { max = 2 }) '
+                       'local a = Grow(4, 1, { set = 1, max = 2 }) Main("Lightning Rod") local b = Grow(4, 1, { set = 2, max = 2 }) local _, _, _, _, x, y = B.spec:CountAllocNodes() P("SPENT", a == x and b == y and x == 4 and y > 0, x, y)')
+    if "SPENT\ttrue" not in pob("new", p, "-o", x, "--level", "90"):
+        problems.append("Grow miscounts weapon set points")
 
 
 def floors(tmp):

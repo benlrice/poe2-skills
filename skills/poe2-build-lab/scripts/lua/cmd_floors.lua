@@ -6,7 +6,7 @@ local ROWS = { -- name, output, softcore, hardcore, skipped by Chaos Inoculation
 	{ "lightning max hit", "LightningMaximumHitTaken", 10000, 15000 }, { "chaos max hit", "ChaosMaximumHitTaken", 5000, 8000, true }, { "movement speed %", "EffectiveMovementSpeedMod", 120, 120 },
 }
 local function read() Settle() local o, t = Out(), {} for i, r in ipairs(ROWS) do t[i] = (o[r[2]] or 0) * (r[2]:find("Mod$") and 100 or 1) end
-	return { t = t, dps = Damage(o), hit = Damage(o, "AverageDamage"), ehp = o.TotalEHP or 0, rarity = ((o.EffectiveLootRarityMod or 1) - 1) * 100, keep = o.MovementSpeedWhileUsingSkillPercent, ci = o.ChaosInoculation } end
+	return { t = t, n = Minions(o), dps = Damage(o) * (Minions(o) or 1), hit = Damage(o, "AverageDamage"), ehp = o.TotalEHP or 0, rarity = ((o.EffectiveLootRarityMod or 1) - 1) * 100, keep = o.MovementSpeedWhileUsingSkillPercent, ci = o.ChaosInoculation } end
 local function n(v) return v > 1e7 and "immune" or string.format("%.0f", v) end
 local with = read()
 local level = B.configTab.enemyLevel or math.min(B.characterLevel, 84)
@@ -23,6 +23,7 @@ end
 local life = B.data.monsterLifeTable[level] or 0
 P(with.dps < 50000 and "LOW" or bare.dps < 50000 and "BUFFED" or "OK", "damage per second", 50000, n(with.dps), n(bare.dps))
 P(with.hit < life and "LOW" or bare.hit < life and "BUFFED" or "OK", "one use kills an ordinary monster of level " .. level, n(life), n(with.hit), n(bare.hit))
+if with.n then P("INFO", "damage is " .. with.n .. " minion(s), the gem's count in Path of Building", "-", "set it to how many are really out") end
 P("INFO", "effective health", "-", n(with.ehp), n(bare.ehp))
 P("INFO", "item rarity %", "-", n(with.rarity), n(bare.rarity))
 if with.keep then P("INFO", "speed kept while using the main skill %", "-", n(with.keep), n(bare.keep or 0)) end

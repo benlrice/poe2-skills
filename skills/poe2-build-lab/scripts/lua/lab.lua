@@ -5,7 +5,7 @@ function Refresh() B.modFlag = true B.buildFlag = true RunCallback("OnFrame") if
 -- Replaces the scenario: PoB's own defaults (the ones it restores on load), then t on top.
 function SetConfig(t) local inp = B.configTab.input for k in pairs(inp) do inp[k] = nil end for k, v in pairs(B.configTab.defaultState) do if v and v ~= 0 and v ~= "" then inp[k] = v end end for k, v in pairs(t) do inp[k] = v end B.configTab:BuildModList() Refresh() end
 -- PoB resets the chosen skill part on some edits, so every reading goes through Settle().
-function Settle() Refresh() if MAIN and MAIN.statSet then local g = B.skillsTab.socketGroupList[MAIN.group].gemList[1] g.statSet = g.statSet or {} g.statSet[MAIN.skill] = MAIN.statSet g.statSet.index = MAIN.statSet Refresh() end end
+function Settle() if MAIN and MAIN.minionSkill then B.skillsTab.socketGroupList[MAIN.group].gemList[1].skillMinionSkill = MAIN.minionSkill end Refresh() if MAIN and MAIN.statSet then local g = B.skillsTab.socketGroupList[MAIN.group].gemList[1] g.statSet = g.statSet or {} g.statSet[MAIN.skill] = MAIN.statSet g.statSet.index = MAIN.statSet Refresh() end end
 function Out() return B.calcsTab.mainOutput end
 function Item(txt) local it = new("Item"):Item(txt) it:NormaliseQuality() return it end
 -- Permanent campaign rewards, with the area level and place that give them.
@@ -25,6 +25,14 @@ function Worn(slot) return B.itemsTab.items[B.itemsTab.slots[slot].selItemId] en
 -- Some names belong to a gem and to skills that items grant (Spark, Unleash). The gem wins; ties go to the lowest id, so every run agrees.
 function Gem(name) local best local function key(g) return (g.grantedEffect and g.grantedEffect.fromItem and "1" or "0") .. g.id end
 	for _, g in pairs(B.data.gems) do if g.name == name and (not best or key(g) < key(best)) then best = g end end return assert(best, "no gem " .. name) end
+-- A monster for Spectre or Tamed Companion, by name or by the last part of its id. Many share a name, so a clash lists the ids.
+function Monster(text) local hit, near = {}, {} for id, m in pairs(B.data.spectres) do local short = id:match("[^/]+$") if short == text then return id, m end if m.name == text then hit[#hit + 1] = id near[#near + 1] = short end end
+	table.sort(near) assert(#hit > 0, "no monster " .. text .. ": try `pob.py lookup --kind spectre`") assert(#hit == 1, text .. " is the name of several monsters, so use an id: " .. table.concat(near, ", ")) return hit[1], B.data.spectres[hit[1]] end
+-- The main skill's name. PoB keeps one shared name for all spectres, so those take theirs from the gem.
+function MainName() local m, g = B.calcsTab.mainEnv.player.mainSkill, B.skillsTab.socketGroupList[B.mainSocketGroup] local e, x = m and m.activeEffect.grantedEffect, g and g.gemList[1]
+	return e and e.name:find("^Spectre") and x and x.nameSpec or e and e.name end
+-- The skills of the minion the main skill summons: { number, name } each. PoB measures one, at first usually its plain attack.
+function MinionSkills() local m, t = B.calcsTab.mainEnv.minion, {} for i, k in ipairs(m and m.activeSkillList or {}) do t[i] = k.activeEffect.grantedEffect.name end return t end
 -- The skills an item grants, as one string.
 function Grants(it) local t = {} for _, s in ipairs(it and it.grantedSkills or {}) do t[#t + 1] = s.skillId .. " " .. (s.level or "") end table.sort(t) return table.concat(t, ",") end
 function Desc(n) return (n.dn or n.name or "?") .. " [" .. table.concat(n.sd or {}, " ; ") .. "]" end
@@ -42,8 +50,16 @@ function OtherSetBuffs() local now, t = B.calcsTab.mainEnv.weaponSet, {} for i, 
 -- Turns those off, for a true figure. Put it in a state file's APPLY.
 function ThisSetOnly() for _, x in ipairs(OtherSetBuffs()) do x[3].enabled = false end Settle() end
 function Calc() Settle() local c = B.calcsTab:GetMiscCalculator() return c, c({}) end
--- Damage of the chosen skill. When you only summon, it is the minion's: PoB reports yours as 0. key picks another figure, such as AverageDamage.
-function Damage(o, key) key = key or "TotalDPS" local v = o[key] or 0 return v > 0 and v or o.Minion and o.Minion[key] or 0 end
+-- Damage of the chosen skill per second, with its ailments and damage over time: TotalDPS alone is hits, and 0 for Essence Drain's debuff.
+-- key = "AverageDamage" is one use: the hit, or for a part that only deals damage over time, one full debuff.
+-- When you only summon, both are ONE minion's: PoB reports yours as 0.
+local function amount(o, key) if key ~= "AverageDamage" then return key and (o[key] or 0) or math.max(o.CombinedDPS or 0, o.TotalDPS or 0) end
+	local hit, dot = o.AverageDamage or 0, o.TotalDotInstance or 0 return hit > 0 and hit or dot * (o.Duration or 1) end
+function Damage(o, key) local v = amount(o, key) return v > 0 and v or o.Minion and amount(o.Minion, key) or 0 end
+-- The share of the time a debuff can be up when you reuse the skill as fast as it allows. PoB assumes always. 1 for hits and for debuffs that stack.
+function Uptime(o) if (o.TotalDPS or 0) > 0 or (o.TotalDot or 0) == 0 or o.TotalDot ~= o.TotalDotInstance or (o.Speed or 0) == 0 or not o.Duration then return 1 end return math.min(1, o.Duration * o.Speed) end
+-- How many minions deal it: the gem's count in PoB, which the player has to set. nil when the damage is your own.
+function Minions(o) o = o or Out() if not o.Minion or amount(o) > 0 or amount(o.Minion) == 0 then return nil end local g = B.skillsTab.socketGroupList[B.mainSocketGroup] return g and g.gemList[1] and g.gemList[1].count or 1 end
 function Delta(q, b) return (Damage(q) / math.max(1, Damage(b)) - 1) * 100, (q.TotalEHP / b.TotalEHP - 1) * 100 end
 function Line(o) return string.format("dps %.0f  ehp %.0f  life %d  mana %d  armour %d  res over cap %d/%d/%d  chaos %d  mana cost/s %.0f  regen/s %.0f  str/dex/int %d/%d/%d", Damage(o), o.TotalEHP or 0, o.Life or 0, o.Mana or 0, o.Armour or 0, o.FireResistOverCap or 0, o.ColdResistOverCap or 0, o.LightningResistOverCap or 0, o.ChaosResist or 0, o.ManaPerSecondCost or 0, o.ManaRegenRecovery or 0, o.Str or 0, o.Dex or 0, o.Int or 0) end
 -- The Squire (only with --preview squire). His gear lives in its own item set, which a PoB export leaves out.

@@ -43,6 +43,11 @@ if want("gem") or want("support") then
 	end
 end
 
+if want("spectre") then
+	for id, m in pairs(D.spectres) do local s = {} for _, k in ipairs(m.skillList or {}) do local g = D.skills[k] s[#s + 1] = g and g.name or k end
+		add("spectre", m.name, string.format("id %s | %s Spirit as a spectre, %s%% as a companion | life x%s, damage x%s, attack time %s | skills: %s", id:match("[^/]+$"), m.spectreReservation or "?", m.companionReservation or "?", m.life or "?", m.damage or "?", m.attackTime or "?", table.concat(s, ", "))) end
+end
+
 -- keep only the current version of a unique
 local function unique(raw)
 	local all, names = {}, {}
