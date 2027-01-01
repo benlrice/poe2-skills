@@ -2,6 +2,17 @@
 
 Releases are named for the Path of Exile 2 patch they were written for, plus a number that goes up by one: `1.0.1-1`, `1.0.1-2`. A new patch starts again at 1, and hotfixes do not count as one. Sections up to 1.6.0 used the skills' own numbers.
 
+## 1.0.1-18
+
+An independent check of the knowledge graph found mistakes in it and in the lab. This fixes them.
+
+- **Fixed, item comparisons**: a unique pasted without a quality line was measured without its full armour, evasion, energy shield or weapon damage. Soul Mantle counted 320 armour where it has 384.
+- **Fixed, sceptres**: comparing a new sceptre dropped the focus or shield, which cost one character 25% of its effective health on paper. The mistake is in Path of Building's comparison, and the lab now corrects it.
+- **Fixed, `toggle`**: ascendancy nodes that grant a skill are measured with that skill, and a minion skill tried as the main one uses its own count.
+- **Fixed, the knowledge graph**: see [its notes](https://github.com/benlrice/poe2-knowledge-graph). Broken armour is no longer listed backwards, and a gem Path of Building has no rule for says so and quotes the line.
+- **Blind spots**: Barrage, Predator's Mark and Mana Tempest read too high.
+- **Tests**: passives, item quality and sceptres are now compared with a full recalculation too.
+
 ## 1.0.1-17
 
 Which pieces affect what, by how much, and how: now measured for the whole game instead of looked up one at a time.

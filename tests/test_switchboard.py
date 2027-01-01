@@ -24,12 +24,16 @@ def pob(*args):
 with tempfile.TemporaryDirectory() as tmp:
     at = lambda name: os.path.join(tmp, name)
     pob("fetch", "--code", os.path.join(HERE, "data", "code-90.txt"), "-o", at("b.xml"))
-    quick = [("on", "unique", "1/24"), ("on", "support,skill", "1/24"), ("on", "config", "1/12"), ("on", "mod,desecrated,corruption,base,rune", "1/60"), ("off", "item,line,support,skill,config", "1/6")]
+    quick = [("on", "unique", "1/24"), ("on", "support,skill", "1/24"), ("on", "config", "1/12"), ("on", "mod,desecrated,corruption,base,rune", "1/60"), ("off", "item,line,support,skill,config", "1/6"),
+             ("on", "ascendancy,otherclass,notable,keystone", "1/40"), ("off", "ascendancy,keystone,notable,small", "1/6")]
     with ThreadPoolExecutor(4) as pool:
         built = pool.submit(pob, "graph", "build", "--bench", "none", "--db", at("g.db"))
         checks = list(pool.map(lambda q: switchboard.run(switchboard.TOGGLE, at("b.xml"), None, "check", *q, "x", switchboard.MAKE), quick))
         off = pool.submit(pob, "toggle", "off", "-b", at("b.xml"))
         why = pool.submit(pob, "toggle", "explain", "Resolute Technique", "-b", at("b.xml"))
+        worn = pool.submit(switchboard.run, os.path.join(HERE, "measuring.lua"), at("b.xml"), None)
+        for row in worn.result():
+            check(f"comparing an item equals wearing it: {row[0].lower()}", row[1] == "same", row)
         built, off, why = built.result(), off.result(), why.result()
     for (side, kinds, _), lines in zip(quick, checks):
         rows = [f for f in lines if f[0] == "CHECK"]
