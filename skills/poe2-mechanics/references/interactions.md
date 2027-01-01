@@ -56,7 +56,7 @@ Stacks or not · Timing words · Triggers and energy · Charges, Rage and rivals
 |---|---|
 | Giant's Blood | Two-handers in one hand, so two of them or one with a shield. Triples martial weapon attribute requirements, halves Strength's life. Treefingers grants it and waives the main hand's Strength requirement |
 | Iron Reflexes | All evasion becomes armour. Evasion gear and evasion auras now feed armour; evade chance is gone |
-| Avatar of Fire | 75% of damage becomes fire and the rest is *lost* unless already fire. Convert the remaining 25% first, or start from fire |
+| Avatar of Fire | 75% of damage becomes fire and the rest is *lost* unless already fire. Convert the remaining 25% first, or start from fire. Damage gained as extra fire is kept; gained as any other type is lost ✓ |
 | Blood Magic | No mana. Anything reading maximum mana reads 0; reserving life lowers your pool |
 | Mind Over Matter + Eldritch Battery | Energy shield and mana become one pool in front of life. Pays twice the mana cost |
 | Chaos Inoculation | 1 life. Life-based effects (Holyflame Link, stun threshold in game) collapse; energy shield is everything |

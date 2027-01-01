@@ -2,6 +2,15 @@
 
 Releases are named for the Path of Exile 2 patch they were written for, plus a number that goes up by one: `1.0.1-1`, `1.0.1-2`. A new patch starts again at 1, and hotfixes do not count as one. Sections up to 1.6.0 used the skills' own numbers.
 
+## 1.0.1-9
+
+Forty-odd stacking rules measured one at a time on a bare character. Most held; these did not.
+
+- **Corrected**: shock, Intimidate and broken armour are all *increased* damage taken, so they add together. The notes read as if each multiplied.
+- **Corrected**: penetration can go below 0 with Leopold's Applause. The notes said never.
+- **Corrected**: "gain X% of Physical Damage as extra" loses whatever the skill itself converts, while "of Damage" does not. The notes stated Path of Building's order for gear conversion as fact; the game leaves it open, and they now say so.
+- **New**: below full ignite chance, more fire damage raises ignite twice over. Avatar of Fire deletes damage gained as any other type. Impale on a poisoned target erupts.
+
 ## 1.0.1-8
 
 How much of each stat is enough, researched for softcore and hardcore.

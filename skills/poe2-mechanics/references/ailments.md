@@ -16,6 +16,7 @@ Patch 1.0, from the game's keyword text and constants. "Threshold" is the target
 - Bleeding and poison bypass energy shield; ignite does not.
 - **Aggravated** bleeding always counts the target as moving. An Aggravated ignite deals 100% extra.
 - **Flammability**: 1% ignite chance per 5% of threshold dealt as fire. Instances stack to 100% and last 8 s each, so fast small hits reach full chance too. Non-hit sources such as Ignited Ground ignite at 50%. Oil gives 200% more, Covered in Ash 100% increased.
+- **Below 100% ignite chance, fire damage counts twice**: a bigger hit ignites harder and more often. 50% more of it gave 2.25 times the ignite damage ✓ *(Path of Building's average)*, while 50% ignite magnitude gave 1.5. At full chance both give 1.5.
 - One big hit suits ignite and bleeding; many hits suit poison with extra stacks. **Necrotic Poison** ignores the stack limit.
 
 ## Shock, chill
@@ -51,8 +52,8 @@ Patch 1.0, from the game's keyword text and constants. "Threshold" is the target
 | Hinder | 30% slower movement | 4 s |
 | Blind | 20% less accuracy and evasion | 4 s |
 | Critical Weakness | +1% total crit chance against it, 10 stacks | 8 s |
-| Impale | stores 30% of physical; the next attack that cannot itself impale adds it, unscaled. Each such hit takes one, more with extra-extraction chance | 20 stacks |
-| Paralysis | 20% increased chaos damage taken | 5 s |
+| Impale | stores 30% of physical; the next attack that cannot itself impale adds it, unscaled. Each such hit takes one, more with extra-extraction chance. Extracting from a *poisoned* target also erupts for 20% of the stored damage within 1.5 m | 20 stacks |
+| Paralysis | 20% increased chaos damage taken. In the game's constants only: no gem, passive or unique names it | 5 s |
 
 One curse per target by default, one mark per enemy. Rares take 30% less effect from curses, exposure and slows, uniques 50% less. Slows multiply with each other and stop at 25% of base speed.
 

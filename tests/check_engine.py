@@ -38,6 +38,10 @@ FACTS = [
     ("A gem level that does not exist is refused", "lookup", ["lookup", "Glacial Lance", "--kind", "gem", "--level", "99"], r"no data for gem level 99"),
     ("A used Thawing Charm is a full immunity", "minimums.md", ["lookup", "Thawing Charm", "--kind", "base"], r"chargesUsed 40.*while active: Immune to Freeze"),
     ("Golden Charm gives item rarity", "minimums.md", ["lookup", "Golden Charm", "--kind", "base"], r"while active: 15% increased Rarity"),
+    ("Leopold's Applause lets penetration pass 0", "damage.md", ["lookup", "Leopold's Applause", "--kind", "unique", "--full"], r"Penetrate Elemental Resistances down to a minimum of -50%"),
+    ("Burning Strikes counts physical damage only", "damage.md", ["lookup", "Burning Strikes", "--kind", "passive", "--full"], r"Gain 12% of Physical Damage as Extra Fire"),
+    ("Impale on a poisoned target erupts", "ailments.md", ["lookup", "Impale", "--kind", "keyword", "--full"], r"Poisoned target.*erupt"),
+    ("Gain and conversion share the same two steps", "damage.md", ["lookup", "Damage Gained as extra", "--kind", "keyword", "--full"], r"same two step process"),
     ("Forgemarks can be looked up", "currency.md", ["lookup", "Sovereign Iron"], r"currency\tSovereign Iron\t.*Weapon"),
 ]
 # Path of Building gaps blind-spots.md warns about. If one disappears, the warning is out of date.
@@ -120,6 +124,21 @@ def parts(tmp):
         problems.append(f"`pob.py summary` no longer lists the parts of Glacial Lance: {hits}")
 
 
+def stacking(tmp):
+    """What adds and what multiplies, on characters bare enough to work out by hand."""
+    def bench(name, plan, script, rows):
+        p, x, s = (os.path.join(tmp, name + e) for e in (".plan.lua", ".xml", ".run.lua"))
+        open(p, "w").write(plan)
+        open(s, "w").write(open(os.path.join(HERE, "stacking.lua")).read() + script)
+        pob("new", p, "-o", x, "--level", "90")
+        out = pob("run", s, "-b", x)
+        if out.count("OK\t") != rows or "WRONG" in out:
+            problems.append(f"damage.md disagrees on stacking ({out.count('OK')} of {rows} right): " + " / ".join(l for l in out.splitlines() if l.startswith("WRONG")))
+    weapon = 'Put("Weapon 1", "Rarity: RARE\\nTest\\n%s\\nImplicits: 0\\nAdds 1000 to 1000 Physical Damage") Skill{ "%s" } Main("%s")'
+    bench("club", 'Start("Warrior", "Titan") ' + weapon % ("Wooden Club", "Boneshatter", "Boneshatter"), "Club()", 20)
+    bench("lance", 'Start("Huntress", "Amazon") ' + weapon % ("Hardwood Spear", "Glacial Lance", "Glacial Lance"), "Lance()", 2)
+
+
 def floors(tmp):
     """The minimums the command uses are the ones the page lists, and Chaos Inoculation skips the chaos rows."""
     page = open(os.path.join(ROOT, "skills", "poe2-build-review", "references", "minimums.md"), encoding="utf8").read()
@@ -166,7 +185,7 @@ def fact(what, where, cmd, want):
 
 with tempfile.TemporaryDirectory() as tmp, ThreadPoolExecutor(4) as pool:   # each task is its own process
     jobs = [pool.submit(level, tmp, n) for n in ("90", "65", "45")]
-    jobs += [pool.submit(gems, tmp), pool.submit(find), pool.submit(squire, tmp), pool.submit(safety, tmp), pool.submit(parts, tmp), pool.submit(floors, tmp)] + [pool.submit(fact, *f) for f in FACTS]
+    jobs += [pool.submit(gems, tmp), pool.submit(find), pool.submit(squire, tmp), pool.submit(safety, tmp), pool.submit(parts, tmp), pool.submit(floors, tmp), pool.submit(stacking, tmp)] + [pool.submit(fact, *f) for f in FACTS]
     [j.result() for j in jobs]
     last = os.path.join(tmp, "90.xml")
     if os.path.exists(last):
