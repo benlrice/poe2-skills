@@ -42,14 +42,38 @@ function Main(name, skill, part, minionSkill) local i = Group(name) B.mainSocket
 local function dmg(o) return Damage(o, METRIC) * (METRIC and 1 or Uptime(o)) end
 local function worth(o, b, w) return w * math.log(math.max(1, dmg(o)) / math.max(1, dmg(b))) + (1 - w) * math.log(math.max(1, o.TotalEHP or 1) / math.max(1, b.TotalEHP or 1)) end
 -- Try every support in one group and keep the best until it holds `total` supports. Judges PoB damage only.
-function BestSupports(name, total, opt) opt = opt or {} local g, avoid, old = B.skillsTab.socketGroupList[Group(name)], {}, B.mainSocketGroup for _, k in ipairs(opt.avoid or {}) do avoid[k] = true end
-	local fam = function(n) return (n:gsub(" [IVX]+$", "")) end local pool = {} for _, d in pairs(B.data.gems) do local e = d.grantedEffect if e and e.support and not avoid[d.name] and not avoid[fam(d.name)] and (opt.lineage or not e.isLineage and not (d.tags and d.tags.lineage)) then pool[#pool + 1] = d.name end end
-	Settle() while #g.gemList - 1 < total do local base, best = dmg(Out()), nil local have, rank = {}, {} for _, x in ipairs(g.gemList) do have[fam(x.nameSpec)] = true end
+-- opt.tier = 2 leaves out supports of a higher tier, which a low character cannot have yet.
+-- opt.parts = { 2, 3 } adds up those parts of the skill, so a support that helps one and hurts another is judged fairly.
+function BestSupports(name, total, opt) opt = opt or {} local part = MAIN and MAIN.statSet
+	local function dmg(o) if not opt.parts then return Damage(o, METRIC) * (METRIC and 1 or Uptime(o)) end local s = 0 for _, p in ipairs(opt.parts) do MAIN.statSet = p Settle() s = s + Damage(Out(), METRIC) end MAIN.statSet = part Settle() return s end
+	local g, avoid, old = B.skillsTab.socketGroupList[Group(name)], {}, B.mainSocketGroup for _, k in ipairs(opt.avoid or {}) do avoid[k] = true end
+	local fam = function(n) return (n:gsub(" [IVX]+$", "")) end local pool = {} for _, d in pairs(B.data.gems) do local e = d.grantedEffect if e and e.support and not avoid[d.name] and not avoid[fam(d.name)] and (opt.lineage or not e.isLineage and not (d.tags and d.tags.lineage)) then if not opt.tier or (d.Tier or 0) <= opt.tier then pool[#pool + 1] = d.name end end end
+	-- PoB pretends the last critical hit was 10 s ago, which maxes Inexorable Critical. Use this skill's own gap between them.
+	Settle() local o, input = Out(), B.configTab.input if (input.SecondsSinceInevitableCrit or 10) == 10 and (o.CritChance or 0) > 0 and (o.Speed or 0) > 0 then input.SecondsSinceInevitableCrit = math.min(10, math.floor(100 / o.CritChance / o.Speed + 0.5)) B.configTab:BuildModList() end
+	-- measure only supports that can attach to one of the group's skills
+	local fits = {} for _, n in ipairs(pool) do local e = Gem(n).grantedEffect for _, a in ipairs(B.calcsTab.mainEnv.player.activeSkillList) do if a.socketGroup == g and calcLib.canGrantedEffectSupportActiveSkill(e, a) then fits[#fits + 1] = n break end end end if #fits > 0 then pool = fits end
+	Settle() while #g.gemList - 1 < total do local base = dmg(Out()) local have, rank = {}, {} for _, x in ipairs(g.gemList) do have[fam(x.nameSpec)] = true end
 		for _, n in ipairs(pool) do if not have[fam(n)] then local slot = #g.gemList + 1 g.gemList[slot] = gem(n) B.skillsTab:ProcessSocketGroup(g) Refresh() local v = dmg(Out()) g.gemList[slot] = nil if v > base * 1.002 then rank[#rank + 1] = { v / base * 100 - 100, n } end end end
 		B.skillsTab:ProcessSocketGroup(g) Refresh() table.sort(rank, function(a, b) return a[1] > b[1] end) if not rank[1] then P("supports", name, "nothing else raises damage") break end
-		g.gemList[#g.gemList + 1] = gem(rank[1][2]) B.skillsTab:ProcessSocketGroup(g) Refresh() local alt = {} for i = 2, math.min(6, #rank) do alt[#alt + 1] = string.format("%s %+.0f%%", rank[i][2], rank[i][1]) end
+		-- PoB rates a support that costs Runic Ward or life you do not have as if it worked; take the next one
+		local lacks = function() local n = 0 for _, l in ipairs(B.controls.warnings and B.controls.warnings.lines or {}) do if tostring(l):find("do not have enough") then n = n + 1 end end return n end local was = lacks()
+		g.gemList[#g.gemList + 1] = gem(rank[1][2]) B.skillsTab:ProcessSocketGroup(g) Refresh()
+		while lacks() > was and rank[2] do P("skipped", rank[1][2], "cannot pay its cost") avoid[rank[1][2]] = true table.remove(rank, 1) g.gemList[#g.gemList] = gem(rank[1][2]) B.skillsTab:ProcessSocketGroup(g) Refresh() end
+		for i = #pool, 1, -1 do if avoid[pool[i]] then table.remove(pool, i) end end local alt = {} for i = 2, math.min(6, #rank) do alt[#alt + 1] = string.format("%s %+.0f%%", rank[i][2], rank[i][1]) end
+		if opt.parts then pool = {} for i = 2, math.min(25, #rank) do pool[#pool + 1] = rank[i][2] end end   -- measuring several parts is slow, and the front runners barely change
 		if Gem(rank[1][2]).tags.conditional then P("note", rank[1][2] .. " only works under a condition PoB assumes is met: " .. (Gem(rank[1][2]).grantedEffect.description or "read its text")) end
 		P("support", rank[1][2], string.format("%+.0f%%", rank[1][1]), "next: " .. table.concat(alt, ", ")) end end
+-- What each persistent buff would add to the main skill, for spare Spirit. Lists those of at most `spirit` Spirit; adds none.
+-- Attribute needs are not checked, and a buff PoB cannot price (remnants, triggers, minions) does not show.
+function BestBuffs(spirit) Settle() local o = Out() local d0, e0, m0, list, have, L = Damage(o), o.TotalEHP or 0, o.ManaPerSecondCost or 0, {}, {}, B.skillsTab.socketGroupList
+	for _, g in ipairs(L) do if g.gemList[1] then have[g.gemList[1].nameSpec] = true end end
+	for _, d in pairs(B.data.gems) do local e = d.grantedEffect if e and not e.support and e.levels and e.skillTypes and e.skillTypes[SkillType.Persistent] and e.skillTypes[SkillType.HasReservation] and not have[d.name] then have[d.name] = true
+		local x = gem(d.name) local lv = e.levels[x.level] or {} local cost = lv.spiritReservationFlat or 0 if cost > 0 and cost <= spirit and (lv.levelRequirement or 0) <= B.characterLevel then
+			local n = #L + 1 L[n] = { label = "", enabled = true, gemList = { x }, set1 = true, set2 = true, set3 = true, mainActiveSkill = 1, mainActiveSkillCalcs = 1 }
+			local ok = pcall(function() B.skillsTab:ProcessSocketGroup(L[n]) Settle() end) local q = Out()
+			if ok then local a, b = (Damage(q) / math.max(1, d0) - 1) * 100, ((q.TotalEHP or 0) / math.max(1, e0) - 1) * 100 if a > 0.5 or b > 0.5 then list[#list + 1] = { math.max(a, b), d.name, cost, a, b, (q.ManaPerSecondCost or 0) - m0 } end end
+			L[n] = nil Refresh() end end end
+	Settle() table.sort(list, function(a, b) return a[1] > b[1] end) for i = 1, math.min(10, #list) do local r = list[i] P("buff", r[2], r[3] .. " Spirit", string.format("dps %+.0f%%  ehp %+.0f%%", r[4], r[5]), r[6] > 1 and string.format("costs %.0f more mana a second", r[6]) or "") end end
 -- Spend points greedily on the best gain per point. weight 1 = damage only, 0 = effective health only.
 -- Returns the points it spent. opt: max = longest step (4, widened to 8 when nothing nearer helps), set = weapon set, keystones = true, avoid = { words in a node's name or text }
 function Grow(points, weight, opt) opt = opt or {} local max, left = opt.max or 4, points
@@ -107,7 +131,7 @@ function Check() Settle() local o, bad = Out(), 0 local function no(...) bad = b
 		local d = x.gemData if d and not d.grantedEffect.support and not g.source and (d.Tier or 0) > (x.level or 0) then no(x.nameSpec .. " is a tier " .. d.Tier .. " gem, so level " .. x.level .. " of it does not exist") end
 		if x.gemData and x.gemData.grantedEffect.support and x.displayEffect == nil and x.supportEffect and x.supportEffect.isSupporting and next(x.supportEffect.isSupporting) == nil then no("group " .. i .. ": " .. x.nameSpec .. " supports nothing here") end end end
 	local w = B.controls.warnings and B.controls.warnings.lines or {} for _, l in ipairs(w) do no("PoB: " .. StripEscapes(tostring(l))) end
-	local cost, back = o.ManaPerSecondCost or 0, o.ManaRegenRecovery or 0 if cost > back then P("note", string.format("mana: costs %.0f a second, regenerates %.0f, so a full pool lasts %.1f s. Remnants, leech, flasks and pauses must cover the rest", cost, back, (o.Mana or 0) / (cost - back))) end
+	local cost, back = o.ManaPerSecondCost or 0, o.ManaRegenRecovery or 0 if CYCLE and (o.Speed or 0) > 0 then cost = cost * CYCLE.uses / (CYCLE.uses + (CYCLE.pause or 0) * o.Speed) end if cost > back then P("note", string.format("mana: costs %.0f a second, regenerates %.0f, so a full pool lasts %.1f s. Remnants, leech, flasks and pauses must cover the rest", cost, back, (o.Mana or 0) / (cost - back))) end
 	if #TAKEN > 0 then P("order (points spent)", table.concat(TAKEN, " > ")) end
 	local e = B.calcsTab.mainEnv.player.mainSkill if not e or dmg(o) == 0 then no("the main skill does no damage: wrong weapon, or PoB cannot model it") else for _, k in ipairs({ "disableReason" }) do if e[k] then no(e[k]) end end end
 	P(bad == 0 and "LEGAL" or "NOT LEGAL: " .. bad .. " problem(s)", Line(o)) return bad == 0 end

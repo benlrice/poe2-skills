@@ -20,7 +20,10 @@ Observed on PoB2 0.28.1, patch 1.0. `UNREAD` in the tool's output marks a line P
 | Uses Path of Exile 1 bosses for boss armour and its named boss skills | Nobody publishes the real values. Run `armour` and quote the range for physical hits; elemental and chaos hits ignore armour. Resistance, penetration and level are the useful parts of the preset |
 | Fixes Impale chance at 0 | Any Impale build reads far too low. Compare one hit of the extracting skill instead, and say the total is unknown |
 | Guesses how often energy triggers fire (Cast on Elemental Ailment and its family) | Judge one hit: `links --hit`, or `METRIC` in a plan. Chasing the damage-per-second number buys ailment passives for a rate PoB made up |
-| Assumes 10 seconds since the last crit for Inexorable Critical, which is its full bonus all the time | Set `SecondsSinceInevitableCrit` to the real gap between crits. A support that read +25% was worth +6% |
+| Assumes nonstop use | Skills that build up and release (Ember Fusillade, channels with a wait, anything placed and then set off) read too high, and cast speed looks better than it is. An Ember volley really did about two thirds of the figure. Set `CYCLE` |
+| Ignores "more damage for each previous Ember" and similar ramps | `ramp` in `CYCLE` |
+| Rates a support that costs something you lack, such as Runic Ward for Scouring Flame | `new` reports it as a problem; `BestSupports` skips it |
+| Assumes 10 seconds since the last crit for Inexorable Critical, which is its full bonus all the time | Set `SecondsSinceInevitableCrit` to the real gap between crits. A support that read +25% was worth +6%. `BestSupports` does this by itself |
 | Miscounts Spirit reserved | Total Spirit is right. Read reservations in game (`poe2-gear-fit`) |
 | Reports single-target damage | A radius support reads 0%. Report the radius in metres next to it |
 | Reports a hit and its debuff as separate parts | Essence Drain's own damage over time is part 2 and its projectile part 1. `links` lists every part; pick the one that matters and add the other by hand |

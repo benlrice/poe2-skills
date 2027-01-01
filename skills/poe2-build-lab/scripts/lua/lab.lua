@@ -53,7 +53,11 @@ function Calc() Settle() local c = B.calcsTab:GetMiscCalculator() return c, c({}
 -- Damage of the chosen skill per second, with its ailments and damage over time: TotalDPS alone is hits, and 0 for Essence Drain's debuff.
 -- key = "AverageDamage" is one use: the hit, or for a part that only deals damage over time, one full debuff.
 -- When you only summon, both are ONE minion's: PoB reports yours as 0.
-local function amount(o, key) if key ~= "AverageDamage" then return key and (o[key] or 0) or math.max(o.CombinedDPS or 0, o.TotalDPS or 0) end
+-- CYCLE = { uses = 10, ramp = 5, pause = 1.3 }, in a plan or state file: the skill is used 10 times, each 5% stronger than the last, then you wait 1.3 s.
+-- PoB assumes nonstop use and ignores both. ramp is per use already made; add the cast time of helper skills to pause.
+local function cycled(o) local hit, c = o.TotalDPS or 0, CYCLE if not c or hit == 0 or (o.Speed or 0) == 0 then return 0 end
+	return hit * ((1 + (c.ramp or 0) / 100 * (c.uses - 1) / 2) * c.uses / (c.uses / o.Speed + (c.pause or 0)) / o.Speed - 1) end
+local function amount(o, key) if key ~= "AverageDamage" then return key and (o[key] or 0) or math.max(o.CombinedDPS or 0, o.TotalDPS or 0) + cycled(o) end
 	local hit, dot = o.AverageDamage or 0, o.TotalDotInstance or 0 return hit > 0 and hit or dot * (o.Duration or 1) end
 function Damage(o, key) local v = amount(o, key) return v > 0 and v or o.Minion and amount(o.Minion, key) or 0 end
 -- The share of the time a debuff can be up when you reuse the skill as fast as it allows. PoB assumes always. 1 for hits and for debuffs that stack.

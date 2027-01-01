@@ -52,6 +52,9 @@ Group numbers shift when an item that grants a skill changes. After swapping a s
 | `Ascend{...}`, `Path{...}` | takes named nodes in order by the shortest route |
 | `Grow(points, weight, { avoid = {"life cost"}, max = 4 })` | spends points on the best gain each; weight 1 is all damage, 0 all health |
 | `BestSupports("Gem", 4, { avoid = {...} })` | tries every support that fits and prints the runners-up. A `note` marks one that needs a condition, such as moving 10 metres first |
+| `BestSupports(..., { parts = {2, 3}, tier = 2 })` | adds up several parts of the skill, so a support that helps one and hurts another is judged fairly; leaves out supports the character is too low for |
+| `BestBuffs(136)` | what each persistent buff of up to 136 Spirit would add, with its extra mana cost. Run it when Spirit is left over |
+| `CYCLE = { uses = 10, ramp = 5, pause = 1.6 }` | for a skill that builds up and then waits: 10 uses, each 5% stronger, then 1.6 seconds of pause and helper casts. Every damage figure then uses the real rate. Works in a state file too |
 | `METRIC = "AverageDamage"` | makes both of those judge one hit instead of damage per second |
 
 Weapon set points cannot pass through the other set's branch. If `Grow` says nothing within reach helps, give that set its own branch with `Path`, or raise `max`.
