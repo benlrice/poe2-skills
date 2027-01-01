@@ -39,6 +39,40 @@ function Club()
 		{ "penetration does nothing for ignite", 0.5, "Damage Penetrates 30% Fire Resistance", { enemyFireResist = 50 } },
 	})
 end
+-- Claims in interactions.md and building-blocks.md that change a hit.
+function Rules()
+	local toChaos, exposed = "100% of Physical Damage Converted to Chaos Damage\n", "Inflict Lightning Exposure on Hit\n"
+	local function from50(more) local c = { enemyLightningResist = 50 } for k, v in pairs(more or {}) do c[k] = v end return c end
+	local on = from50{ conditionEnemyLightningExposure = true }
+	bench("AverageHit", "", {
+		{ "exposure from 50", 0.8, toLightning .. exposed, on },
+		{ "Exposure Effect scales it", 0.95, toLightning .. exposed .. "50% increased Exposure Effect", on },
+		{ "exposure passes 0", 1.3, toLightning .. exposed, { conditionEnemyLightningExposure = true } },
+		{ "penetration takes what exposure leaves", 1, toLightning .. exposed .. "Damage Penetrates 30% Lightning Resistance", on },
+		{ "half exposure on a pinnacle boss", 0.65, toLightning .. exposed, from50{ conditionEnemyLightningExposure = true, enemyIsBoss = "Pinnacle" } },
+		{ "PoB ignores exposure nobody applies (blind-spots.md)", 0.5, toLightning, on },
+		{ "Unholy Might", 1.3, "You have Unholy Might" },
+		{ "broken armour helps physical only", 1, toLightning, { conditionEnemyArmourBroken = true } },
+		{ "Imploding Impacts helps every type", 1.25, toLightning .. "Fully Broken Armour you inflict increases all Damage Taken from Hits instead", { conditionEnemyArmourBroken = true } },
+		{ "Withering Disintegration", 1.5, toChaos .. "Withering Disintegration\n100% chance to inflict Withered for 8 seconds on Hit", { multiplierWitheredStackCount = 10 } },
+		{ "Withered leaves chaos hits alone without it", 1, toChaos .. "100% chance to inflict Withered for 8 seconds on Hit", { multiplierWitheredStackCount = 10 } },
+		{ "Pain Attunement", 1.2, "Pain Attunement", { conditionLowLife = true, conditionBeenHitRecently = true } },
+		{ "Doryani's Prototype copies your resistance", 2.1, toLightning .. "Enemies in your Presence have Lightning Resistance equal to yours\n-60% to Lightning Resistance" },
+	})
+	local function stat(name, key, want, before, after) read(before) local x = Out()[key] read(before .. after) local y = Out()[key] P(math.abs(y - want(x)) < 1 and "OK" or "WRONG", name, x, y, want(x)) end
+	local coal = "Modifiers to Fire Resistance also grant Cold and Lightning Resistance at 50% of their value\n"
+	stat("Coal Stoker", "ColdResistTotal", function(x) return x + 20 end, coal, "+40% to Fire Resistance")
+	stat("Coal Stoker counts Fire and Cold lines", "ColdResistTotal", function(x) return x + 60 end, coal, "+40% to Fire and Cold Resistances")
+	stat("PoB leaves all Elemental lines out of Coal Stoker", "ColdResistTotal", function(x) return x + 40 end, coal, "+40% to all Elemental Resistances")
+	stat("Mind Over Matter halves mana recovery", "ManaRegenRecovery", function(x) return x / 2 end, "", "Mind Over Matter")
+	stat("Eldritch Battery doubles mana costs", "ManaCost", function(x) return x * 2 end, "", "Eldritch Battery")
+	stat("Phased Form", "TotalEHP", function(x) return x / 0.7 end, "", "Take 30% less Damage")
+end
+function Fuse()
+	local function row(name, want, mods) read(mods) P(math.abs(Out().DetonationTime - want) < 0.005 and "OK" or "WRONG", name, Out().DetonationTime, want) end
+	row("less and reduced detonation time multiply", 0.6, "40% less Detonation Time\n75% reduced Detonation Time")
+	row("skill duration leaves detonation alone", 4, "50% increased Skill Effect Duration")
+end
 function Lance()
 	bench("AverageHit", "", {
 		{ "gain of Physical sees what the skill left", 1.024, "Gain 12% of Physical Damage as Extra Fire Damage" },

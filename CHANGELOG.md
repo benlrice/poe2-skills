@@ -2,6 +2,16 @@
 
 Releases are named for the Path of Exile 2 patch they were written for, plus a number that goes up by one: `1.0.1-1`, `1.0.1-2`. A new patch starts again at 1, and hotfixes do not count as one. Sections up to 1.6.0 used the skills' own numbers.
 
+## 1.0.1-16
+
+The interaction notes were checked against game text, and their maths against Path of Building.
+
+- **Fixed**: a hit that can inflict Impale cannot extract one, so a boosted final strike does not extract the impale the last one left. The combo's ordinary strikes do.
+- **Fixed**: Imploding Impacts is two effects. Fully broken armour raises every type of hit; armour below zero raises physical hits only.
+- **Added**: Mind Over Matter also halves mana recovery. Doryani's Prototype passes on the campaign's resistance penalty too. Coal Stoker in Path of Building skips "all Elemental Resistances" lines.
+- **Blind spot**: Path of Building ignores the exposure and Withered settings when nothing in the build applies them, and gives no warning.
+- **Tests**: 21 more multipliers and conversions are measured on every run, and two more rules are checked against game text.
+
 ## 1.0.1-15
 
 A plan could win on bosses with gems nobody would map with, and it wore only rares.

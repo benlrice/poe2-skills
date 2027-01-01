@@ -1,6 +1,6 @@
 # Building blocks
 
-Patch 1.0.1. Parts to design or refine a build with, sorted by the job they do. Everything is game text except lines marked *(inferred)* or *(player)*. Numbers are at gem level 20. **Pick a job the build is missing, then `lookup` the piece for its current text.** What people play now is a separate question: `poe2-meta`.
+Patch 1.0.1. Parts to design or refine a build with, sorted by the job they do. Everything is game text except lines marked *(inferred)* or *(player)*; ✓ was also measured in Path of Building. Numbers are at gem level 20. **Pick a job the build is missing, then `lookup` the piece for its current text.** What people play now is a separate question: `poe2-meta`.
 
 ## Contents
 Joining parts · One action, many hits · Setup and payoff · Making and spending resources · One stat becomes another · Changing the enemy · Passing things to allies · Defence that rewrites a rule · What each ascendancy changes
@@ -46,12 +46,12 @@ An engine is a chain: **something makes a state, something spends it, something 
 | **Oil** | 30% exposure and 40% slow by itself; a detonator or Ignited Ground lights it |
 | **Stormblast Bolts, grenades, gas** | Go off when hit by a **Detonator** skill, such as Explosive Shot. Lightning beams that chain to them also set off Stormblast Bolts |
 | **Shield Wall** | Your slam, warcry or Shield Charge shatters it for 100% more damage. Its damage grows with *armour on the shield* |
-| **Impale** | A later hit extracts it. Hits that impale and hits that extract can be different skills |
+| **Impale** | A later *attack* hit extracts it. A hit that can inflict Impale cannot extract one, so plan two skills, or a combo where only some strikes impale |
 | **Contagion** | On death it spreads itself, curses and other chaos debuffs, and deals 100% more per spread, up to 300% |
 | **Corpse or dying minion** | Detonating or reanimating a Contagion corpse carries Contagion along |
 | **Elemental Infusion** | Comet spends fire, Spark cold, Ember Fusillade lightning, **Firestorm all three**, so Firestorm can eat what another spell needs |
 
-**Delayed detonations.** Time left = base × (1 − less) × (1 − reduced). An aftershock with a 4 s base, Short Fuse I (40% less) and a 75% Caged Mammoth lands in 0.6 s; with a 25% one, 1.8 s. Short Fuse II is 80% less time for 30% less damage. Skill duration changes none of this.
+**Delayed detonations.** Time left = base × (1 − less) × (1 − reduced). An aftershock with a 4 s base, Short Fuse I (40% less) and a 75% Caged Mammoth lands in 0.6 s; with a 25% one, 1.8 s ✓. Short Fuse II is 80% less time for 30% less damage. Skill duration changes none of this.
 
 ## Making and spending resources
 
@@ -82,10 +82,10 @@ Walking Calamity only runs in Bear form, but its timer keeps going while you are
 | Armour and evasion | a barrier that refills | Sorcery Ward, 30% up to 5,000. Ceremonial Ablution lets it take physical and chaos hits too |
 | Armour on the shield | damage | Shield Wall: 5 to 7 per 15 |
 | Armour on the body | Thorns | Revenge, 10% |
-| Armour | less lightning damage | Doryani's Prototype; your lightning resistance then stops mattering, and **enemies near you copy it**, so make it very low |
+| Armour | less lightning damage | Doryani's Prototype; your lightning resistance then stops mattering, and **enemies near you copy it**, so make it very low. The campaign's penalty counts: at -110% they take 2.1 times lightning damage ✓ |
 | Energy shield on the body | life | Crimson Power, 100% |
 | Life | Spirit | Beidat's Will: 1 per 25, with 33% of life reserved |
-| Fire resistance | cold and lightning resistance | Coal Stoker, 50% |
+| Fire resistance | cold and lightning resistance | Coal Stoker, 50%. Path of Building counts "Fire and Cold" lines ✓ but not "all Elemental" ones; check the character sheet |
 | Strength | spell, then attack damage | Iron Will with Crown of Eyes |
 | Strength, Dexterity, Intelligence | chance of each Elemental Expression type | the gem itself |
 | Maximum mana | Unholy Might magnitude | Blackened Heart, 4% per 100 |
@@ -103,7 +103,7 @@ Thorns are neither attack nor spell damage, so only general, hit, type and Thorn
 - **Base critical chance** for spells set to 15% by Sunder the Flesh: worth most on spells with a low base.
 - **Resistance pushed below zero**: exposure and curses can do it, penetration cannot, unless **Leopold's Applause** moves its stop to -50%. Exposure, curse magnitude and penetration then all keep paying on the same hit.
 - **Curses that travel**: with **Veilpiercer**, a dying cursed enemy passes your curses on within 3 m, so one cast covers a pack. Each second near a cursed enemy adds 4% curse magnitude, up to 40%, which mostly pays on bosses. When the stacks run out you lose up to 30% of life, mana and energy shield over 4 s.
-- **Armour broken below zero** (Imploding Impacts) raises *all* hit damage taken, not only physical.
+- **Imploding Impacts** does two things. *Fully broken* armour gives 25% increased damage taken from hits of every type ✓, where it normally helps physical only. Armour *below zero* adds more on physical hits alone, down to minus the enemy's base armour.
 - **Pin** stops moving and evading, not acting. With Right Where We Want Them, projectile damage builds it and **pinned enemies cannot act at all**.
 - **Freeze** scales with cold damage and buildup. Permafrost Bolts and Lunar Assault (506% more) carry their own.
 - **More poisons**: Overwhelming Toxicity doubles the limit at 50% less duration, so it needs a hit rate that can fill it.
@@ -149,7 +149,7 @@ The rule it bends, and so what to look for. Read the notables with `lookup`.
 | Witchhunter | a barrier against every hit type | armour and evasion together |
 | Titan | small passives 50% stronger; aftershocks | trees of small nodes, slams |
 | Smith of Kitava | defences granted through a normal body armour | fire resistance stacking |
-| Warbringer | armour broken below zero; warcries without cooldown cost | warcry-driven payoffs |
+| Warbringer | broken armour that raises every type of hit; warcries without cooldown cost | warcry-driven payoffs |
 | Infernalist | life reserved for Spirit, mana or shield | minions, mana stacking |
 | Blood Mage | 15% base spell critical chance; leech from spells | spells with a low base |
 | Lich | life frozen behind energy shield; shield as fuel | drawbacks that touch life; curses, chaos |
