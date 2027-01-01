@@ -6,6 +6,9 @@ League mechanic of patch 1.0, checked up to **1.0.1 Hotfix 9** (31 December 2026
 
 All 77 units with their numbers, weaknesses and traits: [troops.md](troops.md).
 
+## Contents
+Getting to Sevira [game] · How strong the enemy is · Placing the army · Which troops · Supplies · Opening castles again · Player castles · Commanders · Tools · Videos
+
 ## Getting to Sevira [game]
 
 1. Speak to Varric, then claim **The Last Bastion**, east of the Ziggurat, and finish the Besieged Village mission.

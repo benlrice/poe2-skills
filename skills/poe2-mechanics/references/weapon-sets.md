@@ -4,6 +4,9 @@ Patch 1.0.1. Plain lines are game text, [GGG's patch notes](https://poe2db.tw/us
 
 On this page: How a swap works · What belongs to a set · What carries over · Weapon set points · What builds use the second set for · Setting it up · Playing it · When something is wrong
 
+## Contents
+How a swap works · What belongs to a set · What carries over · Weapon set points · Jobs for the second set · Setting it up · Playing it · When something is wrong
+
 ## How a swap works
 
 - Two sets, I and II. Master at Arms can have a third. Armour, rings, amulet, belt and jewels are shared.

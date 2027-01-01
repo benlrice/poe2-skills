@@ -18,6 +18,9 @@ A minimum is where a build stops being the weak one, not a goal. Fix what is bel
 
 Max hit is the size of the hit **before** your mitigation, so it compares directly with what a boss deals.
 
+## Contents
+Where the numbers come from · Movement · Single target and clear · Item rarity · Charms · Flasks · Control as a defence
+
 ## Where the numbers come from
 
 **Boss hits** (poe2db, before mitigation): Xesht at level 79 has physical hits of 2,540 to 3,810 and 1,588 to 2,382, and a fire hit of 2,540 to 3,810. 4,000 survives the largest; 5,000 survives it as a critical hit (+30%). The King in the Mists at level 80 reaches about 750. The Arbiter of Ash has fire attacks of 18,307 to 27,461, which are meant to be dodged. Map modifiers and other bosses add to these.

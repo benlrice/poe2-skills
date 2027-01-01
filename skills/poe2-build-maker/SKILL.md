@@ -1,13 +1,13 @@
 ---
 name: poe2-build-maker
-description: Designs a new Path of Exile 2 build from scratch, or writes one up. Use when asked for a PoE2 build around a skill, class, unique or budget with no character yet, for a league starter, for leveling gear and skills, for what to aim at in each act, in maps or at an endgame budget, or to turn a build into a guide others can follow.
+description: Designs a new Path of Exile 2 build from scratch, or writes one up. Use when asked for a PoE2 build around a skill, class, unique or budget with no character yet, for what to use or aim at while leveling, in maps or at an endgame budget, or to turn a build into a guide.
 license: MIT
 compatibility: "Needs the poe2-build-lab skill, with Python 3.9+, to build and check a plan."
 ---
 
 # Build maker
 
-A build is an **engine** first: one thing that deals damage and the pieces that keep it running. Design the engine, prove it is **legal** in the lab, then fill in the numbers.
+A build is an **engine** first: one thing that deals damage and the pieces that keep it running. It then has to be **legal** (every item, gem and point can exist together) and **finished** (every slot, socket and point works for the engine). An unfinished plan is the usual reason a sound engine looks weak: one engine went from 94,000 to over a million damage per second once its gear was crafted and every slot filled.
 
 ## 1. Fix the brief
 
@@ -34,27 +34,53 @@ Done when each piece has a job and each thing spent has a source.
 
 ## 4. Build it in the lab
 
-Write a plan file with the verbs in `poe2-build-lab`'s `scripting.md`, and run `pob.py new`. [example-plan.lua](references/example-plan.lua) shows the verbs, with three levels from one file.
+Copy [plan-skeleton.lua](references/plan-skeleton.lua), fill in its `BUILD` table, and run it with `pob.py new`. It builds in the order that works: needs on the gear, weapon, half the tree, remaining gear, the rest of the tree, jewels, anoint, supports. Verbs for anything it lacks are in `scripting.md` of `poe2-build-lab`.
 
-- **Gear**: rares with rolls from the middle tiers, looked up with `mods`. The check refuses anything that cannot roll. Uniques only if the brief allows them.
-- **Tree**: `Path` to what the engine needs, then `Grow` for the rest. Read every notable it buys and block the harmful ones with `avoid`.
-- **Pace**: if the skill is built up and released, set `CYCLE` first. PoB assumes nonstop use, and that changes which supports and passives win.
-- **Ascendancy**: if more than one fits, run the same plan with each, on the same gear, and compare. Count what PoB reads as nothing by hand.
-- **Supports**: run `BestSupports` on the finished character, since results change with gear, then remove any that break the engine or the mana. Cap the `tier` at low levels.
-- **Spare Spirit**: run `BestBuffs` with what is left. Refuse a buff whose mana cost empties the pool within one cycle.
-- **Stages**: read [progression.md](references/progression.md) for what each act, maps and the endgame tiers make possible, and plan one state per stage with its switch condition. Where the engine needs a gem or Spirit the character does not have yet, plan a simpler skill set for that stage. For low-level uniques, read [early-pieces.md](references/early-pieces.md).
+- **Needs first**: resistances, Spirit, attributes and movement speed go on the gear by hand. `Fill` spends what is left on gains.
+- **Scenario**: in `config`, turn on what the engine keeps up in a real fight, including conditions that *cost* it something, such as recent crits. Set `cycle` for anything that builds up, pauses or waits, and `mana` to what the engine really restores.
+- **Ascendancy**: if more than one fits, run the same plan with each and compare. Work out by hand what PoB reads as nothing.
 
-Done when every stage prints `LEGAL`, each `note` line has an answer, and `summary` on the saved file matches.
+Done when the plan prints `LEGAL` and `summary` on the saved file agrees, run with a state file holding the same `CYCLE` and `MANA`.
 
-## 5. Check it against people
+## 5. Drive it to finished
 
-Compare energy shield or life, effective health and damage with ladder characters near the same level. Expect a plan with middling rares to sit below them. Use `links` to see what carries it.
+Work through the output until each of these lines is fixed or has a stated reason:
 
-Done when each large gap is explained by gear, or fixed.
+| Line | Ask |
+|---|---|
+| `unfinished` | what goes in this slot, socket or spare Spirit |
+| `assumed` | does this build meet the condition during the fight? If not, put the passive's wording in `avoid` and rerun |
+| `support` | does it break the engine, its ailments or its clear? If so, add it to `supports.avoid`. The top pick is greedy, so read its text |
+| `fill` | is this a modifier a player can get in that tier of gear? |
+| `note` | where does the missing mana, attribute or condition come from |
 
-## 6. Hand it over
+Then run `floors`, and raise whatever defence is below its minimum before adding damage.
 
-- **A build**: the engine in five lines, the gem links, gear priorities, the order of the tree, weaknesses, and an `export` code.
+Compare with the **yardstick**: players expect a finished endgame build to reach about 1 million damage per second against a pinnacle boss in PoB *(player report)*. If a finished plan is far below it, `links` and `BestMods` show whether gear or the engine is the limit. If it is the engine, return to step 3.
+
+Done when every line above is answered, `floors` passes or its gaps are stated, and the distance to the yardstick has a named cause.
+
+## 6. Plan the road there
+
+One plan per stage, each playable by itself, with a switch condition the player can check. [progression.md](references/progression.md) says what each act, maps and the endgame tiers make possible; for low-level uniques, read [early-pieces.md](references/early-pieces.md). [example-plan.lua](references/example-plan.lua) shows three levels from one file.
+
+- Before the engine's latest part arrives, plan a simpler skill set that shares its weapon, damage type and tree region.
+- Cap supports with `tier` at low levels.
+- For the endgame, run decent, good and perfect gear by changing `itemLevel` and `roll`. Quote all three: one number hides what the gear is worth.
+
+Done when every stage prints `LEGAL` and has its switch condition.
+
+## 7. Check it against people
+
+Compare energy shield or life, effective health and damage with ladder characters near the same level, through `poe2-meta`.
+
+Done when each large gap is explained by gear, or fixed, or the ladder is stated as unchecked.
+
+## 8. Hand it over
+
+- **A build**: the engine in five lines, gem links, gear priorities, the order of the tree, damage and health per gear level with its scenario, weaknesses, and an `export` code.
 - **A guide**: follow [guide-template.md](references/guide-template.md).
 
-Say it has not been played. PoB proves it is legal and roughly how hard it hits, never how it feels.
+Say it has not been played: PoB shows that it is legal and roughly how hard it hits, and the player finds out how it feels.
+
+Done when a reader knows what to get first, what was assumed, and the one thing to test in game.

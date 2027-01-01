@@ -33,6 +33,8 @@ Done when you hold the exact wording of every piece in the question.
 | Weapon sets: what swaps, what carries over, splitting passives, what to put in the second set | [weapon-sets.md](references/weapon-sets.md) |
 | Whether advice or a guide predates 1.0 | [patch-1.0.md](references/patch-1.0.md) |
 
+Done when every mechanic in the question has its reference open.
+
 ## 3. Reason in the game's order
 
 For any interaction, answer these in turn. The first "no" is the answer.
