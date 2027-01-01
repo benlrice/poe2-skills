@@ -100,8 +100,9 @@ end
 local function candidates()
 	if want("unique") then local slots = {} for s in pairs(EMPTY) do slots[#slots + 1] = s end table.sort(slots) local seen = {}
 		for _, kind in ipairs(sorted(B.data.uniques)) do local group = B.data.uniques[kind] if type(group) == "table" then for _, raw in ipairs(group) do if type(raw) == "string" then local ok, it = pcall(Item, "Rarity: UNIQUE\n" .. raw)
-			if ok and it and it.base and not seen[it.title or it.name] and (it.requirements and it.requirements.level or 0) <= B.characterLevel then seen[it.title or it.name] = true
-				for _, slot in ipairs(slots) do if B.itemsTab:IsItemValidForSlot(it, slot) and not (Worn(slot) and (Worn(slot).title == it.title) and it.title) then item("unique", slot, it.title or it.name, Item("Rarity: UNIQUE\n" .. raw), "") end end end end end end end end
+			if ok and it and it.base and not seen[it.title or it.name] and (it.requirements and it.requirements.level or 0) <= B.characterLevel then seen[it.title or it.name] = true local versions
+				for _, slot in ipairs(slots) do if B.itemsTab:IsItemValidForSlot(it, slot) and not (Worn(slot) and (Worn(slot).title == it.title) and it.title) then item("unique", slot, it.title or it.name, FillSockets(Item("Rarity: UNIQUE\n" .. raw)), "")
+					if not versions then versions = Versions("Rarity: UNIQUE\n" .. raw) end for _, v in ipairs(versions) do item("version", slot, (it.title or it.name) .. " (" .. v.name .. ")", v.item, "only this choice on it") end end end end end end end end end
 	if want("support") then local have = {} for _, x in ipairs(MG.gemList) do have[x.nameSpec:gsub(" [IVX]+$", "")] = true end local seen = {}
 		for _, id in ipairs(sorted(B.data.gems)) do local d = B.data.gems[id] local e = d.grantedEffect if e and e.support and not seen[d.name] and not have[d.name:gsub(" [IVX]+$", "")] then seen[d.name] = true
 			local fits = false for _, a in ipairs(BASE.player.activeSkillList) do if a.socketGroup == MG and calcLib.canGrantedEffectSupportActiveSkill(e, a) then fits = true end end

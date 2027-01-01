@@ -9,6 +9,18 @@ function Settle() if MAIN and MAIN.minionSkill then B.skillsTab.socketGroupList[
 function Out() return B.calcsTab.mainOutput end
 -- PoB raises a unique to 20% quality without working out its armour or damage again, so that is done here.
 function Item(txt) local it = new("Item"):Item(txt) it:NormaliseQuality() if it.base then it:BuildModList() end return it end
+-- Lines that count filled sockets would read as nothing on an item without runes. A blank rune is counted and adds no stats.
+function FillSockets(it) for _, l in ipairs(it.explicitModLines or {}) do if l.line:find("per Socket filled") then for i = 1, it.itemSocketCount or 0 do if (it.runes[i] or "None") == "None" then it.runes[i] = "Blank" end end break end end return it end
+-- The versions a unique can really drop in, each with only that choice on it: Morior Invictus with Spirit, with Life, ... Old patches are left out,
+-- and so is a unique with more than 100 choices, for which the second result is how many there are.
+function Versions(raw) local it = Item(raw) local names, groups, picks = it.variantList, it:HasVariantGroups(), {} if not names then return {}, 0 end
+	local first = {} for g in pairsSortByKey(it.variantGroups or {}) do for v in pairs(it.variantGroups[g]) do if not first[v] and it:IsVariantGroupOptionEligible(g, v) then first[v] = g end end end
+	for v, n in ipairs(names) do if not n:find("Pre %d") and not n:find("^%d+%.%d") and n ~= "Current" and n ~= "Unrevealed" and n ~= "Incubating" and (not groups or first[v]) then picks[#picks + 1] = v end end
+	if #picks < 2 or #picks > 100 then return {}, #picks end
+	local out = {} for _, v in ipairs(picks) do local x if groups then x = Item(raw) x.variantGroupSelections = { [first[v]] = v } else
+			x = Item((raw:gsub("\nSelected Variant: [^\n]*", ""):gsub("\nVariant: ", "\nSelected Variant: " .. v .. "\nVariant: ", 1))) x.variant = v for _, k in ipairs{ "", "2", "3", "4", "5" } do if x["variantAlt" .. k] then x["variantAlt" .. k] = v end end end
+		if x.base then x:BuildModList() out[#out + 1] = { name = names[v], item = FillSockets(x) } end end
+	return out, #picks end
 -- Permanent campaign rewards, with the area level and place that give them.
 QUESTS = {
 	["Head of the Winter Wolf"] = { 2, "Act 1, Clearfell" }, ["Gembloom Skull"] = { 11, "Act 1, Freythorn" }, ["Candlemass' Essence"] = { 15, "Act 1, Ogham Manor" },
