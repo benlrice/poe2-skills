@@ -49,6 +49,7 @@ Ascendancy trials open in Act 2 (area level 22) and Act 3 (38). The third and fo
 - Meta gems that take 100 Spirit fit only after the last campaign reward, or earlier with a Spirit amulet.
 - "+2 levels" on amulets, and on helmets for minions or gloves for melee, starts at item level 41; "+3" for bows at 55.
 - The penalty rises 10% an act, so gear that was capped is not. Carry resistances on rings and boots, which cost no damage.
+- **Support tiers arrive late**: tier 2 in Act 2, tier 5 around the start of Act 5 *(guides)*. Judge a low-level plan with the supports it can have.
 - Stronger spectres: bind from the zone where the monster lives, even if that means going back.
 - Armour types are chosen here: start collecting bases for the endgame defence while keeping life.
 
@@ -58,6 +59,8 @@ In order: **75% elemental resistances, the Spirit for the main buffs, life or sh
 
 - The last -10% lands with the first map. Resistance steps at item level 60 (31–35%) and 71 (36–40%) fix it with fewer slots.
 - Movement speed 30% starts at item level 65, flat Spirit 54 on body armour at 65.
+- **Move resistances instead of adding them.** One element 20% over and another short is the usual state after a few upgrades; swapping one ring line fixes it for free.
+- Spend spare Spirit: the big damage buffs start at gem level 14, character level 58.
 - Finish the tree's engine before its luxuries, and split the weapon set points now that there are 24.
 - Chaos resistance is the one most often left behind. Plan either to raise it or to take a rule that removes it.
 

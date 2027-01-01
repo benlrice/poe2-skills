@@ -2,6 +2,16 @@
 
 Releases are named for the Path of Exile 2 patch they were written for, plus a number that goes up by one: `1.0.1-1`, `1.0.1-2`. A new patch starts again at 1, and hotfixes do not count as one. Sections up to 1.6.0 used the skills' own numbers.
 
+## 1.0.1-13
+
+An original caster designed from the skill's own notes, at four levels from Act 2 to endgame. These are the gaps it ran into.
+
+- **New**: `CYCLE` tells the lab how a skill is really used, with a build-up, a ramp and a pause. Path of Building assumes nonstop use.
+- **New**: `BestBuffs` shows what spare Spirit could buy and what it costs in mana.
+- **New**: `BestSupports` can add up several parts of a skill and cap the support tier, and tries only supports that fit.
+- **Fixed**: `BestSupports` rated Inexorable Critical as if no crit had happened for 10 seconds, and chose supports whose cost the character cannot pay.
+- **Notes**: makers that the spender feeds, how to value build-up-and-release skills, supports that starve the other half of an engine, when support tiers arrive.
+
 ## 1.0.1-12
 
 Four very different builds taken through the lab: a damage over time caster, a minion army, a two-set archer, and the mechanics that common guides rely on. The notes now hold parts to build with, not builds to copy.

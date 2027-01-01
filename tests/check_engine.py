@@ -150,7 +150,7 @@ def stacking(tmp):
     swap = ' Put("Weapon 1 Swap", "Rarity: RARE\\nTest\\nWooden Club\\nImplicits: 0\\n100% increased Damage\\n50% increased Curse Magnitudes") '
     bench("sets", 'Start("Warrior", "Titan")' + swap + (weapon % ("Wooden Club", "Boneshatter", "Boneshatter")).replace('Skill{ "Boneshatter" }', 'Skill{ "Boneshatter", set = 1 } Skill{ "Elemental Weakness" } Skill{ "Trinity", set = 2 }'), "Sets()", 7)
     bench("counts", 'Start("Witch", "Lich") Skill{ "Essence Drain" } Skill{ "Summon Spectre", minion = "VaalGuardMortarLiving", count = 3 } Skill{ "Summon Spectre", minion = "Gargantuan Wasp" } Main("Essence Drain", 1, 2)',
-          "ARGS[4] = '90' dofile([[" + os.path.join(os.path.dirname(POB), "lua", "make.lua").replace("\\", "/") + "]]) Counts()", 9)
+          "ARGS[4] = '90' dofile([[" + os.path.join(os.path.dirname(POB), "lua", "make.lua").replace("\\", "/") + "]]) Counts()", 10)
     # a set's points may not run through the other set's branch: PoB refuses them, so Grow must not count them as spent
     bow = "".join(f'Put("{s}", "Rarity: NORMAL\\nCrude Bow") ' for s in ("Weapon 1", "Weapon 1 Swap"))
     p, x = os.path.join(tmp, "points.lua"), os.path.join(tmp, "points.xml")

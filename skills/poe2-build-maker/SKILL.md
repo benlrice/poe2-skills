@@ -38,7 +38,10 @@ Write a plan file with the verbs in `poe2-build-lab`'s `scripting.md`, and run `
 
 - **Gear**: rares with rolls from the middle tiers, looked up with `mods`. The check refuses anything that cannot roll. Uniques only if the brief allows them.
 - **Tree**: `Path` to what the engine needs, then `Grow` for the rest. Read every notable it buys and block the harmful ones with `avoid`.
-- **Supports**: run `BestSupports` on the finished character, since results change with gear, then remove any that break the engine or the mana.
+- **Pace**: if the skill is built up and released, set `CYCLE` first. PoB assumes nonstop use, and that changes which supports and passives win.
+- **Ascendancy**: if more than one fits, run the same plan with each, on the same gear, and compare. Count what PoB reads as nothing by hand.
+- **Supports**: run `BestSupports` on the finished character, since results change with gear, then remove any that break the engine or the mana. Cap the `tier` at low levels.
+- **Spare Spirit**: run `BestBuffs` with what is left. Refuse a buff whose mana cost empties the pool within one cycle.
 - **Stages**: read [progression.md](references/progression.md) for what each act, maps and the endgame tiers make possible, and plan one state per stage with its switch condition. Where the engine needs a gem or Spirit the character does not have yet, plan a simpler skill set for that stage. For low-level uniques, read [early-pieces.md](references/early-pieces.md).
 
 Done when every stage prints `LEGAL`, each `note` line has an answer, and `summary` on the saved file matches.

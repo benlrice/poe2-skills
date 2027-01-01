@@ -76,6 +76,8 @@ function Counts()
 	local calc, base = Calc() local wand = Item("Rarity: RARE\nTest\nWithered Wand\nImplicits: 0\n100% increased Spell Damage")
 	row("a swap is judged by the debuff", (Delta(calc({ repSlotName = "Weapon 1", repItem = wand }), base)) > 50)
 	local cd = { TotalDPS = 0, TotalDot = 10, TotalDotInstance = 10, Duration = 5, Speed = 0.1 } row("a cooldown longer than the debuff halves it", Uptime(cd) == 0.5 and Uptime(part(2)) == 1 and Uptime(part(1)) == 1)
+	local hits = { TotalDPS = 100, CombinedDPS = 100, AverageDamage = 50, Speed = 2 } CYCLE = { uses = 10, pause = 5 } local slow = Damage(hits) CYCLE.ramp = 5 local ramped = Damage(hits) local one = Damage(hits, "AverageDamage") CYCLE = nil
+	row("a cycle counts the pause and the ramp", math.abs(slow - 50) < 0.01 and math.abs(ramped - 61.25) < 0.01 and one == 50 and Damage(hits) == 100)
 	local function guard(n) MAIN = { group = sp, minionSkill = n } B.mainSocketGroup = sp Settle() return Damage(Out()) end
 	local plain = guard(1) row("a spectre's grenade is not its plain attack", MinionSkills()[2] == "Explosive Grenade" and guard(2) > plain * 2)
 	row("the gem's count is the number of minions", Minions() == 3 and MainName() == "Spectre: Vaal Guard")

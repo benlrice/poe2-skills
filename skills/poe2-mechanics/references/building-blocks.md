@@ -12,6 +12,7 @@ An engine is a chain: **something makes a state, something spends it, something 
 - **Supply**: does the maker work on a lone boss, or only on kills?
 - **Theft**: does another skill spend the same thing first? Charge Inhibitor stops a skill consuming charges, and gives it 15% more damage while you hold one.
 - **Wording**: "use" is not "trigger", "hit" is not damage over time, "you place" is not "you have".
+- **Side effects**: a support that lifts one half can starve the other. Elemental Focus stops ailments, and with them Mana Remnants and every trigger on ailments; Fire Attunement halves the lightning half of a fire and lightning skill; less area shrinks clear.
 - **Pace**: the slowest maker sets the rate. More damage on the spender does not fix a starved engine.
 - **Rivals**: Rage, Darkness and Valour push each other out (`interactions.md`).
 
@@ -25,7 +26,7 @@ An engine is a chain: **something makes a state, something spends it, something 
 | **Ahn's Citadel** | Turns a wall skill into a fissure, so a wall can use the row above *(inferred; check both supports light up)* |
 | **Volcanic Fissure, Volcano** | Stay on the ground and answer *other* slams: an aftershock, or another spray |
 | **Ancestrally Boosted** | A strike repeats through two spirits |
-| **Ember Fusillade** | Every Ember adds 5% to those after it. Up to 10, and extra projectiles raise that limit. Recasting resets the hover timer, so they fire only when casting stops |
+| **Ember Fusillade** | Every Ember adds 5% to those after it. Up to 10, and extra projectiles raise that limit. Recasting resets the hover timer, so they fire only when casting stops. At 0.4 s a cast it loads quickly, and extra projectiles do nothing for a volley you release early |
 | **Mirage Deadeye** | Firing a projectile attack makes a mirage that uses other socketed ones |
 | **Lundara's Gale** | A storm skill fires twisters every 2.5 s for its whole duration. Cooldown recovery on the storm speeds it up |
 | **Kalguuran and Karui Standard** | Placed banners keep making runes, or protrusions that a warcry shatters. Both speed up with cooldown recovery |
@@ -61,6 +62,10 @@ An engine is a chain: **something makes a state, something spends it, something 
 | **Energy shield** | Recharge, leech | Eldritch Empowerment: 5% per spell cast for 30% more damage, without interrupting recharge |
 
 Walking Calamity only runs in Bear form, but its timer keeps going while you are out of it.
+
+**Makers that the spender feeds.** Orb of Storms fires when you cast a spell near it and expires after 6 bolts, leaving a lightning infusion you can collect from any distance. So six quick casts of a lightning infusion spender, such as Ember Fusillade or Arc, pay for the next infusion, at one Orb cast per cycle. Look for makers that count *casts*, *hits* or *time*, and match them to the spender's pace.
+
+**Build up and release.** Average rate = uses ÷ (uses ÷ speed + pause). Fill the whole volley, since the pause costs the same either way. The pause also makes cast speed worth less than it reads, "more damage, less cast speed" worth more, and mana easier to sustain.
 
 **Changed elements chain.** Frost Bomb leaves a cold infusion; Elemental Equilibrium makes it fire; Comet consumes fire for about 84% more damage *(measured)*. Look for the same shape elsewhere: a converter between a maker you have and a spender you want.
 
