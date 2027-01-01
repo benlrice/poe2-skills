@@ -27,7 +27,7 @@ Which pattern · From a white base · Around one great modifier · Polishing · 
 ## Around one great modifier
 
 1. Decide what would be impossible to buy or roll again. That modifier is the item.
-2. If at least four modifiers are eligible and you own a Fracturing Orb, weigh the 1 in 4 now, before spending anything else.
+2. If at least four modifiers are eligible and you own a Fracturing Orb, weigh the 1 in 4 now, before spending anything else. Each extra modifier makes it worse: 1 in 6 on a full item.
 3. Work on the **other side** first: side omens cannot touch it.
 4. Perfect Essence while that side is still junk.
 5. Polish.
@@ -100,6 +100,7 @@ Stop when the next step's worst outcome costs more than its best adds. A mixed r
 |---|---|
 | A second bone on a desecrated item | Flags in step 1 |
 | Whittling before knowing the levels | The level column |
+| Essence of the Breach before forgemarks or a Fracturing Orb | It fractures the item: [currency.md](currency.md) |
 | Calling a modifier safe because it is valuable | "What can it remove?" |
 | Exalting before choosing a side | Omens listed before the orb |
 | Crafting on a base whose item level cannot roll the goal | `pob.py mods` first |

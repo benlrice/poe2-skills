@@ -2,6 +2,16 @@
 
 Releases are named for the Path of Exile 2 patch they were written for, plus a number that goes up by one: `1.0.1-1`, `1.0.1-2`. A new patch starts again at 1, and hotfixes do not count as one. Sections up to 1.6.0 used the skills' own numbers.
 
+## 1.0.1-10
+
+The crafting notes compared with the tooltips of every orb, omen, bone, flux, alloy and forgemark.
+
+- **Corrected**: corruption is not the end. Architect's Orbs and Orbs of Sacrifice still work on a corrupted item.
+- **Corrected**: Orb of Alchemy also takes magic items, Crystallisation omens also steer alloys, and forgemarks for weapons also fit quivers.
+- **New**: Essence of the Breach fractures the item, so it has to come after forgemarks and the Fracturing Orb.
+- **New**: Hinekora's Lock, Vaal Infusers, catalysts for jewels, and the omens of Sanctification, Corruption, Chance, the Ancients and Homogenising. `lookup` finds them.
+- Most lines that rested on guides are now checked against game text and marked so.
+
 ## 1.0.1-9
 
 Forty-odd stacking rules measured one at a time on a bare character. Most held; these did not.

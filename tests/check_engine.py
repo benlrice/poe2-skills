@@ -42,6 +42,12 @@ FACTS = [
     ("Burning Strikes counts physical damage only", "damage.md", ["lookup", "Burning Strikes", "--kind", "passive", "--full"], r"Gain 12% of Physical Damage as Extra Fire"),
     ("Impale on a poisoned target erupts", "ailments.md", ["lookup", "Impale", "--kind", "keyword", "--full"], r"Poisoned target.*erupt"),
     ("Gain and conversion share the same two steps", "damage.md", ["lookup", "Damage Gained as extra", "--kind", "keyword", "--full"], r"same two step process"),
+    ("Essence of the Breach fractures the item", "currency.md", ["lookup", "Essence of the Breach"], r"crafted and fractured"),
+    ("Hinekora's Lock can be looked up", "currency.md", ["lookup", "Hinekora's Lock"], r"result of the next currency"),
+    ("Omen of Corruption is about Vaal Orbs", "currency.md", ["lookup", "Omen of Corruption"], r"Vaal: Omen of Corruption|never .no change"),
+    ("Architect's Orb works on corrupted items", "currency.md", ["lookup", "Architect's Orb"], r"changes it again or destroys it"),
+    ("Vaal Infusers can be looked up", "currency.md", ["lookup", "Infuser"], r"10% past the maximum"),
+    ("Sanctification can be looked up", "currency.md", ["lookup", "Omen of Sanctification"], r"78% to 122%"),
     ("Forgemarks can be looked up", "currency.md", ["lookup", "Sovereign Iron"], r"currency\tSovereign Iron\t.*Weapon"),
 ]
 # Path of Building gaps blind-spots.md warns about. If one disappears, the warning is out of date.
