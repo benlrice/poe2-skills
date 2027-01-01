@@ -19,6 +19,8 @@ function Attribute(name) B.spec.attributeIndex = assert(ATTR[name], "Str, Dex or
 -- shortest path to each notable, keystone, or node id, in order; set = 1, 2 or 3 spends weapon set points
 function Path(list, set) for _, k in ipairs(type(list) == "table" and list or { list }) do
 	local n = Node(k) B.spec.allocMode = set or 0 local before = Used() if not n.alloc then assert(n.path, "no path to " .. tostring(k)) B.spec:AllocNode(n) end B.spec.allocMode = 0 Refresh() assert(n.alloc, "no route to " .. tostring(k) .. (set and " for weapon set " .. set .. ": it cannot pass the other set's nodes, keystones or sockets" or "")) P("path", k, (Used() - before) .. " points") took(n) end end
+-- Link these supports to a skill group that exists.
+function Supports(name, list) local g = B.skillsTab.socketGroupList[Group(name)] for _, n in ipairs(list or {}) do g.gemList[#g.gemList + 1] = GEM(n) end B.skillsTab:ProcessSocketGroup(g) Refresh() end
 function Ascend(list) for _, k in ipairs(list) do local n for _, x in pairs(B.spec.nodes) do if x.dn == k and x.ascendancyName == B.spec.curAscendClassName then n = x end end
 	assert(n, "no ascendancy node " .. k) if not n.alloc then B.spec:AllocNode(n) Refresh() end assert(n.alloc, "could not reach " .. k) end end
 local function gem(name, level, quality)
@@ -27,6 +29,7 @@ local function gem(name, level, quality)
 	if not level then level = 1 if not support then for l = 1, 20 do local x = d.grantedEffect.levels[l] if x and (x.levelRequirement or 0) <= B.characterLevel then level = l end end end end
 	return { nameSpec = d.name, gemId = d.id, gemData = d, level = level, quality = quality or 0, enabled = true, enableGlobal1 = true, enableGlobal2 = true, count = 1, corruptLevel = 0, corrupted = false }
 end
+GEM = gem
 -- Skill{ "Comet", "Support", ..., level = 19, quality = 20, set = 1 }: returns the group number
 -- minion = a monster name or id for Summon Spectre and Tamed Companion; count = how many of the minion are out
 function Skill(t) local g = { label = t.label or "", enabled = true, gemList = {}, set1 = (t.set or 1) == 1, set2 = (t.set or 2) == 2, set3 = (t.set or 3) == 3, mainActiveSkill = 1, mainActiveSkillCalcs = 1 }
@@ -148,6 +151,18 @@ function Jewels(points, base, opt) local stop, text = Used() + points, nil
 	while true do local best for _, n in pairs(B.spec.nodes) do if n.type == "Socket" and OnTree(n) and not n.alloc and n.path and B.itemsTab.slots["Jewel " .. n.id] and #n.path <= math.min(stop, Budget()) - Used() and (not best or #n.path < #best.path or #n.path == #best.path and n.id < best.id) then best = n end end
 		if not best then return end Path{ best.id } local slot = "Jewel " .. best.id
 		if text then Put(slot, text) else Put(slot, "Rarity: RARE\nPlan Jewel\n" .. base .. "\nImplicits: 0") Settle() Fill(slot, 82, opt) text = Worn(slot):BuildRaw() end end end
+-- Equip a unique by name, at the middle of its rolls.
+function Unique(slot, name) for _, group in pairs(B.data.uniques) do if type(group) == "table" then for _, raw in ipairs(group) do if type(raw) == "string" and raw:match("^%s*([^\n]+)") == name then Put(slot, "Rarity: UNIQUE\n" .. raw) return end end end end error("no unique " .. name) end
+-- Try every unique in each slot against what is worn there, best first. `short` is the resistance the swap leaves to find elsewhere.
+-- PoB cannot price an effect it does not read, so those are listed by name under `text`: read them.
+function BestUniques(slots, n) Settle() local calc, base = Calc() local els = { "Fire", "Cold", "Lightning" } local function gap(o) local s = {} for _, e in ipairs(els) do local v = 75 - (o[e .. "Resist"] or 0) if v > 0 then s[#s + 1] = v .. " " .. e:lower() end end return table.concat(s, ", ") end
+	for _, slot in ipairs(slots or { "Weapon 1", "Helmet", "Body Armour", "Gloves", "Boots", "Belt", "Amulet", "Ring 1", "Ring 2" }) do local list, text, seen = {}, {}, {}
+		for _, group in pairs(B.data.uniques) do if type(group) == "table" then for _, raw in ipairs(group) do if type(raw) == "string" then local ok, it = pcall(Item, "Rarity: UNIQUE\n" .. raw)
+			if ok and it and it.base and not seen[it.title or it.name] and (it.requirements and it.requirements.level or 0) <= B.characterLevel and B.itemsTab:IsItemValidForSlot(it, slot) then local name = it.title or it.name seen[name] = true
+				local good, q = pcall(calc, { repSlotName = slot, repItem = it }) if good and q and q.TotalEHP then local d, e = Delta(q, base) list[#list + 1] = { d, name, e, gap(q) } end
+				for _, l in ipairs(it.explicitModLines) do if l.extra and #l.extra > 0 then text[#text + 1] = name break end end end end end end end
+		table.sort(list, function(a, b) if a[1] == b[1] then return a[2] < b[2] end return a[1] > b[1] end) table.sort(text)
+		for i = 1, math.min(n or 5, #list) do local r = list[i] P("unique", slot, r[2], string.format("dps %+.0f%%  ehp %+.0f%%", r[1], r[3]), r[4] ~= "" and "short " .. r[4] or "") end P("text", slot, table.concat(text, ", ")) end end
 -- Anoint the amulet with the notable that helps most, of those not taken. Pass avoid as for Grow.
 function Anoint(opt) opt = opt or {} local w, calc, base, r = opt.weight or 0.7, nil, nil, {} Settle() calc, base = Calc()
 	for _, n in pairs(B.spec.nodes) do if n.type == "Notable" and OnTree(n) and not n.alloc and n.recipe then local no, txt = false, (n.dn .. " " .. table.concat(n.sd or {}, " ")):lower() for _, a in ipairs(opt.avoid or {}) do no = no or txt:find(a:lower(), 1, true) end
@@ -162,6 +177,7 @@ local function unfinished(o) local function todo(...) P("unfinished", ...) end
 	local am = Worn("Amulet") if am and not am:BuildRaw():find("Allocates") then todo("Amulet", "no anoint") end
 	local jewels = 0 for id in pairs(B.spec.allocNodes) do if B.spec.nodes[id] and B.spec.nodes[id].type == "Socket" then jewels = jewels + 1 if not Worn("Jewel " .. id) then todo("Jewel " .. id, "empty socket") end end end if jewels == 0 then todo("jewels", "no sockets taken") end
 	local m = B.skillsTab.socketGroupList[B.mainSocketGroup] if m then if (m.gemList[1].quality or 0) < 20 then todo(m.gemList[1].nameSpec, "no gem quality") end if #m.gemList < 6 then todo(m.gemList[1].nameSpec, 6 - #m.gemList .. " support slots free") end end
+	local life, hit = B.data.monsterLifeTable[82] or 0, (o.AverageDamage or 0) P("clear", "radius " .. (o.AreaOfEffectRadiusMetres and o.AreaOfEffectRadiusMetres .. " m" or "none"), "chains " .. (o.ChainMax or 0), string.format("one use is %.1f ordinary monsters of level 82", hit / math.max(1, life)), CYCLE and (CYCLE.pause or 0) > 0 and string.format("a full cycle takes %.1f s", CYCLE.uses / math.max(0.01, o.Speed or 0) + CYCLE.pause) or "")
 	if (o.SpiritUnreserved or 0) >= 30 then todo("Spirit", o.SpiritUnreserved .. " spare: try BestBuffs") end
 	if (o.CritChance or 0) >= 15 and not B.configTab.input.conditionCritRecently then todo("config", "crits often, but conditionCritRecently is off, so PoB pays for bonuses that need no recent crit") end
 	if not MANA and (o.ManaPerSecondCost or 0) > 2 * (o.ManaRegenRecovery or 0) then todo("mana", "no MANA set, so damage assumes casts nobody can pay for") elseif MANA and Fuel(o) < 0.99 then P("note", string.format("mana pays for %.0f%% of the casts, and the damage is cut to match", Fuel(o) * 100)) end

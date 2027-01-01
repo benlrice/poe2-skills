@@ -38,6 +38,8 @@ Copy [plan-skeleton.lua](references/plan-skeleton.lua), fill in its `BUILD` tabl
 
 - **Needs first**: resistances, Spirit, attributes and movement speed go on the gear by hand. `Fill` spends what is left on gains.
 - **Scenario**: in `config`, turn on what the engine keeps up in a real fight, including conditions that *cost* it something, such as recent crits. Set `cycle` for anything that builds up, pauses or waits, and `mana` to what the engine really restores.
+- **One setup for maps and bosses**: players keep one set of gems. Choose what clears by hand, put it in `supports.keep`, and let the lab fill the rest for bosses. A support that pays for boss damage with area goes in `supports.avoid`.
+- **Uniques**: a finished build usually wears about two, each doing a job no rare can. See step 5.
 - **Ascendancy**: if more than one fits, run the same plan with each and compare. Work out by hand what PoB reads as nothing.
 
 Done when the plan prints `LEGAL` and `summary` on the saved file agrees, run with a state file holding the same `CYCLE` and `MANA`.
@@ -52,13 +54,17 @@ Work through the output until each of these lines is fixed or has a stated reaso
 | `assumed` | does this build meet the condition during the fight? If not, put the passive's wording in `avoid` and rerun |
 | `support` | does it break the engine, its ailments or its clear? If so, add it to `supports.avoid`. The top pick is greedy, so read its text |
 | `fill` | is this a modifier a player can get in that tier of gear? |
+| `clear` | does one use kill an ordinary monster, and how many does it reach through radius, chains, forks or spread? How long is the wait before the first one dies? Once one use kills, more damage adds nothing to maps: trade it for reach or speed |
+| `unique` | does its text feed this engine, and can its resistances be found elsewhere? Read the names under `text` too: PoB shows nothing for the effects that matter most there |
 | `note` | where does the missing mana, attribute or condition come from |
 
 Then run `floors`, and raise whatever defence is below its minimum before adding damage.
 
 Compare with the **yardstick**: players expect a finished endgame build to reach about 1 million damage per second against a pinnacle boss in PoB *(player report)*. If a finished plan is far below it, `links` and `BestMods` show whether gear or the engine is the limit. If it is the engine, return to step 3.
 
-Done when every line above is answered, `floors` passes or its gaps are stated, and the distance to the yardstick has a named cause.
+Put the chosen uniques in `uniques` and rerun the whole plan, because they change what the tree and the other slots should hold.
+
+Done when every line above is answered, one setup both clears and kills, each unique slot is filled or refused with a reason, `floors` passes or its gaps are stated, and the distance to the yardstick has a named cause.
 
 ## 6. Plan the road there
 

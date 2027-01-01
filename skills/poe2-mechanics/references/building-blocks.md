@@ -32,6 +32,10 @@ An engine is a chain: **something makes a state, something spends it, something 
 | **Kalguuran and Karui Standard** | Placed banners keep making runes, or protrusions that a warcry shatters. Both speed up with cooldown recovery |
 | **Hollow Focus** | Bells every 2 s that burst on your hits, and every hit on a bell is a critical hit |
 
+**Spend overkill on reach.** When one hit kills ordinary monsters several times over, a support that chains for "less Hit damage after Chaining" costs clear nothing, and costs bosses only its slot, because the first hit is whole. Read where a penalty applies: "after Chaining" and "after Forking" spare the first target, a plain "less Damage" does not.
+
+**Shorter waits help both jobs.** Less skill effect duration shortens a hover or fuse, so maps die sooner and the boss cycle repeats faster. It also shortens anything the same skill leaves behind.
+
 ## Setup and payoff
 
 | Setup | Payoff |
@@ -97,6 +101,8 @@ Thorns are neither attack nor spell damage, so only general, hit, type and Thorn
 
 - **Inevitable critical hits** (Hinekora's Sight for attacks, Forced Outcome for all) make every "on critical hit" line a per-hit line: Cast on Critical, Elemental Expression, The Honoured Dead.
 - **Base critical chance** for spells set to 15% by Sunder the Flesh: worth most on spells with a low base.
+- **Resistance pushed below zero**: exposure and curses can do it, penetration cannot, unless **Leopold's Applause** moves its stop to -50%. Exposure, curse magnitude and penetration then all keep paying on the same hit.
+- **Curses that travel**: with **Veilpiercer**, a dying cursed enemy passes your curses on within 3 m, so one cast covers a pack. Each second near a cursed enemy adds 4% curse magnitude, up to 40%, which mostly pays on bosses. When the stacks run out you lose up to 30% of life, mana and energy shield over 4 s.
 - **Armour broken below zero** (Imploding Impacts) raises *all* hit damage taken, not only physical.
 - **Pin** stops moving and evading, not acting. With Right Where We Want Them, projectile damage builds it and **pinned enemies cannot act at all**.
 - **Freeze** scales with cold damage and buildup. Permafrost Bolts and Lunar Assault (506% more) carry their own.
