@@ -1,10 +1,14 @@
 -- The build lab, run by LuaJIT alone: `pob` and `pob.cmd` beside this file start it.
 local ffi = require("ffi")
 local WIN = ffi.os == "Windows"
-ffi.cdef(WIN and "int _chdir(const char*); char* _getcwd(char*, int);" or "int chdir(const char*); char* getcwd(char*, size_t);")
+ffi.cdef(WIN and "int SetCurrentDirectoryA(const char*); uint32_t GetCurrentDirectoryA(uint32_t, char*);" or "int chdir(const char*); char* getcwd(char*, size_t);")
 local C = ffi.C
-local function cwd() local b = ffi.new("char[4096]") assert((WIN and C._getcwd or C.getcwd)(b, 4096) ~= nil, "no working folder") return (ffi.string(b):gsub("\\", "/")) end
-local function cd(path) assert((WIN and C._chdir or C.chdir)(path) == 0, "cannot open folder " .. path) end
+local function cwd()
+	local b = ffi.new("char[4096]")
+	assert(WIN and C.GetCurrentDirectoryA(4096, b) ~= 0 or not WIN and C.getcwd(b, 4096) ~= nil, "no working folder")
+	return (ffi.string(b):gsub("\\", "/"))
+end
+local function cd(path) assert(WIN and C.SetCurrentDirectoryA(path) ~= 0 or not WIN and C.chdir(path) == 0, "cannot open folder " .. path) end
 local function slash(path) return WIN and (path:gsub("\\", "/")) or path end
 local START = slash(cwd())
 local function abs(path) path = slash(path) return (path:match("^/") or path:match("^%a:/")) and path or START .. "/" .. path end
@@ -32,8 +36,6 @@ local script = cmd == "run" and abs(table.remove(rest, 1) or stop("Name the scri
 -- what head.lua, lab.lua and the scripts expect
 USERDIR, BUILD, STATE, ARGS = WORK .. "/user/", abs(build), state ~= "" and abs(state) or "", rest
 OUT = io.stdout
-if WIN then ffi.cdef("int _setmode(int, int);") C._setmode(1, 0x8000) end        -- the same line ends on every system
-local print = print
 _G.print = function() end                                                       -- PoB prints its own progress
 cd(ENGINE)
 arg = {}
