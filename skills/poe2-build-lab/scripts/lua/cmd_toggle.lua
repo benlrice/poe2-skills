@@ -66,15 +66,21 @@ local function sorted(t) local r = {} for k in pairs(t) do r[#r + 1] = k end tab
 local SLOTS = {} for _, n in ipairs(sorted(B.itemsTab.slots)) do local j = n:match("^Jewel (%d+)$") local it = Worn(n) if it and not n:find("Swap") and not (j and not B.spec.allocNodes[tonumber(j)]) then SLOTS[#SLOTS + 1] = n end end
 local EMPTY = {} for _, n in ipairs{ "Weapon 1", "Weapon 2", "Helmet", "Body Armour", "Gloves", "Boots", "Belt", "Amulet", "Ring 1", "Ring 2" } do EMPTY[n] = not Worn(n) end
 local NEXT = 900000
-local function wear(slot, it) return function() local s = B.itemsTab.slots[slot] local was = s.selItemId if it then NEXT = NEXT + 1 it.id = NEXT B.itemsTab.items[NEXT] = it s.selItemId = NEXT else s.selItemId = 0 end return function() s.selItemId = was end end end
+local function wear(slot, it) return function() local s, o = B.itemsTab.slots[slot], B.itemsTab.slots["Weapon 2"] local was, off = s.selItemId, o.selItemId if it then NEXT = NEXT + 1 it.id = NEXT B.itemsTab.items[NEXT] = it s.selItemId = NEXT else s.selItemId = 0 end
+	-- a two-handed weapon takes the off hand away
+	if it and slot == "Weapon 1" and off ~= 0 and not B.itemsTab:IsItemValidForSlot(B.itemsTab.items[off], "Weapon 2", setmetatable({ ["Weapon 1"] = { selItemId = NEXT } }, { __index = B.itemsTab.activeItemSet })) then o.selItemId = 0 end
+	return function() s.selItemId, o.selItemId = was, off end end end
 local function item(kind, slot, name, it, text) local bad = {} if it then for _, k in ipairs{ "implicitModLines", "explicitModLines" } do for _, l in ipairs(it[k] or {}) do if l.extra and l.extra:find("%S") then bad[#bad + 1] = l.line end end end end
 	add{ kind = kind, where = slot, name = name, text = text, over = { repSlotName = slot, repItem = it }, on = wear(slot, it), real = Grants(it) ~= Grants(Worn(slot)), unread = #bad > 0 and table.concat(bad, " / ") or nil, slot = slot } end
-local function passive(kind, name, nodes, adding, text, bad) local s = {} for _, n in ipairs(nodes) do s[n] = true end add{ kind = kind, where = #nodes > 1 and "x" .. #nodes or "", name = name, text = text, over = { [adding and "addNodes" or "removeNodes"] = s }, unread = bad and text or nil } end
+-- a passive that grants a skill must really be taken: PoB's quick comparison leaves the skill out
+local function passive(kind, name, nodes, adding, text, bad) local s = {} for _, n in ipairs(nodes) do s[n] = true end local function set(to) for _, n in ipairs(nodes) do n.alloc = to B.spec.allocNodes[n.id] = to and n or nil end end
+	add{ kind = kind, where = #nodes > 1 and "x" .. #nodes or "", name = name, text = text, over = { [adding and "addNodes" or "removeNodes"] = s }, unread = bad and text or nil, real = text:find("Grants Skill") ~= nil, on = function() set(adding) return function() set(not adding) end end } end
 local function gemSwitch(kind, where, g, i, x, make) add{ kind = kind, where = where, name = make and make.nameSpec or x.nameSpec, text = ((make or x).gemData and (make or x).gemData.grantedEffect.description or ""), group = g, on = function()
 	if make then local i = i or #g.gemList + 1 local was = g.gemList[i] g.gemList[i] = make B.skillsTab:ProcessSocketGroup(g) return function() g.gemList[i] = was B.skillsTab:ProcessSocketGroup(g) end end
 	x.enabled = false local off = g.source and i == 1 if off then g.enabled = false end B.skillsTab:ProcessSocketGroup(g) return function() x.enabled = true if off then g.enabled = true end B.skillsTab:ProcessSocketGroup(g) end end } end
 local function config(name, value, label) add{ kind = "config", where = value == nil and "off" or tostring(value), name = name, text = label, on = function() local inp = B.configTab.input local was = inp[name] inp[name] = value B.configTab:BuildModList() return function() inp[name] = was B.configTab:BuildModList() end end } end
-local function label(s) return (tostring(s or ""):gsub("%^x%x%x%x%x%x%x", ""):gsub("%^%d", ""):gsub("%s+", " ")) end
+local function words(s) return (tostring(s):gsub("^condition", ""):gsub("(%l)(%u)", "%1 %2")) end
+local function label(s, var) if type(s) == "function" then local ok, x = pcall(s, B) s = ok and type(x) == "string" and x or words(var) end return (tostring(s or ""):gsub("%^x%x%x%x%x%x%x", ""):gsub("%^%d", ""):gsub("%s+", " ")) end
 local function shown(l) return l.range and itemLib.applyRange(l.line, l.range, l.valueScalar, l.corruptedRange) or l.line end
 local MG = L[B.mainSocketGroup]
 
@@ -88,7 +94,7 @@ local function pieces()
 	for _, text in ipairs(sorted(small)) do local s = small[text] passive("small", text, s, false, text, Unread(s[1])) end
 	for i, g in ipairs(L) do if g.enabled then for j, x in ipairs(g.gemList) do local e = x.gemData and x.gemData.grantedEffect if e and x.enabled then
 		if e.support and want("support") then gemSwitch("support", g.gemList[1].nameSpec .. (g == MG and " (main)" or ""), g, j, x) elseif not e.support and want("skill") and not (g == MG and j == 1) then gemSwitch("skill", "group " .. i, g, j, x) end end end end end
-	if want("config") then for name, v in pairs(B.configTab.input) do local d = B.configTab.defaultState[name] if v ~= d and v ~= false and v ~= "" and v ~= 0 and name ~= "customMods" then local o = B.configTab.varControls[name] config(name, d, label(o and o.label or "")) end end end
+	if want("config") then for name, v in pairs(B.configTab.input) do local d = B.configTab.defaultState[name] if v ~= d and v ~= false and v ~= "" and v ~= 0 and name ~= "customMods" then local o = B.configTab.varControls[name] config(name, d, label(o and o.label or "", name)) end end end
 end
 
 local function candidates()
@@ -114,8 +120,8 @@ local function candidates()
 			more(x[1], slot, raw, table.concat(lines, " / ") .. (taken[m.group or ""] and " (has this kind)" or ""), lines) end end end
 		if want("base") and it.base and not slot:find("Jewel") then for _, id in ipairs(sorted(B.data.itemBases)) do local b = B.data.itemBases[id] local name = b.name or id if b.type == it.base.type and b.subType == it.base.subType and name ~= it.baseName and (b.req and b.req.level or 0) <= B.characterLevel then local at = raw:find(it.baseName, 1, true) local ok, c = pcall(Item, at and raw:sub(1, at - 1) .. name .. raw:sub(at + #it.baseName) or raw) if ok then if c.base == b then item("base", slot, name, c, "") end end end end end end
 		if want("rune") and it.base and (it.base.weapon or it.base.armour) then for _, name in ipairs(sorted(B.data.itemMods.Runes)) do for where, r in pairs(B.data.itemMods.Runes[name]) do if type(r) == "table" and r[1] and (it.base.tags[where:gsub(" ", "_")] or where == it.type:lower() or where == "armour" and it.base.armour or where == "weapon" and it.base.weapon) then local lines = {} for i = 1, 4 do if r[i] then lines[#lines + 1] = "{enchant}{rune}" .. r[i] end end
-			local ok, c = pcall(Item, (raw:gsub("Implicits: (%d+)", function(n) return "Implicits: " .. (n + #lines) .. "\n" .. table.concat(lines, "\n") end, 1))) if ok and c.base then item("rune", slot, name, c, "") end end end end end end
-	if want("config") then for _, o in ipairs(LoadModule("Modules/ConfigOptions")) do if o.var and o.type == "check" and not B.configTab.input[o.var] then config(o.var, true, label(o.label)) end end end
+			local ok, c = pcall(Item, (raw:gsub("Implicits: (%d+)", function(n) return "Implicits: " .. (n + #lines) .. "\n" .. table.concat(lines, "\n") end, 1))) if ok and c.base then item("rune", slot, name, c, where) end end end end end end
+	if want("config") then for _, o in ipairs(LoadModule("Modules/ConfigOptions")) do if o.var and o.type == "check" and not B.configTab.input[o.var] then config(o.var, true, label(o.label, o.var)) end end end
 end
 if SIDE == "off" then pieces() else candidates() end
 table.sort(T, function(a, b) return a.id < b.id end)
@@ -123,10 +129,10 @@ local BYID = {} for i, x in ipairs(T) do if BYID[x.id] then x.id = x.id .. "#" .
 
 ---------------------------------------------------------------- measuring
 local function measure(x, inner) local undo = (x.real or not x.over) and x.on() or nil local env
-	local ok, err = pcall(function() if x.real then Settle() for i, g in ipairs(L) do if g == MG then B.mainSocketGroup = i end end Settle() end env = inner and inner(x) or run(not x.real and x.over or {}) end)
+	local ok, err = pcall(function() if x.real then Settle() for i, g in ipairs(L) do if g == MG then B.mainSocketGroup = i end end Settle() end env = inner and inner(x) or run(not x.real and x.over or {}) if env then env.count = Minions(env.player.output) end end)
 	if undo then undo() if x.real then Settle() for i, g in ipairs(L) do if g == MG then B.mainSocketGroup = i end end Settle() end end
 	return ok and env or nil, err end
-local function score(env) local o = env.player.output return Damage(o) * (Minions(o) or 1), o.TotalEHP or 0 end
+local function score(env) local o = env.player.output return Damage(o) * (env.count or Minions(o) or 1), o.TotalEHP or 0 end
 local d0, e0 = score(BASE)
 local function gain(env) local d, e = score(env) return pct(math.max(d, 1e-9), math.max(d0, 1)), pct(e, math.max(e0, 1)) end
 local function clean(s) return (tostring(s or ""):gsub("[\t\r\n]+", " ")) end
@@ -154,8 +160,11 @@ elseif MODE == "check" then -- the quick measurement against a full recalculatio
 		local o = Out() local fd, fe = pct(math.max(Damage(o) * (Minions(o) or 1), 1e-9), math.max(d0, 1)), pct(o.TotalEHP or 0, math.max(e0, 1)) v() u() Settle() for j, g in ipairs(L) do if g == MG then B.mainSocketGroup = j end end Settle()
 		P("CHECK", math.abs(fd - d) < 0.1 and math.abs(fe - e) < 0.1 and "same" or "DIFFERENT", "both: " .. clean(a.id) .. " + " .. clean(b.id), string.format("%.2f", d), string.format("%.2f", fd), string.format("%.2f", e), string.format("%.2f", fe)) end end
 elseif MODE == "pairs" then local n = 0
+	-- supports of one family cannot be linked together
+	local function family(x) local t = {} if x.kind == "support" then for _, g in pairs(B.data.gems) do if g.name == x.name and g.gemFamily then for _, f in ipairs(type(g.gemFamily) == "table" and g.gemFamily or { g.gemFamily }) do t[f] = true end end end end return t end
+	local function kin(a, b) local f = family(b) for k in pairs(family(a)) do if f[k] then return true end end return false end
 	for line in io.lines(WHAT) do local a, b = line:match("^(.-)\t(.-)\r?$") a, b = BYID[a], BYID[b] n = n + 1
-		if a and b and n % of == share % of and not (a.slot and a.slot == b.slot) then local env, a, b = both(a, b)
+		if a and b and n % of == share % of and not (a.slot and a.slot == b.slot) and not kin(a, b) then local env, a, b = both(a, b)
 			if env and env.player.output.TotalEHP then local d, e = gain(env) P("PAIR", a.id, b.id, string.format("%.3f", d), string.format("%.3f", e), clean(table.concat(how(env), ", "))) end end end
 else local hit = {} for _, x in ipairs(T) do if x.name:lower() == WHAT:lower() then hit[#hit + 1] = x end end if #hit == 0 then for _, x in ipairs(T) do if x.name:lower():find(WHAT:lower(), 1, true) then hit[#hit + 1] = x end end end
 	for i = 1, math.min(3, #hit) do local x = hit[i] local env, err = measure(x) P("== " .. (SIDE == "off" and "without " or "with ") .. x.name, x.kind, x.where or "") if x.text and x.text ~= "" then P(clean(x.text)) end if not env then P("could not be measured", clean(err)) else
