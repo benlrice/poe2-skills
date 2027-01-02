@@ -165,18 +165,19 @@ def stacking(tmp):
 
 
 def floors(tmp):
-    """The minimums the command uses are the ones the page lists, and Chaos Inoculation skips the chaos rows."""
+    """The minimums and marks the command uses are the ones the page lists, and Chaos Inoculation skips the chaos rows."""
     page = open(os.path.join(ROOT, "skills", "poe2-build-review", "references", "minimums.md"), encoding="utf8").read()
-    row = lambda name: [int(re.sub(r"\D", "", c)) for c in re.search(r"(?m)^\| " + name + r"[^|]*\| ([^|,%]*(?:,\d+)?)[^|]*\| ([^|,%]*(?:,\d+)?)", page).groups()]
+    cells = lambda name: re.search(r"(?m)^\| " + name + r"[^|]*\|(.*)", page)[1].split("|")[:4]
+    row = lambda name: [int(re.sub(r"\D", "", re.match(r" *([\d,]*\d|none)", c)[1]) or 0) for c in cells(name)]      # minimum, mark, then both for hardcore
     names = {"fire resistance": "Fire, cold, lightning resistance", "physical max hit": "Physical max hit", "cold max hit": "Fire, cold, lightning max hit", "chaos max hit": "Chaos max hit",
-             "chaos resistance": "Chaos resistance", "movement speed %": "Movement speed", "damage per second": "Single-target"}
+             "chaos resistance": "Chaos resistance", "movement speed %": "Movement speed", "damage per second": "Single-target", "item rarity %": "Item rarity"}
     blank, state = os.path.join(os.path.dirname(POB), "lua", "blank.xml"), os.path.join(tmp, "ci.lua")
     open(state, "w").write('APPLY = function() local n = Node("Chaos Inoculation") n.alloc = true B.spec.allocNodes[n.id] = n Refresh() end')
     for i, out in enumerate((pob("floors", "-b", blank), pob("floors", "-b", blank, "-s", state, "--hardcore"))):
         for stat, name in names.items():
-            m = re.search(r"(?m)^\w+\t" + re.escape(stat) + r"\t(\d+)", out)
-            if not m or int(m[1]) != row(name)[i]:
-                problems.append(f"`pob.py floors` and minimums.md disagree on {stat}: {m and m[1]} against {row(name)[i]}")
+            m = re.search(r"(?m)^\w+\t" + re.escape(stat) + r"\t(\d+)\t(\d+)", out)
+            if not m or [int(m[1]), int(m[2])] != row(name)[2 * i:2 * i + 2]:
+                problems.append(f"`pob.py floors` and minimums.md disagree on {stat}: {m and m.groups()} against {row(name)[2 * i:2 * i + 2]}")
         if len(re.findall(r"(?m)^SKIP\tchaos", out)) != 2 * i:
             problems.append("`pob.py floors` handles Chaos Inoculation wrongly")
 

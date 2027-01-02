@@ -83,6 +83,7 @@ Tiers by **how hard a piece is to get**, which outlasts any price. A tier is don
 | **4. Scarce** | Lineage supports, rare boss uniques, item level 75+ rolls: +3 amulet, +4 wand | New rules: extra fissures, walls into fissures, minions that fight on after death | The tree and gems no longer change |
 | **5. Perfect** | Item level 82 rolls, fractures, good corruptions, both halves of a rare pair | Percentages, and slots freed for speed or rarity | Never required |
 
+- **The marks are for tiers 3 to 5**, and every minimum for the start of tier 2 (`minimums.md` in `poe2-build-review`).
 - **Price each tier by what it unlocks, not by its damage line.** A Spirit roll that fits one more aura, or an attribute roll that removes two travel nodes, often beats a damage tier.
 - **Cheap before dear**: gem levels and quality, sockets and runes, anoint, refunds, jewels. Many players jump past these.
 - **An enabler cannot be half owned.** If the engine needs a tier 4 piece, give the plan a tier 2 engine that shares the same tree and gear.

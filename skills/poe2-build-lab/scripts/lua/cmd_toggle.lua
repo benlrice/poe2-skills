@@ -1,5 +1,5 @@
 -- pob.py toggle: every piece of a build, and every piece it could have, as a switch. Each is flipped alone and measured the same way.
--- ARGS: mode (measure, pairs, explain), side (off, on), kinds, share "2/4", file of pairs or a name
+-- ARGS: mode (measure, check, explain), side (off, on), kinds, share "2/4", a name
 local MODE, SIDE, KINDS, SHARE, WHAT = ARGS[1], ARGS[2], {}, ARGS[4], ARGS[5]
 for k in ARGS[3]:gmatch("[^,]+") do KINDS[k] = true end
 dofile(ARGS[6])
@@ -140,13 +140,6 @@ local function gain(env) local d, e = score(env) return pct(math.max(d, 1e-9), m
 local function clean(s) return (tostring(s or ""):gsub("[\t\r\n]+", " ")) end
 local share, of = (SHARE or "1/1"):match("(%d+)/(%d+)") share, of = tonumber(share), tonumber(of)
 
--- two switches at once
-local function both(a, b) local env
-			if a.real then a, b = b, a end
-			if a.over and b.over and not a.real and not b.real and not (a.slot and b.slot) then local o = {} for _, x in ipairs{ a, b } do for k, v in pairs(x.over) do if type(v) == "table" and o[k] and k:find("Nodes") then local m = {} for q in pairs(o[k]) do m[q] = true end for q in pairs(v) do m[q] = true end o[k] = m else o[k] = v end end end env = run(o)
-			elseif not (a.real and b.real) then if not a.on then a, b = b, a end env = measure(b.real and b or a, function(x) local y = x == a and b or a if y.on then local undo = y.on() local ok, r = pcall(run, x.over and not x.real and x.over or {}) undo() return ok and r or nil end
-				local o = {} for k, v in pairs(y.over) do o[k] = v end if x.over and not x.real then for k, v in pairs(x.over) do o[k] = v end end return run(o) end) end
-			return env, a, b end
 if MODE == "measure" then
 	P("BASE", string.format("%.1f", d0), string.format("%.1f", e0), MAINNAME)
 	for i, x in ipairs(T) do if i % of == share % of then local env, err = measure(x)
@@ -157,17 +150,6 @@ elseif MODE == "check" then -- the quick measurement against a full recalculatio
 	for i, x in ipairs(T) do if i % of == share % of and x.on and not x.real then local env = measure(x) if env then local d, e = gain(env) local undo = x.on() Settle() for j, g in ipairs(L) do if g == MG then B.mainSocketGroup = j end end Settle()
 		local o = Out() local fd, fe = pct(math.max(Damage(o) * (Minions(o) or 1), 1e-9), math.max(d0, 1)), pct(o.TotalEHP or 0, math.max(e0, 1)) undo() Settle() for j, g in ipairs(L) do if g == MG then B.mainSocketGroup = j end end Settle()
 		P("CHECK", math.abs(fd - d) < 0.1 and math.abs(fe - e) < 0.1 and "same" or "DIFFERENT", clean(x.id), string.format("%.2f", d), string.format("%.2f", fd), string.format("%.2f", e), string.format("%.2f", fe)) end end end
-	local mine = {} for i, x in ipairs(T) do if x.on and not x.real and (x.kind == "support" or x.kind == "skill" or x.kind == "config") and i % of == share % of then mine[#mine + 1] = x end end
-	for i = 1, #mine - 1, 2 do local a, b = mine[i], mine[i + 1] local env = both(a, b) if env then local d, e = gain(env) local u, v = a.on(), nil v = b.on() Settle() for j, g in ipairs(L) do if g == MG then B.mainSocketGroup = j end end Settle()
-		local o = Out() local fd, fe = pct(math.max(Damage(o) * (Minions(o) or 1), 1e-9), math.max(d0, 1)), pct(o.TotalEHP or 0, math.max(e0, 1)) v() u() Settle() for j, g in ipairs(L) do if g == MG then B.mainSocketGroup = j end end Settle()
-		P("CHECK", math.abs(fd - d) < 0.1 and math.abs(fe - e) < 0.1 and "same" or "DIFFERENT", "both: " .. clean(a.id) .. " + " .. clean(b.id), string.format("%.2f", d), string.format("%.2f", fd), string.format("%.2f", e), string.format("%.2f", fe)) end end
-elseif MODE == "pairs" then local n = 0
-	-- supports of one family cannot be linked together
-	local function family(x) local t = {} if x.kind == "support" then for _, g in pairs(B.data.gems) do if g.name == x.name and g.gemFamily then for _, f in ipairs(type(g.gemFamily) == "table" and g.gemFamily or { g.gemFamily }) do t[f] = true end end end end return t end
-	local function kin(a, b) local f = family(b) for k in pairs(family(a)) do if f[k] then return true end end return false end
-	for line in io.lines(WHAT) do local a, b = line:match("^(.-)\t(.-)\r?$") a, b = BYID[a], BYID[b] n = n + 1
-		if a and b and n % of == share % of and not (a.slot and a.slot == b.slot) and not kin(a, b) then local env, a, b = both(a, b)
-			if env and env.player.output.TotalEHP then local d, e = gain(env) P("PAIR", a.id, b.id, string.format("%.3f", d), string.format("%.3f", e), clean(table.concat(how(env), ", "))) end end end
 else local hit = {} for _, x in ipairs(T) do if x.name:lower() == WHAT:lower() then hit[#hit + 1] = x end end if #hit == 0 then for _, x in ipairs(T) do if x.name:lower():find(WHAT:lower(), 1, true) then hit[#hit + 1] = x end end end
 	for i = 1, math.min(3, #hit) do local x = hit[i] local env, err = measure(x) P("== " .. (SIDE == "off" and "without " or "with ") .. x.name, x.kind, x.where or "") if x.text and x.text ~= "" then P(clean(x.text)) end if not env then P("could not be measured", clean(err)) else
 		local d, e = gain(env) P(string.format("damage %+.1f%%  effective health %+.1f%%", d, e)) local a, g = diff(env)

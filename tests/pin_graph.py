@@ -1,7 +1,7 @@
 """Move the lab to another commit of the knowledge graph: python tests/pin_graph.py COMMIT (all 40 characters)."""
 import hashlib, os, re, sys, urllib.request
 
-FILES = ["graph.py", "entities.lua", "benches.lua", "graph.html", "docs/reading.md"]
+FILES = ["graph.py", "entities.lua", "graph.html", "docs/reading.md"]
 POB = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "skills", "poe2-build-lab", "scripts", "pob.py")
 commit = sys.argv[1] if len(sys.argv) == 2 else ""
 if not re.fullmatch("[0-9a-f]{40}", commit):

@@ -27,7 +27,7 @@ with tempfile.TemporaryDirectory() as tmp:
     quick = [("on", "unique", "1/24"), ("on", "support,skill", "1/24"), ("on", "config", "1/12"), ("on", "mod,desecrated,corruption,base,rune", "1/60"), ("off", "item,line,support,skill,config", "1/6"),
              ("on", "ascendancy,otherclass,notable,keystone", "1/40"), ("off", "ascendancy,keystone,notable,small", "1/6")]
     with ThreadPoolExecutor(4) as pool:
-        built = pool.submit(pob, "graph", "build", "--bench", "none", "--db", at("g.db"))
+        built = pool.submit(pob, "graph", "build", "--db", at("g.db"))
         checks = list(pool.map(lambda q: switchboard.run(switchboard.TOGGLE, at("b.xml"), None, "check", *q, "x", switchboard.MAKE), quick))
         off = pool.submit(pob, "toggle", "off", "-b", at("b.xml"))
         why = pool.submit(pob, "toggle", "explain", "Resolute Technique", "-b", at("b.xml"))
@@ -41,8 +41,6 @@ with tempfile.TemporaryDirectory() as tmp:
     for (side, kinds, _), lines in zip(quick, checks):
         rows = [f for f in lines if f[0] == "CHECK"]
         bad = [f[2:] for f in rows if f[1] != "same"]
-        if "support" in kinds and side == "on":
-            check("two supports at once both count", any("both: support|" in f[2] and "+ support|" in f[2] for f in rows), len(rows))
         check(f"quick measurement equals a full recalculation: {side} {kinds} ({len(rows)})", rows and not bad, bad[:3])
     check("removing pieces is measured", "== damage" in off and "switches" in off, off[-300:])
     check("a piece is explained", "damage is the product of" in why, why[-300:])
