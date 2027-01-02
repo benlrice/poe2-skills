@@ -36,7 +36,7 @@ Done when each piece has a job and each thing spent has a source.
 
 Copy [plan-skeleton.lua](references/plan-skeleton.lua), fill in its `BUILD` table, and run it with `pob.py new`. It builds in the order that works: needs on the gear, weapon, half the tree, remaining gear, the rest of the tree, jewels, anoint, supports. Verbs for anything it lacks are in `scripting.md` of `poe2-build-lab`.
 
-- **Needs first**: resistances, Spirit, attributes, movement speed and, for endgame gear, item rarity go on the gear by hand. `Fill` spends what is left on gains.
+- **Needs first**: resistances, Spirit, attributes, movement speed and, for endgame gear, item rarity go on the gear by hand. `Fill` spends what is left on gains. Write resistances only up to the cap: when `new` prints them as `unfinished`, take that many lines off and fill again.
 - **Scenario**: in `config`, turn on what the engine keeps up in a real fight, including conditions that *cost* it something, such as recent crits. Set `cycle` for anything that builds up, pauses or waits, and `mana` to what the engine really restores.
 - **One setup for maps and bosses**: players keep one set of gems. Choose what clears by hand, put it in `supports.keep`, and let the lab fill the rest for bosses. A support that pays for boss damage with area goes in `supports.avoid`.
 - **Uniques**: a finished build usually wears about two, each doing a job no rare can. See step 5.
