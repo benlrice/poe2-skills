@@ -28,7 +28,7 @@ Done when every common choice is either adopted or refused with a reason, and yo
 
 ## 3. Write the engine
 
-Choose the parts from `building-blocks.md` in `poe2-mechanics`: a maker, a spender and a multiplier, with every joint checked. Widen the search with `pob.py graph term` on the resource and `graph pairs` on the test character closest to your idea (`knowledge-graph.md` in `poe2-build-lab`). Then write, in order: what builds each resource, what spends it, what must be up when the main hit lands, and what keeps the player alive and supplied with mana. Read the game text of every gem and node in it with `lookup` in `poe2-build-lab`; the four questions in `poe2-build-review` step 2 catch the usual mistakes.
+Choose the parts from `building-blocks.md` in `poe2-mechanics`: a maker, a spender and a multiplier, with every joint checked. Widen the search with `pob.py graph term` on the resource and `graph ask` on the main skill, whose closest partners are ideas to read (`knowledge-graph.md` in `poe2-build-lab`). Then write, in order: what builds each resource, what spends it, what must be up when the main hit lands, and what keeps the player alive and supplied with mana. Read the game text of every gem and node in it with `lookup` in `poe2-build-lab`; the four questions in `poe2-build-review` step 2 catch the usual mistakes.
 
 Done when each piece has a job and each thing spent has a source.
 
@@ -36,7 +36,7 @@ Done when each piece has a job and each thing spent has a source.
 
 Copy [plan-skeleton.lua](references/plan-skeleton.lua), fill in its `BUILD` table, and run it with `pob.py new`. It builds in the order that works: needs on the gear, weapon, half the tree, remaining gear, the rest of the tree, jewels, anoint, supports. Verbs for anything it lacks are in `scripting.md` of `poe2-build-lab`.
 
-- **Needs first**: resistances, Spirit, attributes and movement speed go on the gear by hand. `Fill` spends what is left on gains.
+- **Needs first**: resistances, Spirit, attributes, movement speed and, for endgame gear, item rarity go on the gear by hand. `Fill` spends what is left on gains.
 - **Scenario**: in `config`, turn on what the engine keeps up in a real fight, including conditions that *cost* it something, such as recent crits. Set `cycle` for anything that builds up, pauses or waits, and `mana` to what the engine really restores.
 - **One setup for maps and bosses**: players keep one set of gems. Choose what clears by hand, put it in `supports.keep`, and let the lab fill the rest for bosses. A support that pays for boss damage with area goes in `supports.avoid`.
 - **Uniques**: a finished build usually wears about two, each doing a job no rare can. See step 5.
@@ -62,11 +62,11 @@ Work through the output until each of these lines is fixed or has a stated reaso
 
 Then run `floors`, and raise whatever defence is below its minimum before adding damage.
 
-Compare with the **yardstick**: players expect a finished endgame build to reach about 1 million damage per second against a pinnacle boss in PoB *(player report)*. If a finished plan is far below it, `links` and `BestMods` show whether gear or the engine is the limit. If it is the engine, return to step 3.
+Next, drive every row to its **mark**, the level to recommend for a finished endgame build: about 3 million damage per second against a pinnacle boss in PoB, clear, every max hit, movement speed and item rarity, together and with one set of gems (`minimums.md` in `poe2-build-review`). Above the marks, more is still better. If damage is far short, `links` and `BestMods` show whether gear or the engine is the limit. If it is the engine, return to step 3.
 
 Put the chosen uniques in `uniques` and rerun the whole plan, because they change what the tree and the other slots should hold.
 
-Done when every line above is answered, one setup both clears and kills, each unique slot is filled or refused with a reason, `floors` passes or its gaps are stated, and the distance to the yardstick has a named cause.
+Done when every line above is answered, one setup both clears and kills, each unique slot is filled or refused with a reason, `floors` shows every minimum met, and each mark is reached or its distance has a named cause.
 
 ## 6. Plan the road there
 
@@ -86,7 +86,7 @@ Done when each large gap is explained by gear, or fixed, or the ladder is stated
 
 ## 8. Hand it over
 
-- **A build**: the engine in five lines, gem links, gear priorities, the order of the tree, damage and health per gear level with its scenario, weaknesses, and an `export` code.
+- **A build**: the engine in five lines, gem links, gear priorities, the order of the tree, every `floors` row and clear per gear level with its scenario, weaknesses, and an `export` code.
 - **A guide**: follow [guide-template.md](references/guide-template.md).
 
 Say it has not been played: PoB shows that it is legal and roughly how hard it hits, and the player finds out how it feels.

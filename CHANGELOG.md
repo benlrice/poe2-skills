@@ -2,6 +2,12 @@
 
 Releases are named for the Path of Exile 2 patch they were written for, plus a number that goes up by one: `1.0.1-1`, `1.0.1-2`. A new patch starts again at 1, and hotfixes do not count as one. Sections up to 1.6.0 used the skills' own numbers.
 
+## 1.0.1-21
+
+- **New, marks for a finished build**: beside each minimum there is now a mark to recommend for the endgame, for boss damage (3 million), clear, every max hit, chaos resistance, movement speed and item rarity. `floors` checks both and lists what is short of its mark. The build maker drives every row to its mark, not only damage.
+- **How common the marks are** on the ladder is on the same page, with why its damage figures are rough.
+- **Knowledge graph 0.5.0**: it says what a piece affects and how, without percentages from test characters. `graph pairs` is gone, `graph ask` lists closest partners, and building takes seconds. See [its notes](https://github.com/benlrice/poe2-knowledge-graph/blob/main/CHANGELOG.md).
+
 ## 1.0.1-20
 
 - **Fixed**: `toggle` and the knowledge graph could measure one of two passives with the same name twice and skip the other, as with the two notables called Devastation. Tied affixes could also swap between runs. Two runs now give the same table.

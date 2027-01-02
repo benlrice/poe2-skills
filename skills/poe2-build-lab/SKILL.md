@@ -44,14 +44,14 @@ Done when each CONFIG line has a source on the character (a gem, item or passive
 | Which pieces carry it? | `links`: the damage and health lost when each is removed |
 | What does every piece do here, or what could be added? | `toggle off` and `toggle on`; `toggle explain NAME` shows why |
 | Does everything in this build have what it needs? | `graph check`: missing makers, unused resources, settings left off |
-| What feeds, spends or pairs with this, in the whole game? | `graph term`, `graph ask`, `graph pairs`; `graph view` to browse. Read [knowledge-graph.md](references/knowledge-graph.md) before quoting either tool |
+| What feeds, spends or goes with this, in the whole game? | `graph term`, `graph ask`; `graph view` to browse. Read [knowledge-graph.md](references/knowledge-graph.md) before quoting either tool |
 | Is this item better? | `item SLOT a.txt b.txt` |
 | Where do my next points go? | `nodes --points 3` |
 | What can I refund? | `refunds` |
 | Which affixes exist, at what level, on what? | `mods TEXT --slot gloves`; any base tag works, such as `spear`, `two_hand_weapon` or `dex_armour` |
 | What exactly does this say? | `lookup NAME`, narrowed with `--kind`; for bones, omens, catalysts and forgemarks too |
 | What do more gem levels give? | `lookup GEM --kind gem --full --level 27`, once per level. Compare every part: an explosion can grow faster than the hit that causes it |
-| Is it tanky, fast and strong enough? | `floors`, with `--hardcore` if so: each minimum, with buffs and without |
+| Is it tanky, fast and strong enough? | `floors`, with `--hardcore` if so: each minimum and the mark for a finished build, with buffs and without |
 | Will Trinity stay full? | `hits`, then `affinity` |
 | How much does boss armour matter here? | `armour`, for anything that hits with physical damage |
 | Several changes at once, gems, anoints | `run script.lua` |

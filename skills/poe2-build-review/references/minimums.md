@@ -1,20 +1,32 @@
-# Minimums every build needs
+# Minimums, and the marks a finished build should hit
 
-Patch 1.0.1, for level 90+ characters in Tier 15 maps (area level 79) and first pinnacle attempts. `pob.py floors -b build.xml` checks a build against this table; add `--hardcore` for that column.
+Patch 1.0.1, for level 90+ characters in Tier 15 maps (area level 79) and first pinnacle attempts. `pob.py floors -b build.xml` checks a build against both columns; add `--hardcore` for those numbers.
 
-A minimum is where a build stops being the weak one, not a goal. Fix what is below it before buying damage.
+- **Minimum**: where a build stops being the weak one. Fix what is below it before buying damage.
+- **Mark**: what to recommend for a finished endgame build, all at once and with one set of gems. More is always better; past a mark, spend on whichever row is still furthest from its own.
 
-| | Softcore | Hardcore | Based on |
+| | Softcore minimum | Softcore mark | Hardcore minimum | Hardcore mark | Based on |
+|---|---|---|---|---|---|
+| Fire, cold, lightning resistance | 75% | 75% | 75% | 75%, plus spare for curses | rule: maps assume the cap |
+| Physical max hit | 4,000 | 5,000 | 5,000 | 8,000 | boss hits, ladder |
+| Fire, cold, lightning max hit, each | 10,000 | 15,000 | 15,000 | 22,000 | ladder |
+| Chaos max hit (skip with Chaos Inoculation) | 5,000 | 8,000 | 8,000 | 12,000 | ladder; marks are judgement |
+| Chaos resistance (skip with Chaos Inoculation) | 30% | 60% | 60% | 75% | ladder; marks are judgement |
+| Movement speed, in total | 120% | 130% | 120% | 130% | ladder |
+| Single-target damage per second | 50,000 | 3,000,000 | 50,000 | 3,000,000 | minimum: judgement; mark: player report |
+| Clear | one use kills an ordinary monster, and reaches the pack | the same, with the gems that kill bosses | as softcore | as softcore | judgement |
+| Item rarity | none | 30% | none | 30% | ladder, see below |
+
+How many level 90+ softcore trade characters reach each mark (poe.ninja, 2 January 2027, 242,600 characters): physical max hit 49%, cold max hit 49%, movement speed 67%, item rarity 56%. All of those together with fire and lightning max hit: 18%. The damage mark is much harder:
+
+| poe.ninja's damage figure | Trade, 90+ | Trade, 95+ | Solo self-found, 90+ |
 |---|---|---|---|
-| Fire, cold, lightning resistance | 75% | 75%, plus spare for curses | rule: maps assume the cap |
-| Physical max hit | 4,000 | 5,000 | boss hits, ladder |
-| Fire, cold, lightning max hit, each | 10,000 | 15,000 | ladder |
-| Chaos max hit (skip with Chaos Inoculation) | 5,000 | 8,000 | ladder |
-| Chaos resistance (skip with Chaos Inoculation) | 30% | 60% | ladder |
-| Movement speed, in total | 120% | 120% | ladder |
-| Single-target damage per second | 50,000 | 50,000 | judgement |
-| Clear | one use kills an ordinary monster, and reaches the pack | same | judgement |
-| Item rarity | none | none | see below |
+| at least 50,000 | 69% | not read | not read |
+| at least 1,000,000 | 26% | not read | 10% |
+| at least 3,000,000 | 11% | 15% | 1.5% |
+| at least 3,000,000 and the other marks above | 3% | not read | not read |
+
+So 3 million is a finished build, not an ordinary one, and a solo self-found player gets there late if at all. Read these damage shares as rough: poe.ninja leaves many buffs and conditions at their defaults, and some figures count effects a fight would not keep up.
 
 Max hit is the size of the hit **before** your mitigation, so it compares directly with what a boss deals.
 
@@ -58,12 +70,12 @@ Always read a build twice, with its buffs and without. A minimum met only with a
 ## Single target and clear
 
 - Judge damage by time. A boss that lives longer shows you more attacks, so low damage is also a defence problem. Listed life is 357,869 for Xesht at level 79; real fights add phases and multipliers, so treat it as the least you must deal.
-- 50,000 is for starting Tier 15 with honest settings: only buffs that are up in a real fight.
+- 50,000 is for starting Tier 15 and 3,000,000 is the mark for a finished build, both with honest settings: only buffs that are up in a real fight.
 - **Clear** has two halves. Does one use kill an ordinary monster (about 31,000 life at level 80)? Does it reach the rest of the pack, through area, chaining, projectiles, or explosions on death? Radius alone misleads: explosions cover a screen with a small radius.
 
 ## Item rarity
 
-No minimum, because it never keeps you alive. Add it once every other row passes. For a self-found or farming character 30 to 50% is ordinary. Community testing puts the best value below 100 to 150% from gear with little gained above; nobody has published a formula, and rarity on the map is counted separately.
+No minimum, because it never keeps you alive. Add it once every minimum passes, and plan for it: 30% is the mark, and 30 to 50% is ordinary for a self-found or farming character. Community testing puts the best value below 100 to 150% from gear with little gained above; nobody has published a formula, and rarity on the map is counted separately.
 
 ## Charms
 

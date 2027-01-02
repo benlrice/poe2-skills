@@ -35,7 +35,7 @@ Done when every unique and keystone sits in the map and every link has a price o
 
 ## 3. Compare
 
-- **Minimums**: run `pob.py floors` (`--hardcore` if so). It checks resistances, every max hit, movement speed and damage, with the build's buffs and without. [minimums.md](references/minimums.md) has the sources, and what to take for charms, flasks, item rarity and control such as freeze and pin; read it when a line is below the minimum or the player asks how much of a stat is enough.
+- **Minimums and marks**: run `pob.py floors` (`--hardcore` if so). It checks resistances, every max hit, movement speed, damage and item rarity against what a build needs and what a finished one should reach, with the build's buffs and without. Report every row with clear beside it, so a gap shows even when damage is high. [minimums.md](references/minimums.md) has the sources, and what to take for charms, flasks, item rarity and control such as freeze and pin; read it when a line is below the minimum, when judging clear, or when the player asks how much of a stat is enough.
 - **Peers**: the ladder for the same skill, ascendancy and league type, through `poe2-meta`. Say how many there are.
 - **A guide**, if the user follows one. Check its assumptions before its numbers; showcase builds often assume a Rage or modifier total ordinary play never reaches.
 - **Sources**: PoB data, poe.ninja, poe2wiki.net, poe2db, Maxroll, the guide's author and official patch notes. Leave Fextralife out. Check that a page is about the current patch.
