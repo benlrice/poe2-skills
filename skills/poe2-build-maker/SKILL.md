@@ -17,7 +17,9 @@ Done when the brief is one sentence.
 
 ## 2. See how it is really played
 
-Read the live ladder for that skill with each likely ascendancy (`poe2-meta`), and note the share using each of these:
+When the skill or ascendancy is yours to choose, start from who reaches the marks: filter the ladder by them, by solo self-found if that is the brief (`poe2-meta`), and read which ascendancies and skills are left. An engine almost nobody there uses needs a reason. A Monk ascendancy held by 0.2% of them took near-perfect gear to reach 1.2 million; the engine most of the solo self-found group uses passed that with swords of ordinary crafts.
+
+Then read the ladder for that skill with each likely ascendancy, and note the share using each of these:
 
 - **Delivery**: self-cast, triggered, totem, minion. Check this first. A legal, sensible self-cast Comet plan turned out to be a version almost nobody plays: nearly all its ladder peers trigger it.
 - keystones and ascendancy nodes, weapon type, linked supports, Spirit skills, uniques
@@ -42,6 +44,7 @@ Copy [plan-skeleton.lua](references/plan-skeleton.lua), fill in its `BUILD` tabl
 - **Uniques**: a finished build usually wears about two, each doing a job no rare can. See step 5.
 - **Ascendancy**: if more than one fits, run the same plan with each and compare. Work out by hand what PoB reads as nothing.
 
+- **Price the engine on ordinary gear first**: run with `itemLevel = 65, lines = 4` before polishing anything. At level 95, well under a million damage per second there means a weak engine: return to step 3. Filling all six lines from higher tiers added only about a third to a sound engine.
 - **Joints**: run `pob.py graph check` on the saved file with that state. Give every "needed" line a source, and set each condition marked `SOURCE` that the engine really keeps up.
 
 Done when the plan prints `LEGAL`, every joint has two sides, and `summary` on the saved file agrees, run with a state file holding the same `CYCLE` and `MANA`.
@@ -54,13 +57,14 @@ Work through the output until each of these lines is fixed or has a stated reaso
 |---|---|
 | `unfinished` | what goes in this slot, socket or spare Spirit |
 | `assumed` | does this build meet the condition during the fight? If not, put the passive's wording in `avoid` and rerun |
-| `support` | does it break the engine, its ailments or its clear? If so, add it to `supports.avoid`. The top pick is greedy, so read its text |
-| `fill` | is this a modifier a player can get in that tier of gear? |
+| `support` | does it break the engine, its ailments or its clear? Does it spend something `config` says is always full, as Rageforged spends Rage? If so, add it to `supports.avoid`. The top pick is greedy, so read its text |
+| `fill` | can a player get this? A tier's item level says when it *can* roll, never how often. Check the weight of each line that carries the damage (`craft-of-exile.md` in `poe2-crafting`) and write a common one by hand where the best tier is rare |
+| `base` | is the best base for this engine worn? |
 | `clear` | does one use kill an ordinary monster, and how many does it reach through radius, chains, forks or spread? How long is the wait before the first one dies? Once one use kills, more damage adds nothing to maps: trade it for reach or speed |
 | `unique` | does its text feed this engine, and can its resistances be found elsewhere? Read the names under `text` too: PoB shows nothing for the effects that matter most there |
 | `note` | where does the missing mana, attribute or condition come from |
 
-Then run `floors`, and raise whatever defence is below its minimum before adding damage.
+Then run `floors`, with the state file that holds `CYCLE` and `MANA` (without it the damage row assumes nonstop use), and raise whatever defence is below its minimum before adding damage.
 
 Next, drive every row to its **mark**, the level to recommend for a finished endgame build: about 3 million damage per second against a pinnacle boss in PoB, clear, every max hit, movement speed and item rarity, together and with one set of gems (`minimums.md` in `poe2-build-review`). Above the marks, more is still better. If damage is far short, `links` and `BestMods` show whether gear or the engine is the limit. If it is the engine, return to step 3.
 

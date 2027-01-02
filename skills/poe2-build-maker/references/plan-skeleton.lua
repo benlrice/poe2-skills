@@ -5,7 +5,7 @@ local BUILD = {
 	class = "Sorceress", ascendancy = "Stormweaver", attribute = "Int",
 	ascend = { "Strike Twice", "Shaper of Storms", "Refracted Infusion", "Constant Gale" },
 	main = "Arc", part = 1, parts = nil,                 -- parts = { 2, 3 } when the skill does damage in several
-	cycle = { uses = 10, pause = 0 },                    -- build-up skills: uses per volley, ramp, pause plus helper casts
+	cycle = { uses = 10, pause = 0 },                    -- build-up skills: uses per volley, ramp, pause plus helper casts. casts = 1 when the uses are strikes of one paid use
 	mana = { seconds = 20, extra = 180 },                -- mana a second beyond regeneration: a level 20 Mana Remnant is 281 every 2 s at most, a flask about 100
 	helpers = { "Orb of Storms", "Frost Bomb" },         -- each must have a job in the engine
 	buffs = { "Mana Remnants" },                         -- total Spirit must fit
@@ -28,7 +28,7 @@ local BUILD = {
 		["Ring 1"] = { "Sapphire Ring", "+110 to maximum Mana\n+27% to Cold Resistance\n+27% to Lightning Resistance" },
 		["Ring 2"] = { "Sapphire Ring", "+110 to maximum Mana\n+33 to Intelligence" },
 	},
-	itemLevel = 75, roll = 0.3,                          -- good crafts. 60 and 0.3 for decent rares, 82 and 1 for perfect ones
+	itemLevel = 75, roll = 0.3, lines = nil,             -- six useful lines from high tiers: very good crafts. 65, 0.4 and lines = 4 for ordinary ones, 82 and 1 for perfect ones
 }
 
 Start(BUILD.class, BUILD.ascendancy) Attribute(BUILD.attribute)
@@ -42,7 +42,7 @@ SetConfig(BUILD.config)
 Ascend(BUILD.ascend)
 
 local function step(name) Settle() P("step", name, math.floor(Damage(Out()))) end
-local how = { roll = BUILD.roll } step("bare")
+local how = { roll = BUILD.roll, lines = BUILD.lines } step("bare")
 -- Weapon first: every later choice is judged against its modifiers.
 Fill("Weapon 1", BUILD.itemLevel, how) step("weapon")
 Grow(math.floor((Budget() - Used() - BUILD.jewelPoints) * 0.5), 0.7, { avoid = BUILD.avoid }) step("half the tree")
@@ -52,6 +52,6 @@ Jewels(BUILD.jewelPoints, BUILD.jewel, how) step("jewels")
 Anoint{ avoid = BUILD.avoid } step("anoint")
 if Budget() > Used() then Grow(Budget() - Used(), 0.6, { avoid = BUILD.avoid }) end
 BUILD.supports.parts = BUILD.parts BestSupports(BUILD.main, 5, BUILD.supports) step("supports")
-FitAttributes() Settle() Assumed() BestUniques(nil, 3)
+FitAttributes() Settle() Assumed() BestBases("Weapon 1", 4) BestUniques(nil, 3)
 if (Out().SpiritUnreserved or 0) >= 30 then BestBuffs(Out().SpiritUnreserved) end
 for _, p in ipairs(BUILD.parts or {}) do Main(BUILD.main, 1, p) step("part " .. p) end Main(BUILD.main, 1, BUILD.part)

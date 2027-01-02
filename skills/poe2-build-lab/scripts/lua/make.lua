@@ -21,8 +21,10 @@ function Path(list, set) for _, k in ipairs(type(list) == "table" and list or { 
 	local n = Node(k) B.spec.allocMode = set or 0 local before = Used() if not n.alloc then assert(n.path, "no path to " .. tostring(k)) B.spec:AllocNode(n) end B.spec.allocMode = 0 Refresh() assert(n.alloc, "no route to " .. tostring(k) .. (set and " for weapon set " .. set .. ": it cannot pass the other set's nodes, keystones or sockets" or "")) P("path", k, (Used() - before) .. " points") took(n) end end
 -- Link these supports to a skill group that exists.
 function Supports(name, list) local g = B.skillsTab.socketGroupList[Group(name)] for _, n in ipairs(list or {}) do g.gemList[#g.gemList + 1] = GEM(n) end B.skillsTab:ProcessSocketGroup(g) Refresh() end
-function Ascend(list) for _, k in ipairs(list) do local n for _, x in pairs(B.spec.nodes) do if x.dn == k and x.ascendancyName == B.spec.curAscendClassName then n = x end end
-	assert(n, "no ascendancy node " .. k) if not n.alloc then B.spec:AllocNode(n) Refresh() end assert(n.alloc, "could not reach " .. k) end end
+-- A name may also be one option of a node that offers a choice, such as Pit Fighter in Formative Years. set = 1, 2 or 3 is for the free Weapon Masteries of Manifold Master.
+function Ascend(list, set) for _, k in ipairs(list) do local n, pick for _, x in pairs(B.spec.nodes) do if x.ascendancyName == B.spec.curAscendClassName then
+		if x.dn == k then n = x pick = nil elseif not n then for _, o in pairs(x.options or {}) do if (o.name or o.dn) == k then n, pick = x, o.effectId or o.id end end end end end
+	assert(n, "no ascendancy node " .. k) if not n.alloc then B.spec.allocMode = set or 0 B.spec:AllocNode(n) B.spec.allocMode = 0 Refresh() end if pick then B.spec:SwitchVariantNode(n.id, pick) B.spec:BuildAllDependsAndPaths() Refresh() end assert(n.alloc or B.spec.allocNodes[n.id], "could not reach " .. k) end end
 local function gem(name, level, quality)
 	local d = Gem(name)
 	local support = d.grantedEffect and d.grantedEffect.support
@@ -150,10 +152,18 @@ function BestMods(slot, level, n, pool) local list = ranked(slot, level, 0.5, po
 	for i = 1, math.min(n or 12, #list) do local r = list[i] P("mod", slot, r[2].type, "level " .. r[2].level, string.format("dps %+.0f%%  ehp %+.0f%%", r[4], r[5]), table.concat(r[3], " / "), r[6] and "have" or "") end end
 -- Fill an item's open prefixes and suffixes with what helps most. Write resistances, Spirit and attributes on it first; they are needs, not gains.
 -- weight is how much damage counts against effective health, 0 to 1. roll is where in the tier it lands, 0.5 by default.
+-- lines = 4 stops at four modifiers in all, which is what a good found or lightly crafted rare has: the rest count as dead.
 function Fill(slot, level, opt) opt = opt or {} local w, most = opt.weight or 0.7, Worn(slot).type == "Jewel" and 2 or 3
-	for _ = 1, 6 do local side = Rollable(Worn(slot)) local list, raw = ranked(slot, level, opt.roll or 0.5) local best, score = nil, 0.2
+	for _ = 1, 6 do local side = Rollable(Worn(slot)) if opt.lines and side.Prefix + side.Suffix >= opt.lines then break end local list, raw = ranked(slot, level, opt.roll or 0.5) local best, score = nil, 0.2
 		for _, r in ipairs(list) do local v = r[4] * w + r[5] * (1 - w) if not r[6] and side[r[2].type] < most and v > score then best, score = r, v end end
 		if not best then break end Put(slot, raw .. "\n" .. table.concat(best[3], "\n")) Settle() P("fill", slot, string.format("dps %+.0f%%  ehp %+.0f%%", best[4], best[5]), table.concat(best[3], " / ")) end end
+-- Rank the ordinary bases of the worn item's kind that this level can wear, with the same modifiers on each. both = the other hand's slot, to swap the pair.
+function BestBases(slot, n, both) Settle() local old, was = Worn(slot), { Worn(slot):BuildRaw(), both and Worn(both):BuildRaw() } local now, list, seen = Out(), {}, {} local d0, e0 = Damage(now), now.TotalEHP or 0
+	local function wear(name) for i, s in ipairs{ slot, both } do Put(s, (was[i]:gsub("\n" .. old.baseName:gsub("%p", "%%%0") .. "\n", "\n" .. name .. "\n", 1):gsub("\nLevelReq: %d+", "", 1))) end Settle() end
+	for id, b in pairs(B.data.itemBases) do local name = b.name or id if b.type == old.type and b.subType == old.base.subType and not b.hidden and not seen[name] and not name:find("^Runeforged") and (b.req and b.req.level or 0) <= B.characterLevel and pcall(wear, name) then seen[name] = true local o = Out()
+		list[#list + 1] = { name, (Damage(o) / math.max(1, d0) - 1) * 100, ((o.TotalEHP or 0) / math.max(1, e0) - 1) * 100, b.req and b.req.level or 0 } end end
+	wear(old.baseName) table.sort(list, function(a, b) if a[2] == b[2] then if a[3] == b[3] then return a[1] < b[1] end return a[3] > b[3] end return a[2] > b[2] end)
+	for i = 1, math.min(n or 5, #list) do local r = list[i] P("base", slot, r[1], string.format("dps %+.0f%%  ehp %+.0f%%", r[2], r[3]), "level " .. r[4], r[1] == old.baseName and "worn" or "") end return list end
 -- Spend up to `points` on the nearest jewel sockets and fill each with a rare jewel made by Fill. base is Ruby, Emerald or Sapphire.
 function Jewels(points, base, opt) local stop, text = Used() + points, nil
 	while true do local best for _, n in pairs(B.spec.nodes) do if n.type == "Socket" and OnTree(n) and not n.alloc and n.path and B.itemsTab.slots["Jewel " .. n.id] and #n.path <= math.min(stop, Budget()) - Used() and (not best or #n.path < #best.path or #n.path == #best.path and n.id < best.id) then best = n end end
@@ -207,7 +217,7 @@ function Check() Settle() local o, bad = Out(), 0 local function no(...) bad = b
 		if x.gemData and x.gemData.grantedEffect.support and x.displayEffect == nil and x.supportEffect and x.supportEffect.isSupporting and next(x.supportEffect.isSupporting) == nil then no("group " .. i .. ": " .. x.nameSpec .. " supports nothing here") end end end
 	local w = B.controls.warnings and B.controls.warnings.lines or {} for _, l in ipairs(w) do no("PoB: " .. StripEscapes(tostring(l))) end
 	if B.characterLevel >= 80 then unfinished(o) end
-	local cost, back = o.ManaPerSecondCost or 0, o.ManaRegenRecovery or 0 if CYCLE and (o.Speed or 0) > 0 then cost = cost * CYCLE.uses / (CYCLE.uses + (CYCLE.pause or 0) * o.Speed) end if cost > back then P("note", string.format("mana: costs %.0f a second, regenerates %.0f, so a full pool lasts %.1f s. Remnants, leech, flasks and pauses must cover the rest", cost, back, (o.Mana or 0) / (cost - back))) end
+	local cost, back = ManaSpent(o), o.ManaRegenRecovery or 0 if cost > back then P("note", string.format("mana: costs %.0f a second, regenerates %.0f, so a full pool lasts %.1f s. Remnants, leech, flasks and pauses must cover the rest", cost, back, (o.Mana or 0) / (cost - back))) end
 	if #TAKEN > 0 then P("order (points spent)", table.concat(TAKEN, " > ")) end
 	local e = B.calcsTab.mainEnv.player.mainSkill if not e or dmg(o) == 0 then no("the main skill does no damage: wrong weapon, or PoB cannot model it") else for _, k in ipairs({ "disableReason" }) do if e[k] then no(e[k]) end end end
 	P(bad == 0 and "LEGAL" or "NOT LEGAL: " .. bad .. " problem(s)", Line(o)) return bad == 0 end

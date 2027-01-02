@@ -23,6 +23,8 @@ Observed on PoB2 0.28.1, patch 1.0. `UNREAD` in the tool's output marks a line P
 | Guesses how often energy triggers fire (Cast on Elemental Ailment and its family) | Judge one hit: `links --hit`, or `METRIC` in a plan. Chasing the damage-per-second number buys ailment passives for a rate PoB made up |
 | Ignores stacks a unique builds during the fight, such as the Dark Whispers of Veilpiercer (4% curse magnitude each, up to 10) | Add the stacks the fight really reaches with `customMods`, and say so |
 | Assumes you can always pay the mana | Added gem levels raise the cost as well as the damage. One finished plan emptied its pool in 1.7 s, and nothing in the damage figure showed it. Set `MANA` |
+| Charges a skill that strikes many times for every strike | Eviscerate's mana reads 9 to 12 times too high. `casts = 1` in `CYCLE` |
+| Keeps Rage full while a support spends it | Rageforged spends 10 Rage a use, and `multiplierRage` stays where you set it. Count both or leave one out |
 | Assumes no recent crit until told otherwise | A build that crits often gets paid for "if you haven't dealt a Critical Hit Recently" and nothing for the opposite, and `Grow` buys the wrong passives. Set `conditionCritRecently` |
 | Assumes a full ten flames for Into the Breach | Added 85% damage to a bare character by itself. Set `purpleFlameStacks` to what is really picked up in a fight |
 | Gives every attack the repeats of **Barrage** | The game adds 410% of the attack's time to Barrage's cooldown, so about one attack in five at best has them. A spear skill read +110%; count the share of attacks that really get it |

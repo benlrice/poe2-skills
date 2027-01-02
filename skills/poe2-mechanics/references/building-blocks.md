@@ -58,7 +58,7 @@ An engine is a chain: **something makes a state, something spends it, something 
 | Resource | Makers | Spenders |
 |---|---|---|
 | **Frenzy Charge** | Engage on Parried; Resonance swaps another charge for it | Eviscerate: 3 strikes each, and none can be gained while it runs; Bloodied Blade |
-| **Rage** | Ferocious Roar: 2 per enemy Power | Rageforged; Bhatair's Vengeance reads it without spending |
+| **Rage** | Ferocious Roar: 2 per enemy Power. On melee hit: Rage I to III, Bestial Rage, or Short Temper (5 a hit after spending a Frenzy Charge, so Eviscerate fills it by itself) | Rageforged; Bhatair's Vengeance reads it without spending |
 | **Glory**, separate for each skill | Depends on the skill: hitting (Sandblast), igniting (Ancestral Cry), **gaining Rage while already full** (Walking Calamity). Some bases add a little on warcry, kill or being hit | That one skill. Everlasting Glory keeps it 15% of the time |
 | **Infusion** | Frost Bomb leaves cold, Orb of Storms lightning, Living Bomb fire. Refracted Infusion adds a second, different one; Elemental Equilibrium shifts its element | See above |
 | **Flames of Chayula** | Into the Breach: one every 1.2 s, with no action needed. Remnant effect scales them, and Lucid Dreaming adds 50% | Collecting them |

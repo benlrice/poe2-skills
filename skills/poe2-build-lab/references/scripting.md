@@ -49,15 +49,16 @@ Group numbers shift when an item that grants a skill changes. After swapping a s
 | `Put("Weapon 1 Swap", ...)`, `set = 2` | the second weapon set: its weapon (`Weapon 2 Swap` for the off hand, `Weapon 1 Set 3` for the third set) and the skills ticked for it. `Path({...}, 2)` and `Grow(n, w, { set = 2 })` spend weapon set points there |
 | `Main("Gem", 2)` | the measured skill; the number picks one inside a meta gem. `Main("Gem", 1, 2)` picks part 2 of a skill with several, such as an explosion |
 | `Skill{ "Summon Spectre", minion = "VaalGuardMortarLiving", count = 3 }` | a monster, by the id `lookup --kind spectre` shows, and how many are out. Tamed Companion works the same way. `Main("Spectre: Vaal Guard", 1, nil, 2)` measures its second skill |
-| `Ascend{...}`, `Path{...}` | takes named nodes in order by the shortest route |
+| `Ascend{...}`, `Path{...}` | takes named nodes in order by the shortest route. `Ascend` also takes one option of a choice, such as Pit Fighter. `Ascend({ "Weapon Mastery: Ruin" }, 3)` takes the free mastery of weapon set 3 |
 | `Grow(points, weight, { avoid = {"life cost"}, max = 4 })` | spends points on the best gain each; weight 1 is all damage, 0 all health |
 | `BestSupports("Gem", 4, { avoid = {...} })` | tries every support that fits and prints the runners-up. A `note` marks one that needs a condition, such as moving 10 metres first |
 | `BestSupports(..., { parts = {2, 3}, tier = 2 })` | adds up several parts of the skill, so a support that helps one and hurts another is judged fairly; leaves out supports the character is too low for |
 | `BestBuffs(136)` | what each persistent buff of up to 136 Spirit would add, with its extra mana cost. Run it when Spirit is left over |
-| `CYCLE = { uses = 10, ramp = 5, pause = 1.6 }` | for a skill that builds up and then waits: 10 uses, each 5% stronger, then 1.6 seconds of pause and helper casts. Every damage figure then uses the real rate. Works in a state file too |
+| `CYCLE = { uses = 10, ramp = 5, pause = 1.6 }` | for a skill that builds up and then waits: 10 uses, each 5% stronger, then 1.6 seconds of pause and helper casts. Every damage figure then uses the real rate. Works in a state file too. Add `casts = 1` when the uses are strikes of one paid use, such as Eviscerate: PoB charges the mana for every strike |
 | `Sequence("Tempest Flurry", { {1, 2}, {2, 1, 3}, {3} })` | the true rate of a combo whose strikes differ: `{ part, uses, hits per use }` for each. PoB rates every part as if it were repeated alone |
 | `BestMods("Ring 1", 80)` | every modifier that slot could roll up to item level 80, by what one more would add. `BestMods("Weapon 1", 82, 8, "Desecrated")` ranks what a bone can add, which `Fill` leaves out |
-| `Fill("Ring 1", 80, { roll = 0.5, weight = 0.7 })` | fills the open prefixes and suffixes with the best of those. Write needs on the item first. `roll` is the position inside the tier |
+| `Fill("Ring 1", 80, { roll = 0.5, weight = 0.7 })` | fills the open prefixes and suffixes with the best of those. Write needs on the item first. `roll` is the position inside the tier. `lines = 4` stops at four modifiers in all, as on an ordinary rare |
+| `BestBases("Weapon 1", 5)` | ranks every ordinary base of that kind the character can wear, with the same modifiers on each. `BestBases("Weapon 1", 5, "Weapon 2")` swaps a pair |
 | `BestUniques({"Gloves"}, 5)` | tries every unique in those slots, or in all of them, and shows the resistance each swap leaves short. Names under `text` have effects PoB does not read |
 | `Unique("Gloves", "Name")`, `Supports("Gem", {...})` | wears a unique at middle rolls; links more supports to a group that exists |
 | `Jewels(18, "Sapphire")` | spends up to 18 points on the nearest sockets and fills them |
