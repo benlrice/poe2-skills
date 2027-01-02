@@ -49,12 +49,12 @@ PREVIEWS = {"squire": ("3009", "3bbbd44ada3f2b6961de205ada1ed659e2a57979")}
 PREVIEW = None
 # The knowledge graph is a project of its own. One commit of it is fetched, and each file must match its fingerprint (sha256).
 # `python tests/pin_graph.py` rewrites these lines; read the change you are moving to first.
-GRAPH = "1ae3d36b7c0392788cef638a67597029a9caddd8"
-GRAPH_FILES = {"graph.py": "4938bceb6bab583585dc88cb29ad2f451943ce28abee1c2af81a2b2cb2501296",
-               "entities.lua": "ccbfe41c098791555bb48cb357a20bb33c59a5a7900c324f94c30df40ecf1dc1",
+GRAPH = "3382ab5b4e34ab1d0ce3142a21050b74c0dc08db"
+GRAPH_FILES = {"graph.py": "14bab8673535692383061b503a66a0739de2069f845fc48ba3da0047bd089e19",
+               "entities.lua": "01a16fbed889f66565224c45d1eac1512a7b13fbe75072a44b47d01149dae65f",
                "benches.lua": "339625d60167587988ca05e8632fba17d0ea1ff4108f3de180eb65ebcf022b78",
                "graph.html": "6df602a68891a1f8a3709ddd85499debe4e0c82d08902a1446f10361d1a2d19a",
-               "docs/reading.md": "c38a33032e88c00da998dd2833b9d73c5dce7c9795798d505ad37b83860444c5"}
+               "docs/reading.md": "ae2cd609903d23eefd9d634823e5e2cd2b77ba2a854eeb05c09cf15a34eabf7b"}
 BUILD_LIMIT = 20 << 20  # bytes; real builds are well under 1 MB
 
 REMOTE = "https://raw.githubusercontent.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/{branch}/"

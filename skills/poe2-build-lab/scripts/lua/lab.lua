@@ -5,6 +5,8 @@ function Refresh() B.modFlag = true B.buildFlag = true RunCallback("OnFrame") if
 -- Replaces the scenario: PoB's own defaults (the ones it restores on load), then t on top.
 function SetConfig(t) local inp = B.configTab.input for k in pairs(inp) do inp[k] = nil end for k, v in pairs(B.configTab.defaultState) do if v and v ~= 0 and v ~= "" then inp[k] = v end end for k, v in pairs(t) do inp[k] = v end B.configTab:BuildModList() Refresh() end
 -- PoB resets the chosen skill part on some edits, so every reading goes through Settle().
+-- keys in one fixed order: Lua's own differs from run to run, and several processes share one list
+function Sorted(t) local r = {} for k in pairs(t) do r[#r + 1] = k end table.sort(r, function(a, b) return tostring(a) < tostring(b) end) return r end
 function Settle() if MAIN and MAIN.minionSkill then B.skillsTab.socketGroupList[MAIN.group].gemList[1].skillMinionSkill = MAIN.minionSkill end Refresh() if MAIN and MAIN.statSet then local g = B.skillsTab.socketGroupList[MAIN.group].gemList[1] g.statSet = g.statSet or {} g.statSet[MAIN.skill] = MAIN.statSet g.statSet.index = MAIN.statSet Refresh() end end
 function Out() return B.calcsTab.mainOutput end
 -- PoB raises a unique to 20% quality without working out its armour or damage again, so that is done here.

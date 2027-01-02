@@ -62,7 +62,7 @@ local function links(added, env) local needs, gives, waits = {}, {}, {}
 -- { kind, where, name, text, over = calculator override, on = function() (returns its undo), real = true when PoB must redraw, unread = true }
 local T = {} local function add(x) x.id = x.kind .. "|" .. (x.where or "") .. "|" .. x.name T[#T + 1] = x end
 local function want(k) return KINDS[k] end
-local function sorted(t) local r = {} for k in pairs(t) do r[#r + 1] = k end table.sort(r, function(a, b) return tostring(a) < tostring(b) end) return r end
+local sorted = Sorted
 local SLOTS = {} for _, n in ipairs(sorted(B.itemsTab.slots)) do local j = n:match("^Jewel (%d+)$") local it = Worn(n) if it and not n:find("Swap") and not (j and not B.spec.allocNodes[tonumber(j)]) then SLOTS[#SLOTS + 1] = n end end
 local EMPTY = {} for _, n in ipairs{ "Weapon 1", "Weapon 2", "Helmet", "Body Armour", "Gloves", "Boots", "Belt", "Amulet", "Ring 1", "Ring 2" } do EMPTY[n] = not Worn(n) end
 local NEXT = 900000
@@ -89,12 +89,12 @@ local function pieces()
 		if want("item") then item("item", slot, it.name, nil, "") end
 		if want("line") then for _, k in ipairs{ "enchantModLines", "runeModLines", "implicitModLines", "explicitModLines" } do for i, l in ipairs(it[k] or {}) do local copy = Item(it:BuildRaw()) if copy[k][i] then table.remove(copy[k], i) local ok = pcall(function() copy:BuildModList() end)
 			if ok then add{ kind = "line", where = slot, name = shown(l), over = { repSlotName = slot, repItem = copy }, on = wear(slot, copy), unread = l.extra and l.extra:find("%S") and l.line or nil, slot = slot } end end end end end end
-	local small = {} for _, n in pairs(B.spec.allocNodes) do local k = n.isQuestReward and "quest" or n.ascendancyName and "ascendancy" or n.type == "Keystone" and "keystone" or n.type == "Notable" and "notable" or n.type == "Normal" and "small"
+	local small = {} for _, id in ipairs(sorted(B.spec.allocNodes)) do local n = B.spec.allocNodes[id] local k = n.isQuestReward and "quest" or n.ascendancyName and "ascendancy" or n.type == "Keystone" and "keystone" or n.type == "Notable" and "notable" or n.type == "Normal" and "small"
 		if k and n.sd and #n.sd > 0 and n.type ~= "ClassStart" and n.type ~= "AscendClassStart" and want(k) then local text = table.concat(n.sd, " ; ") if k == "small" then small[text] = small[text] or {} table.insert(small[text], n) else passive(k, n.dn, { n }, false, text, Unread(n)) end end end
 	for _, text in ipairs(sorted(small)) do local s = small[text] passive("small", text, s, false, text, Unread(s[1])) end
 	for i, g in ipairs(L) do if g.enabled then for j, x in ipairs(g.gemList) do local e = x.gemData and x.gemData.grantedEffect if e and x.enabled then
 		if e.support and want("support") then gemSwitch("support", g.gemList[1].nameSpec .. (g == MG and " (main)" or ""), g, j, x) elseif not e.support and want("skill") and not (g == MG and j == 1) then gemSwitch("skill", "group " .. i, g, j, x) end end end end end
-	if want("config") then for name, v in pairs(B.configTab.input) do local d = B.configTab.defaultState[name] if v ~= d and v ~= false and v ~= "" and v ~= 0 and name ~= "customMods" then local o = B.configTab.varControls[name] config(name, d, label(o and o.label or "", name)) end end end
+	if want("config") then for _, name in ipairs(sorted(B.configTab.input)) do local v = B.configTab.input[name] local d = B.configTab.defaultState[name] if v ~= d and v ~= false and v ~= "" and v ~= 0 and name ~= "customMods" then local o = B.configTab.varControls[name] config(name, d, label(o and o.label or "", name)) end end end
 end
 
 local function candidates()
@@ -111,7 +111,7 @@ local function candidates()
 		for _, id in ipairs(sorted(B.data.gems)) do local d = B.data.gems[id] local e = d.grantedEffect if e and not e.support and not have[d.name] and not seen[d.name] then seen[d.name] = true local ok, x = pcall(GEM, d.name) if ok then x.quality = 20
 			if want("skill") then add{ kind = "skill", where = "", name = d.name, text = e.description or "", on = function() local n = #L + 1 L[n] = { label = "", enabled = true, gemList = { x }, set1 = true, set2 = true, set3 = true, mainActiveSkill = 1, mainActiveSkillCalcs = 1 } B.skillsTab:ProcessSocketGroup(L[n]) return function() L[n] = nil end end } end
 			if want("main") then gemSwitch("main", "", MG, 1, nil, x) end end end end end
-	for _, n in pairs(B.spec.nodes) do if not n.alloc and n.sd and #n.sd > 0 and n.modList then local text = table.concat(n.sd, " ; ")
+	for _, id in ipairs(sorted(B.spec.nodes)) do local n = B.spec.nodes[id] if not n.alloc and n.sd and #n.sd > 0 and n.modList then local text = table.concat(n.sd, " ; ")
 		if n.ascendancyName and n.type == "Notable" then local mine = n.ascendancyName == B.spec.curAscendClassName if want(mine and "ascendancy" or "otherclass") then passive(mine and "ascendancy" or "otherclass", n.dn .. (mine and "" or " (" .. n.ascendancyName .. ")"), { n }, true, text, Unread(n)) end
 		elseif OnTree(n) and n.type == "Notable" and want("notable") then passive("notable", n.dn, { n }, true, text .. (n.recipe and "" or " (no anoint)"), Unread(n))
 		elseif OnTree(n) and n.type == "Keystone" and want("keystone") then passive("keystone", n.dn, { n }, true, text, Unread(n)) end end end
@@ -120,12 +120,13 @@ local function candidates()
 		for _, x in ipairs{ { "mod", nil }, { "desecrated", B.data.itemMods.Desecrated }, { "corruption", B.data.itemMods.Corruption } } do if want(x[1]) and (x[1] == "mod" or not slot:find("Jewel")) then local best, taken = Affixes(it, 82, x[2]) for _, k in ipairs(sorted(best)) do local m, lines = best[k], {} for i = 1, 4 do if m[i] then lines[#lines + 1] = itemLib.applyRange(m[i], 0.5) end end
 			more(x[1], slot, raw, table.concat(lines, " / ") .. (taken[m.group or ""] and " (has this kind)" or ""), lines) end end end
 		if want("base") and it.base and not slot:find("Jewel") then for _, id in ipairs(sorted(B.data.itemBases)) do local b = B.data.itemBases[id] local name = b.name or id if b.type == it.base.type and b.subType == it.base.subType and name ~= it.baseName and (b.req and b.req.level or 0) <= B.characterLevel then local at = raw:find(it.baseName, 1, true) local ok, c = pcall(Item, at and raw:sub(1, at - 1) .. name .. raw:sub(at + #it.baseName) or raw) if ok then if c.base == b then item("base", slot, name, c, "") end end end end end end
-		if want("rune") and it.base and (it.base.weapon or it.base.armour) then for _, name in ipairs(sorted(B.data.itemMods.Runes)) do for where, r in pairs(B.data.itemMods.Runes[name]) do if type(r) == "table" and r[1] and (it.base.tags[where:gsub(" ", "_")] or where == it.type:lower() or where == "armour" and it.base.armour or where == "weapon" and it.base.weapon) then local lines = {} for i = 1, 4 do if r[i] then lines[#lines + 1] = "{enchant}{rune}" .. r[i] end end
+		if want("rune") and it.base and (it.base.weapon or it.base.armour) then for _, name in ipairs(sorted(B.data.itemMods.Runes)) do for _, where in ipairs(sorted(B.data.itemMods.Runes[name])) do local r = B.data.itemMods.Runes[name][where] if type(r) == "table" and r[1] and (it.base.tags[where:gsub(" ", "_")] or where == it.type:lower() or where == "armour" and it.base.armour or where == "weapon" and it.base.weapon) then local lines = {} for i = 1, 4 do if r[i] then lines[#lines + 1] = "{enchant}{rune}" .. r[i] end end
 			local ok, c = pcall(Item, (raw:gsub("Implicits: (%d+)", function(n) return "Implicits: " .. (n + #lines) .. "\n" .. table.concat(lines, "\n") end, 1))) if ok and c.base then item("rune", slot, name, c, where) end end end end end end
 	if want("config") then for _, o in ipairs(LoadModule("Modules/ConfigOptions")) do if o.var and o.type == "check" and not B.configTab.input[o.var] then config(o.var, true, label(o.label, o.var)) end end end
 end
 if SIDE == "off" then pieces() else candidates() end
-table.sort(T, function(a, b) return a.id < b.id end)
+-- two pieces may share a name, such as the two notables called Devastation: keep them in the order they were found
+for i, x in ipairs(T) do x.found = i end table.sort(T, function(a, b) if a.id == b.id then return a.found < b.found end return a.id < b.id end)
 local BYID = {} for i, x in ipairs(T) do if BYID[x.id] then x.id = x.id .. "#" .. i end BYID[x.id] = x end
 
 ---------------------------------------------------------------- measuring

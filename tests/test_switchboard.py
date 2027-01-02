@@ -32,6 +32,9 @@ with tempfile.TemporaryDirectory() as tmp:
         off = pool.submit(pob, "toggle", "off", "-b", at("b.xml"))
         why = pool.submit(pob, "toggle", "explain", "Resolute Technique", "-b", at("b.xml"))
         worn = pool.submit(switchboard.run, os.path.join(HERE, "measuring.lua"), at("b.xml"), None)
+        # two notables are called Devastation: the processes that share the work must not measure one twice and skip the other
+        twins = {r.text for r in switchboard.rows_from(switchboard.many(switchboard.jobs_for(at("b.xml"), None, "on", ["notable"]), 2))[1] if r.name.startswith("Devastation")}
+        check("pieces of one name are each measured once", len(twins) == 2, twins)
         for row in worn.result():
             check(f"comparing an item equals wearing it: {row[0].lower()}", row[1] == "same", row)
         built, off, why = built.result(), off.result(), why.result()

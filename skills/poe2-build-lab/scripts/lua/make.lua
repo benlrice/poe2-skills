@@ -132,11 +132,11 @@ function Rollable(it) local lines, side, need, bad, pool = {}, { Prefix = 0, Suf
 local function plain(l) return (l:gsub("[%d%.%(%)%-]+", "#")) end
 -- Every kind of modifier the item can roll, at the best tier `level` allows, and the kinds already on it. pool is another of PoB's modifier lists, such as B.data.itemMods.Desecrated.
 function Affixes(it, level, pool) local best, taken = {}, {}
-	for _, m in pairs(pool or it.affixes or {}) do if (m.type == "Prefix" or m.type == "Suffix") and m[1] then for _, l in ipairs(it.explicitModLines) do if plain(l.line) == plain(m[1]) and not (m[2] and #it.explicitModLines == 1) then taken[m.group or ""] = true end end
+	pool = pool or it.affixes or {} for _, id in ipairs(Sorted(pool)) do local m = pool[id] if (m.type == "Prefix" or m.type == "Suffix") and m[1] then for _, l in ipairs(it.explicitModLines) do if plain(l.line) == plain(m[1]) and not (m[2] and #it.explicitModLines == 1) then taken[m.group or ""] = true end end
 		if (m.level or 0) <= level then local w = 0 for i, k in ipairs(m.weightKey or {}) do if it.base.tags[k] or k == "default" then w = m.weightVal[i] break end end
 			local key = (m.group or "") .. plain(m[1]) if w > 0 and (not best[key] or m.level > best[key].level) then best[key] = m end end end end return best, taken end
 local function ranked(slot, level, roll) local it = assert(Worn(slot), "nothing in " .. slot) local raw, calc, base = it:BuildRaw(), Calc() local list = {} local best, taken = Affixes(it, level)
-	for _, m in pairs(best) do local lines = {} for i = 1, 4 do if m[i] then lines[#lines + 1] = itemLib.applyRange(m[i], roll) end end
+	for _, k in ipairs(Sorted(best)) do local m, lines = best[k], {} for i = 1, 4 do if m[i] then lines[#lines + 1] = itemLib.applyRange(m[i], roll) end end
 		local ok, q = pcall(function() return calc({ repSlotName = slot, repItem = Item(raw .. "\n" .. table.concat(lines, "\n")) }) end)
 		if ok and q and q.TotalEHP then local d, e = Delta(q, base) if d > 0.3 or e > 0.3 then list[#list + 1] = { math.max(d, e), m, lines, d, e, taken[m.group or ""] } end end end
 	table.sort(list, function(a, b) if a[1] == b[1] then return a[2][1] < b[2][1] end return a[1] > b[1] end) return list, raw end
