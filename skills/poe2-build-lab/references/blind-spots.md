@@ -24,7 +24,7 @@ Observed on PoB2 0.28.1, patch 1.0. `UNREAD` in the tool's output marks a line P
 | Ignores stacks a unique builds during the fight, such as the Dark Whispers of Veilpiercer (4% curse magnitude each, up to 10) | Add the stacks the fight really reaches with `customMods`, and say so |
 | Assumes you can always pay the mana | Added gem levels raise the cost as well as the damage. One finished plan emptied its pool in 1.7 s, and nothing in the damage figure showed it. Set `MANA` |
 | Charges a skill that strikes many times for every strike | Eviscerate's mana reads 9 to 12 times too high. `casts = 1` in `CYCLE` |
-| Keeps Rage full while a support spends it | Rageforged spends 10 Rage a use, and `multiplierRage` stays where you set it. Count both or leave one out |
+| Keeps a resource full while a support uses it up | Rageforged spends 10 Rage a use; Exploit Weakness consumes broken Armour on the first hit and cannot break it again, yet read as 40% more on all 12. `BestSupports` prints a `note` for these: avoid them, or count the hits that really get the bonus |
 | Assumes no recent crit until told otherwise | A build that crits often gets paid for "if you haven't dealt a Critical Hit Recently" and nothing for the opposite, and `Grow` buys the wrong passives. Set `conditionCritRecently` |
 | Assumes a full ten flames for Into the Breach | Added 85% damage to a bare character by itself. Set `purpleFlameStacks` to what is really picked up in a fight |
 | Gives every attack the repeats of **Barrage** | The game adds 410% of the attack's time to Barrage's cooldown, so about one attack in five at best has them. A spear skill read +110%; count the share of attacks that really get it |

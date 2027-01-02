@@ -119,6 +119,7 @@ function Counts()
 	part(2) Put("Ring 1", "Rarity: RARE\nTest\nSapphire Ring\nImplicits: 0\n+30 to Intelligence") Settle() local before = Damage(Out()) Fill("Ring 1", 75) local side, need, odd = Rollable(Worn("Ring 1"))
 	row("Fill makes a ring that can exist, and it helps", side.Prefix <= 3 and side.Suffix <= 3 and side.Prefix + side.Suffix >= 4 and need <= 75 and #odd == 0 and Damage(Out()) > before)
 	Put("Ring 2", "Rarity: RARE\nTest\nSapphire Ring\nImplicits: 0\n+30 to Intelligence") Settle() Fill("Ring 2", 75, { lines = 3 }) local few = Rollable(Worn("Ring 2")) row("lines stops Fill early", few.Prefix + few.Suffix == 3)
+	row("supports that use something up are known", Spends("Exploit Weakness") ~= nil and Spends("Rageforged I") ~= nil and Spends("Heft") == nil and Spends("Bleed III") == nil)
 	Put("Weapon 1", "Rarity: RARE\nTest\nWithered Wand\nImplicits: 0\n100% increased Spell Damage") Settle() local was = Worn("Weapon 1"):BuildRaw() local ranked = BestBases("Weapon 1", 3) local top = true for i = 2, #ranked do top = top and ranked[i - 1][2] >= ranked[i][2] end
 	row("bases are ranked and the worn one comes back", #ranked > 3 and top and Worn("Weapon 1"):BuildRaw() == was)
 	Unique("Gloves", "Leopold's Applause") Settle() row("a unique is worn by name", Worn("Gloves").rarity == "UNIQUE" and Worn("Gloves"):BuildRaw():find("minimum of %-50%%") ~= nil and not pcall(Unique, "Gloves", "No Such Item"))

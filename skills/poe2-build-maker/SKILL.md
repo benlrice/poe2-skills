@@ -44,6 +44,7 @@ Copy [plan-skeleton.lua](references/plan-skeleton.lua), fill in its `BUILD` tabl
 - **Uniques**: a finished build usually wears about two, each doing a job no rare can. See step 5.
 - **Ascendancy**: if more than one fits, run the same plan with each and compare. Work out by hand what PoB reads as nothing.
 
+- **Let a helper keep the conditions up**: a second skill that hits often can carry the Rage, Armour Break or exposure supports. One Sandblast disk did that for Eviscerate, and the 15 passive points it freed went into damage and defence.
 - **Price the engine on ordinary gear first**: run with `itemLevel = 65, lines = 4` before polishing anything. At level 95, well under a million damage per second there means a weak engine: return to step 3. Filling all six lines from higher tiers added only about a third to a sound engine.
 - **Joints**: run `pob.py graph check` on the saved file with that state. Give every "needed" line a source, and set each condition marked `SOURCE` that the engine really keeps up.
 
@@ -57,7 +58,7 @@ Work through the output until each of these lines is fixed or has a stated reaso
 |---|---|
 | `unfinished` | what goes in this slot, socket or spare Spirit |
 | `assumed` | does this build meet the condition during the fight? If not, put the passive's wording in `avoid` and rerun |
-| `support` | does it break the engine, its ailments or its clear? Does it spend something `config` says is always full, as Rageforged spends Rage? If so, add it to `supports.avoid`. The top pick is greedy, so read its text |
+| `support` | does it break the engine, its ailments or its clear? If so, or if a `note` says it uses up something `config` counts as always there, add it to `supports.avoid`. The top pick is greedy, so read its text |
 | `fill` | can a player get this? A tier's item level says when it *can* roll, never how often. Check the weight of each line that carries the damage (`craft-of-exile.md` in `poe2-crafting`) and write a common one by hand where the best tier is rare |
 | `base` | is the best base for this engine worn? |
 | `clear` | does one use kill an ordinary monster, and how many does it reach through radius, chains, forks or spread? How long is the wait before the first one dies? Once one use kills, more damage adds nothing to maps: trade it for reach or speed |

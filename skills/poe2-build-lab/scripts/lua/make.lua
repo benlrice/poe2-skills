@@ -53,6 +53,9 @@ function Sequence(name, steps) local was, group, time, sum = MAIN, B.mainSocketG
 -- METRIC = "AverageDamage" makes Grow and BestSupports judge one hit: use it when PoB cannot know the rate (triggered skills, long cooldowns)
 local function dmg(o) return Damage(o, METRIC) * (METRIC and 1 or Uptime(o)) end
 local function worth(o, b, w) return w * math.log(math.max(1, dmg(o)) / math.max(1, dmg(b))) + (1 - w) * math.log(math.max(1, o.TotalEHP or 1) / math.max(1, b.TotalEHP or 1)) end
+-- The line of a support's text that says it spends or consumes something, or nil.
+function Spends(name) local e = Gem(name).grantedEffect for _, ss in ipairs(e.statSets or {}) do local ok, text = pcall(function() return B.data.describeStats(calcLib.buildSkillInstanceStats({ level = 1, quality = 0 }, e, ss), ss.statDescriptionScope) end)
+	for _, l in ipairs(ok and text or {}) do if l:find("Supported Skills? spend") or l:find("Supported Skills? Consume") then return (l:gsub("%s*\n%s*", " ")) end end end end
 -- Try every support in one group and keep the best until it holds `total` supports. Judges PoB damage only.
 -- opt.tier = 2 leaves out supports of a higher tier, which a low character cannot have yet.
 -- opt.parts = { 2, 3 } adds up those parts of the skill, so a support that helps one and hurts another is judged fairly.
@@ -74,6 +77,7 @@ function BestSupports(name, total, opt) opt = opt or {} local part = MAIN and MA
 		for i = #pool, 1, -1 do if avoid[pool[i]] then table.remove(pool, i) end end local alt = {} for i = 2, math.min(6, #rank) do alt[#alt + 1] = string.format("%s %+.0f%%", rank[i][2], rank[i][1]) end
 		if opt.parts then pool = {} for i = 2, math.min(25, #rank) do pool[#pool + 1] = rank[i][2] end end   -- measuring several parts is slow, and the front runners barely change
 		if Gem(rank[1][2]).tags.conditional then P("note", rank[1][2] .. " only works under a condition PoB assumes is met: " .. (Gem(rank[1][2]).grantedEffect.description or "read its text")) end
+		local uses = Spends(rank[1][2]) if uses then P("note", rank[1][2] .. " uses something up, and PoB goes on counting it as there: " .. uses) end
 		P("support", rank[1][2], string.format("%+.0f%%", rank[1][1]), "next: " .. table.concat(alt, ", ")) end end
 -- What each persistent buff would add to the main skill, for spare Spirit. Lists those of at most `spirit` Spirit; adds none.
 -- Attribute needs are not checked, and a buff PoB cannot price (remnants, triggers, minions) does not show.
