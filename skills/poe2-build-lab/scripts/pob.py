@@ -49,8 +49,8 @@ PREVIEWS = {"squire": ("3009", "3bbbd44ada3f2b6961de205ada1ed659e2a57979")}
 PREVIEW = None
 # The knowledge graph is a project of its own. One commit of it is fetched, and each file must match its fingerprint (sha256).
 # `python tests/pin_graph.py` rewrites these lines; read the change you are moving to first.
-GRAPH = "d067a11f7e68be29248c1f0a1b678bb98d0e3bcc"
-GRAPH_FILES = {"graph.py": "8d1adbb6b6b440b550afd72f25bc4e9fe59a7ea0e27ce9f93eab7012eccfbe41",
+GRAPH = "0e80a65c12b355756df1a0c519b3699727a59eda"
+GRAPH_FILES = {"graph.py": "f0a79c423f03941c7b2323781de657d971d7206fa01879e0be1e70ed32750b86",
                "entities.lua": "01a16fbed889f66565224c45d1eac1512a7b13fbe75072a44b47d01149dae65f",
                "graph.html": "d2033362cd792a6b29b406eb772849a36fd9233dab7d1a0f180f5e6de5d6e3f7",
                "docs/reading.md": "af6d94f4a179b15036d4cf5b4d187ee6a99b578c6205911e5d17320920105017"}
