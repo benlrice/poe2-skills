@@ -2,6 +2,12 @@
 
 Releases are named for the Path of Exile 2 patch they were written for, plus a number that goes up by one: `1.0.1-1`, `1.0.1-2`. A new patch starts again at 1, and hotfixes do not count as one. Sections up to 1.6.0 used the skills' own numbers.
 
+## 1.0.1-19
+
+- **New**: `toggle` and the knowledge graph measure every version of a unique that drops in several, such as Morior Invictus with Spirit or with Life.
+- **Knowledge graph 0.3.0**: more links, and best pairs no longer filled by skills Path of Building rates too high. See [its notes](https://github.com/benlrice/poe2-knowledge-graph/blob/main/CHANGELOG.md).
+- **Blind spots**: Mana Battery and Zerphi's Infamy read too high. For Predator's Mark, the setting to change is named.
+
 ## 1.0.1-18
 
 An independent check of the knowledge graph found mistakes in it and in the lab. This fixes them.

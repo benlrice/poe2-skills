@@ -26,8 +26,10 @@ Observed on PoB2 0.28.1, patch 1.0. `UNREAD` in the tool's output marks a line P
 | Assumes no recent crit until told otherwise | A build that crits often gets paid for "if you haven't dealt a Critical Hit Recently" and nothing for the opposite, and `Grow` buys the wrong passives. Set `conditionCritRecently` |
 | Assumes a full ten flames for Into the Breach | Added 85% damage to a bare character by itself. Set `purpleFlameStacks` to what is really picked up in a fight |
 | Gives every attack the repeats of **Barrage** | The game adds 410% of the attack's time to Barrage's cooldown, so about one attack in five at best has them. A spear skill read +110%; count the share of attacks that really get it |
-| Counts every minion you could have as standing by the enemy for **Predator's Mark** | Use the number that really stays in melee. 15 fill it at gem level 20 |
+| Counts every minion you could have as standing by the enemy for **Predator's Mark** | Set "# of Minions in your Presence" to the number that really stays close. 15 fill it at gem level 20 |
 | Keeps **Mana Tempest** up all the time | It drains mana faster the more you spend and ends when you leave it. Work out how long the mana lasts |
+| Keeps **Mana Battery** up all the time | The storm starts when you use a Mana Flask and lasts 8 seconds. Count the share of the fight it covers |
+| Gives every use the 50% more damage of **Zerphi's Infamy** | Each use needs 50 Glory, which is 1,000 Life spent on other skills. Work out how often that is |
 | Assumes nonstop use | Skills that build up and release (Ember Fusillade, channels with a wait, anything placed and then set off) read too high, and cast speed looks better than it is. An Ember volley really did about two thirds of the figure. Set `CYCLE` |
 | Ignores "more damage for each previous Ember" and similar ramps | `ramp` in `CYCLE` |
 | Rates a support that costs something you lack, such as Runic Ward for Scouring Flame | `new` reports it as a problem; `BestSupports` skips it |
