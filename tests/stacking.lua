@@ -113,6 +113,7 @@ function Counts()
 	local hits = { TotalDPS = 100, CombinedDPS = 100, AverageDamage = 50, Speed = 2 } CYCLE = { uses = 10, pause = 5 } local slow = Damage(hits) CYCLE.ramp = 5 local ramped = Damage(hits) local one = Damage(hits, "AverageDamage") CYCLE = nil
 	row("a cycle counts the pause and the ramp", math.abs(slow - 50) < 0.01 and math.abs(ramped - 61.25) < 0.01 and one == 50 and Damage(hits) == 100)
 	local dry = { TotalDPS = 100, CombinedDPS = 100, AverageDamage = 50, Speed = 2, ManaPerSecondCost = 100, ManaRegenRecovery = 20, Mana = 200 } MANA = { seconds = 10, extra = 10 } local paid = Damage(dry) local use = Damage(dry, "AverageDamage") MANA = nil
+	local all, a, b = Sequence("Essence Drain", { { 1, 2 } }), nil, nil part(1) a = Damage(Out()) row("a sequence of one kind is its plain rate", a > 0 and math.abs(all / a - 1) < 0.001 and math.abs(Sequence("Essence Drain", { { 1, 1, 3 } }) / a - 3) < 0.001)
 	row("damage counts only the casts mana pays for", math.abs(paid - 50) < 0.01 and use == 50 and Damage(dry) == 100)
 	part(2) Put("Ring 1", "Rarity: RARE\nTest\nSapphire Ring\nImplicits: 0\n+30 to Intelligence") Settle() local before = Damage(Out()) Fill("Ring 1", 75) local side, need, odd = Rollable(Worn("Ring 1"))
 	row("Fill makes a ring that can exist, and it helps", side.Prefix <= 3 and side.Suffix <= 3 and side.Prefix + side.Suffix >= 4 and need <= 75 and #odd == 0 and Damage(Out()) > before)

@@ -55,7 +55,8 @@ Group numbers shift when an item that grants a skill changes. After swapping a s
 | `BestSupports(..., { parts = {2, 3}, tier = 2 })` | adds up several parts of the skill, so a support that helps one and hurts another is judged fairly; leaves out supports the character is too low for |
 | `BestBuffs(136)` | what each persistent buff of up to 136 Spirit would add, with its extra mana cost. Run it when Spirit is left over |
 | `CYCLE = { uses = 10, ramp = 5, pause = 1.6 }` | for a skill that builds up and then waits: 10 uses, each 5% stronger, then 1.6 seconds of pause and helper casts. Every damage figure then uses the real rate. Works in a state file too |
-| `BestMods("Ring 1", 80)` | every modifier that slot could roll up to item level 80, by what one more would add |
+| `Sequence("Tempest Flurry", { {1, 2}, {2, 1, 3}, {3} })` | the true rate of a combo whose strikes differ: `{ part, uses, hits per use }` for each. PoB rates every part as if it were repeated alone |
+| `BestMods("Ring 1", 80)` | every modifier that slot could roll up to item level 80, by what one more would add. `BestMods("Weapon 1", 82, 8, "Desecrated")` ranks what a bone can add, which `Fill` leaves out |
 | `Fill("Ring 1", 80, { roll = 0.5, weight = 0.7 })` | fills the open prefixes and suffixes with the best of those. Write needs on the item first. `roll` is the position inside the tier |
 | `BestUniques({"Gloves"}, 5)` | tries every unique in those slots, or in all of them, and shows the resistance each swap leaves short. Names under `text` have effects PoB does not read |
 | `Unique("Gloves", "Name")`, `Supports("Gem", {...})` | wears a unique at middle rolls; links more supports to a group that exists |

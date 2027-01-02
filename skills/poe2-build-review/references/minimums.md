@@ -75,7 +75,7 @@ Always read a build twice, with its buffs and without. A minimum met only with a
 
 ## Item rarity
 
-No minimum, because it never keeps you alive. Add it once every minimum passes, and plan for it: 30% is the mark, and 30 to 50% is ordinary for a self-found or farming character. Community testing puts the best value below 100 to 150% from gear with little gained above; nobody has published a formula, and rarity on the map is counted separately.
+No minimum, because it never keeps you alive. Add it once every minimum passes, and plan for it: 30% is the mark, and 30 to 50% is ordinary for a self-found or farming character. One item can hold it twice, up to 19% as a prefix (helmet, amulet, ring) and 18% as a suffix (also gloves and boots), so the mark costs two modifiers. Community testing puts the best value below 100 to 150% from gear with little gained above; nobody has published a formula, and rarity on the map is counted separately.
 
 ## Charms
 

@@ -43,6 +43,11 @@ function Group(name) if type(name) == "number" then return name end if name == "
 function Main(name, skill, part, minionSkill) local i = Group(name) B.mainSocketGroup = i B.skillsTab.socketGroupList[i].mainActiveSkill = skill or 1
 	MAIN = nil if part then local e = B.skillsTab.socketGroupList[i].gemList[1].gemData.grantedEffect assert(e.statSets and e.statSets[part], name .. " has no part " .. part) MAIN = { group = i, skill = e.id, statSet = part } end
 	if minionSkill then MAIN = MAIN or { group = i } MAIN.minionSkill = minionSkill end Settle() end
+-- Sequence("Tempest Flurry", { {1, 2}, {2, 1, 3}, {3} }): the true rate of an attack whose uses differ, such as a combo. Each entry is { part, uses, hits per use }.
+-- PoB rates every part as if it were repeated alone. Read the gem's text for how often each comes and how many times it strikes.
+function Sequence(name, steps) local was, group, time, sum = MAIN, B.mainSocketGroup, 0, 0
+	for _, s in ipairs(steps) do Main(name, 1, s[1]) local o = Out() assert((o.Speed or 0) > 0, name .. " part " .. s[1] .. " has no speed") local t = (s[2] or 1) / o.Speed time = time + t sum = sum + Damage(o) * t * (s[3] or 1) end
+	MAIN, B.mainSocketGroup = was, group Settle() P("sequence", name, math.floor(sum / time), string.format("a round takes %.2f s", time)) return sum / time end
 -- METRIC = "AverageDamage" makes Grow and BestSupports judge one hit: use it when PoB cannot know the rate (triggered skills, long cooldowns)
 local function dmg(o) return Damage(o, METRIC) * (METRIC and 1 or Uptime(o)) end
 local function worth(o, b, w) return w * math.log(math.max(1, dmg(o)) / math.max(1, dmg(b))) + (1 - w) * math.log(math.max(1, o.TotalEHP or 1) / math.max(1, b.TotalEHP or 1)) end
@@ -135,12 +140,13 @@ function Affixes(it, level, pool) local best, taken = {}, {}
 	pool = pool or it.affixes or {} for _, id in ipairs(Sorted(pool)) do local m = pool[id] if (m.type == "Prefix" or m.type == "Suffix") and m[1] then for _, l in ipairs(it.explicitModLines) do if plain(l.line) == plain(m[1]) and not (m[2] and #it.explicitModLines == 1) then taken[m.group or ""] = true end end
 		if (m.level or 0) <= level then local w = 0 for i, k in ipairs(m.weightKey or {}) do if it.base.tags[k] or k == "default" then w = m.weightVal[i] break end end
 			local key = (m.group or "") .. plain(m[1]) if w > 0 and (not best[key] or m.level > best[key].level) then best[key] = m end end end end return best, taken end
-local function ranked(slot, level, roll) local it = assert(Worn(slot), "nothing in " .. slot) local raw, calc, base = it:BuildRaw(), Calc() local list = {} local best, taken = Affixes(it, level)
+local function ranked(slot, level, roll, pool) local it = assert(Worn(slot), "nothing in " .. slot) local raw, calc, base = it:BuildRaw(), Calc() local list = {} local best, taken = Affixes(it, level, pool)
 	for _, k in ipairs(Sorted(best)) do local m, lines = best[k], {} for i = 1, 4 do if m[i] then lines[#lines + 1] = itemLib.applyRange(m[i], roll) end end
 		local ok, q = pcall(function() return calc({ repSlotName = slot, repItem = Item(raw .. "\n" .. table.concat(lines, "\n")) }) end)
 		if ok and q and q.TotalEHP then local d, e = Delta(q, base) if d > 0.3 or e > 0.3 then list[#list + 1] = { math.max(d, e), m, lines, d, e, taken[m.group or ""] } end end end
 	table.sort(list, function(a, b) if a[1] == b[1] then return a[2][1] < b[2][1] end return a[1] > b[1] end) return list, raw end
-function BestMods(slot, level, n) local list = ranked(slot, level, 0.5)
+-- BestMods("Weapon 1", 82, 8, "Desecrated") ranks a special pool instead: what a bone can add. Names: the keys of B.data.itemMods.
+function BestMods(slot, level, n, pool) local list = ranked(slot, level, 0.5, pool and assert(B.data.itemMods[pool], "no modifier pool " .. pool))
 	for i = 1, math.min(n or 12, #list) do local r = list[i] P("mod", slot, r[2].type, "level " .. r[2].level, string.format("dps %+.0f%%  ehp %+.0f%%", r[4], r[5]), table.concat(r[3], " / "), r[6] and "have" or "") end end
 -- Fill an item's open prefixes and suffixes with what helps most. Write resistances, Spirit and attributes on it first; they are needs, not gains.
 -- weight is how much damage counts against effective health, 0 to 1. roll is where in the tier it lands, 0.5 by default.
@@ -181,9 +187,11 @@ local function unfinished(o) local function todo(...) P("unfinished", ...) end
 	local m = B.skillsTab.socketGroupList[B.mainSocketGroup] if m then if (m.gemList[1].quality or 0) < 20 then todo(m.gemList[1].nameSpec, "no gem quality") end if #m.gemList < 6 then todo(m.gemList[1].nameSpec, 6 - #m.gemList .. " support slots free") end end
 	local life, hit = B.data.monsterLifeTable[82] or 0, (o.AverageDamage or 0) P("clear", "radius " .. (o.AreaOfEffectRadiusMetres and o.AreaOfEffectRadiusMetres .. " m" or "none"), "chains " .. (o.ChainMax or 0), string.format("one use is %.1f ordinary monsters of level 82", hit / math.max(1, life)), CYCLE and (CYCLE.pause or 0) > 0 and string.format("a full cycle takes %.1f s", CYCLE.uses / math.max(0.01, o.Speed or 0) + CYCLE.pause) or "")
 	if (o.SpiritUnreserved or 0) >= 30 then todo("Spirit", o.SpiritUnreserved .. " spare: try BestBuffs") end
+	local over = {} for _, e in ipairs{ "Fire", "Cold", "Lightning" } do local x = o[e .. "ResistOverCap"] or 0 if x >= 25 then over[#over + 1] = e:lower() .. " " .. math.floor(x) end end
+	if #over > 0 then todo("resistances", "past the cap by " .. table.concat(over, ", ") .. ": each 25 or more is a modifier that could do something else") end
 	if (o.CritChance or 0) >= 15 and not B.configTab.input.conditionCritRecently then todo("config", "crits often, but conditionCritRecently is off, so PoB pays for bonuses that need no recent crit") end
 	if not MANA and (o.ManaPerSecondCost or 0) > 2 * (o.ManaRegenRecovery or 0) then todo("mana", "no MANA set, so damage assumes casts nobody can pay for") elseif MANA and Fuel(o) < 0.99 then P("note", string.format("mana pays for %.0f%% of the casts, and the damage is cut to match", Fuel(o) * 100)) end
-	if not CYCLE then P("note", "no CYCLE set: right only if the main skill is used nonstop") end end
+	if not CYCLE then P("note", "no CYCLE set: right only if the main skill is used nonstop, and every use is the same (see Sequence)") end end
 function Check() Settle() local o, bad = Out(), 0 local function no(...) bad = bad + 1 P("PROBLEM", ...) end
 	local used, asc = Used() P("points", used .. " of " .. Budget(), "ascendancy " .. asc .. " of 8")
 	if used > Budget() then no("too many passive points", used - Budget()) elseif used < Budget() then P("note", Budget() - used .. " passive points unspent") end

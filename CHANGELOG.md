@@ -2,6 +2,12 @@
 
 Releases are named for the Path of Exile 2 patch they were written for, plus a number that goes up by one: `1.0.1-1`, `1.0.1-2`. A new patch starts again at 1, and hotfixes do not count as one. Sections up to 1.6.0 used the skills' own numbers.
 
+## 1.0.1-22
+
+- **New, `Sequence`** for plans: the true rate of an attack whose strikes differ, such as Tempest Flurry. PoB rates each strike as if it were repeated alone, so the best one can read almost twice the real figure.
+- **New**: `new` lists resistance past the cap as unfinished, since each spare line could be damage or defence, and `BestMods` can rank what a bone can add.
+- **Knowledge graph 0.5.1**: "does not contribute to" and "calculated from" are read the right way round, and `graph ask` finds the options of a choice, such as Far Shot. See [its notes](https://github.com/benlrice/poe2-knowledge-graph/blob/main/CHANGELOG.md).
+
 ## 1.0.1-21
 
 - **New, marks for a finished build**: beside each minimum there is now a mark to recommend for the endgame, for boss damage (3 million), clear, every max hit, chaos resistance, movement speed and item rarity. `floors` checks both and lists what is short of its mark. The build maker drives every row to its mark, not only damage.
