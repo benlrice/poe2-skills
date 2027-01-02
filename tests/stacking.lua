@@ -113,13 +113,26 @@ function Counts()
 	local hits = { TotalDPS = 100, CombinedDPS = 100, AverageDamage = 50, Speed = 2 } CYCLE = { uses = 10, pause = 5 } local slow = Damage(hits) CYCLE.ramp = 5 local ramped = Damage(hits) local one = Damage(hits, "AverageDamage") CYCLE = nil
 	row("a cycle counts the pause and the ramp", math.abs(slow - 50) < 0.01 and math.abs(ramped - 61.25) < 0.01 and one == 50 and Damage(hits) == 100)
 	local dry = { TotalDPS = 100, CombinedDPS = 100, AverageDamage = 50, Speed = 2, ManaPerSecondCost = 100, ManaRegenRecovery = 20, Mana = 200 } MANA = { seconds = 10, extra = 10 } local paid = Damage(dry) local use = Damage(dry, "AverageDamage") MANA = nil
+	CYCLE = { uses = 10, pause = 5 } local each = ManaSpent(dry) CYCLE.casts = 1 local once = ManaSpent(dry) CYCLE = nil row("strikes of one paid use cost once", math.abs(each - 50) < 0.01 and math.abs(once - 5) < 0.01 and ManaSpent(dry) == 100)
 	local all, a, b = Sequence("Essence Drain", { { 1, 2 } }), nil, nil part(1) a = Damage(Out()) row("a sequence of one kind is its plain rate", a > 0 and math.abs(all / a - 1) < 0.001 and math.abs(Sequence("Essence Drain", { { 1, 1, 3 } }) / a - 3) < 0.001)
 	row("damage counts only the casts mana pays for", math.abs(paid - 50) < 0.01 and use == 50 and Damage(dry) == 100)
 	part(2) Put("Ring 1", "Rarity: RARE\nTest\nSapphire Ring\nImplicits: 0\n+30 to Intelligence") Settle() local before = Damage(Out()) Fill("Ring 1", 75) local side, need, odd = Rollable(Worn("Ring 1"))
 	row("Fill makes a ring that can exist, and it helps", side.Prefix <= 3 and side.Suffix <= 3 and side.Prefix + side.Suffix >= 4 and need <= 75 and #odd == 0 and Damage(Out()) > before)
+	Put("Ring 2", "Rarity: RARE\nTest\nSapphire Ring\nImplicits: 0\n+30 to Intelligence") Settle() Fill("Ring 2", 75, { lines = 3 }) local few = Rollable(Worn("Ring 2")) row("lines stops Fill early", few.Prefix + few.Suffix == 3)
+	Put("Weapon 1", "Rarity: RARE\nTest\nWithered Wand\nImplicits: 0\n100% increased Spell Damage") Settle() local was = Worn("Weapon 1"):BuildRaw() local ranked = BestBases("Weapon 1", 3) local top = true for i = 2, #ranked do top = top and ranked[i - 1][2] >= ranked[i][2] end
+	row("bases are ranked and the worn one comes back", #ranked > 3 and top and Worn("Weapon 1"):BuildRaw() == was)
 	Unique("Gloves", "Leopold's Applause") Settle() row("a unique is worn by name", Worn("Gloves").rarity == "UNIQUE" and Worn("Gloves"):BuildRaw():find("minimum of %-50%%") ~= nil and not pcall(Unique, "Gloves", "No Such Item"))
 	local function guard(n) MAIN = { group = sp, minionSkill = n } B.mainSocketGroup = sp Settle() return Damage(Out()) end
 	local plain = guard(1) row("a spectre's grenade is not its plain attack", MinionSkills()[2] == "Explosive Grenade" and guard(2) > plain * 2)
 	row("the gem's count is the number of minions", Minions() == 3 and MainName() == "Spectre: Vaal Guard")
 	row("a shared monster name is refused", not pcall(Monster, "Vaal Guard") and pcall(Monster, "VaalGuardMortarLiving"))
+end
+
+-- One option of an ascendancy choice, and a weapon mastery of the third set, both read back from the saved file.
+function Choice()
+	local function row(name, ok) P(ok and "OK" or "WRONG", name) end
+	local function node(name) for _, n in pairs(B.spec.allocNodes) do if n.ascendancyName == "Master at Arms" and (n.dn == name or n.name == name) then return n end end end
+	local pit, ruin = node("Pit Fighter") or node("Formative Years"), node("Weapon Mastery: Ruin") local text = pit and table.concat(pit.sd, " ") or ""
+	row("the chosen option is taken, and only that one", text:find("Blood of the Arena") ~= nil and text:find("Sand of the Dunes") == nil)
+	row("the mastery belongs to set 3", ruin ~= nil and ruin.allocMode == 3)
 end

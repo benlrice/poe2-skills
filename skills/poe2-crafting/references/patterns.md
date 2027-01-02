@@ -81,6 +81,8 @@ For item level 35 or less, from [CaptainLance9's dagger video](https://www.youtu
 ## By slot
 
 - **Weapon**: base type and damage prefixes decide everything; crit, speed and levels are suffixes. Compare finished weapons in the lab, not by damage per second alone, since added damage and speed scale skills differently.
+  - Top % physical is the rare line. On a two-handed sword at item level 75, 135% or more is about 1.5% of prefixes on a Perfect Exalted Orb; flat physical (17 to 27 or better) is 13% and the hybrid with accuracy 12% *(Craft of Exile weights)*. So look for a found sword with the % line, or settle for flat plus hybrid.
+  - Perfect Essence of Battle guarantees + levels of attack skills: 3 on a two-hander, 2 on a one-hander. Exalts hit + melee levels about 2% of the time.
 - **Caster weapon**: + levels are now prefixes and compete with spell damage.
 - **Body, helmet, gloves, boots**: life or energy shield, one defence line, resistances. Movement speed on boots is not optional. Gloves roll crit chance; crit damage reaches them only through an Essence of Hysteria (item level 45, a suffix).
 - **Amulet**: + levels, Spirit and attributes. List what the old one supplies before replacing it.

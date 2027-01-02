@@ -2,6 +2,15 @@
 
 Releases are named for the Path of Exile 2 patch they were written for, plus a number that goes up by one: `1.0.1-1`, `1.0.1-2`. A new patch starts again at 1, and hotfixes do not count as one. Sections up to 1.6.0 used the skills' own numbers.
 
+## 1.0.1-23
+
+- **Build maker, choose the engine before the gear**: when the choice is open, it starts from the ladder filtered by the marks, then prices the engine on ordinary gear. A weak engine shows there, before hours of polishing. In a test, one engine needed near-perfect rolls for 1.2 million damage per second, and another passed that with easy crafts.
+- **New, `lines` for `Fill` and the plan skeleton**: stops at that many modifiers an item, so a plan can wear ordinary rares instead of six useful lines everywhere.
+- **New, `BestBases`** ranks every base of a kind for your build. It found a sword 28% better than one picked by hand.
+- **`Ascend`** takes the options of a choice, such as Pit Fighter, and the free weapon masteries of the third weapon set.
+- **Fixed, mana for skills that strike many times a use**, such as Eviscerate: `casts = 1` in `CYCLE` pays once.
+- **Crafting**: how rare top physical damage is on a two-handed sword, and what to roll instead.
+
 ## 1.0.1-22
 
 - **New, `Sequence`** for plans: the true rate of an attack whose strikes differ, such as Tempest Flurry. PoB rates each strike as if it were repeated alone, so the best one can read almost twice the real figure.

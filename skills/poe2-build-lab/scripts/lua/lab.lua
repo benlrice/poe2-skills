@@ -69,11 +69,13 @@ function Calc() Settle() local c = B.calcsTab:GetMiscCalculator() return c, c({}
 -- key = "AverageDamage" is one use: the hit, or for a part that only deals damage over time, one full debuff.
 -- When you only summon, both are ONE minion's: PoB reports yours as 0.
 -- CYCLE = { uses = 10, ramp = 5, pause = 1.3 }, in a plan or state file: the skill is used 10 times, each 5% stronger than the last, then you wait 1.3 s.
--- PoB assumes nonstop use and ignores both. ramp is per use already made; add the cast time of helper skills to pause.
+-- casts = 1: those uses are the strikes of ONE paid use, as with Eviscerate. PoB charges the mana for every strike.
+-- PoB assumes nonstop use and ignores all of it. ramp is per use already made; add the cast time of helper skills to pause.
 local function cycled(o) local hit, c = o.TotalDPS or 0, CYCLE if not c or hit == 0 or (o.Speed or 0) == 0 then return 0 end
 	return hit * ((1 + (c.ramp or 0) / 100 * (c.uses - 1) / 2) * c.uses / (c.uses / o.Speed + (c.pause or 0)) / o.Speed - 1) end
 -- MANA = { seconds = 20, extra = 140 }: count only the casts that regeneration, `extra` mana a second (remnants, flasks, leech) and one full pool can pay for over that many seconds.
-function Fuel(o) local c = o.ManaPerSecondCost or 0 if not MANA or c <= 0 then return 1 end if CYCLE and (o.Speed or 0) > 0 then c = c * CYCLE.uses / (CYCLE.uses + (CYCLE.pause or 0) * o.Speed) end
+function ManaSpent(o) local c, y = o.ManaPerSecondCost or 0, CYCLE if y and (o.Speed or 0) > 0 then c = c * (y.casts or y.uses) / (y.uses + (y.pause or 0) * o.Speed) end return c end
+function Fuel(o) local c = ManaSpent(o) if not MANA or c <= 0 then return 1 end
 	return math.min(1, ((o.ManaRegenRecovery or 0) + (MANA.extra or 0) + (o.Mana or 0) / (MANA.seconds or 20)) / c) end
 local function amount(o, key) if key ~= "AverageDamage" then return key and (o[key] or 0) or (math.max(o.CombinedDPS or 0, o.TotalDPS or 0) + cycled(o)) * Fuel(o) end
 	local hit, dot = o.AverageDamage or 0, o.TotalDotInstance or 0 return hit > 0 and hit or dot * (o.Duration or 1) end
