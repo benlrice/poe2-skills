@@ -2,6 +2,12 @@
 
 Releases are named for the Path of Exile 2 patch they were written for, plus a number that goes up by one: `1.0.1-1`, `1.0.1-2`. A new patch starts again at 1, and hotfixes do not count as one. Sections up to 1.6.0 used the skills' own numbers.
 
+## 1.0.1-24
+
+- **New warning**: `BestSupports` prints a `note` when a support spends or consumes something that Path of Building goes on counting as there. One plan counted the one-hit bonus of Exploit Weakness on all 12 strikes.
+- **Build maker**: give Rage, Armour Break and similar jobs to a helper skill that hits often, which frees the main skill's supports and passive points.
+- **Mechanics**: what breaks Armour and what uses it up, and Eviscerate's fourth strike per charge at 20% quality.
+
 ## 1.0.1-23
 
 - **Build maker, choose the engine before the gear**: when the choice is open, it starts from the ladder filtered by the marks, then prices the engine on ordinary gear. A weak engine shows there, before hours of polishing. In a test, one engine needed near-perfect rolls for 1.2 million damage per second, and another passed that with easy crafts.

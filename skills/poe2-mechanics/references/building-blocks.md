@@ -57,9 +57,10 @@ An engine is a chain: **something makes a state, something spends it, something 
 
 | Resource | Makers | Spenders |
 |---|---|---|
-| **Frenzy Charge** | Engage on Parried; Resonance swaps another charge for it | Eviscerate: 3 strikes each, and none can be gained while it runs; Bloodied Blade |
+| **Frenzy Charge** | Engage on Parried; Resonance swaps another charge for it | Eviscerate: 3 strikes each, 4 at 20% quality, and none can be gained while it runs; Bloodied Blade |
 | **Rage** | Ferocious Roar: 2 per enemy Power. On melee hit: Rage I to III, Bestial Rage, or Short Temper (5 a hit after spending a Frenzy Charge, so Eviscerate fills it by itself) | Rageforged; Bhatair's Vengeance reads it without spending |
 | **Glory**, separate for each skill | Depends on the skill: hitting (Sandblast), igniting (Ancestral Cry), **gaining Rage while already full** (Walking Calamity). Some bases add a little on warcry, kill or being hit | That one skill. Everlasting Glory keeps it 15% of the time |
+| **Broken Armour** | 25% increased physical damage taken, 15 s. Eroding Sands on Sandblast: up to 820 a hit, every 0.15 s, so a level 82 pinnacle boss (about 8,000) is broken in under 2 s. Armour Break II and III: a share of physical damage dealt | Exploit Weakness; Runeforged Blades; Battershout. Scavenged Plating gains from each full break without spending it |
 | **Infusion** | Frost Bomb leaves cold, Orb of Storms lightning, Living Bomb fire. Refracted Infusion adds a second, different one; Elemental Equilibrium shifts its element | See above |
 | **Flames of Chayula** | Into the Breach: one every 1.2 s, with no action needed. Remnant effect scales them, and Lucid Dreaming adds 50% | Collecting them |
 | **Energy** | Your own events, never triggered skills | The meta gem's socketed skill |
